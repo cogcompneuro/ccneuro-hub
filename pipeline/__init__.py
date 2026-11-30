@@ -1,0 +1,2 @@
+"""CCN Hub ingestion pipeline."""
+

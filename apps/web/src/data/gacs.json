@@ -1,0 +1,2219 @@
+[
+  {
+    "id": "a50643ba-3637-5b96-8b69-9951b25fc02a",
+    "year": 2026,
+    "title": "Do World Models Emerge in Neural Networks Trained for Prediction?",
+    "team": [
+      {
+        "name": "Eivinas Butkus",
+        "researcher_id": null,
+        "affiliation": "Columbia University",
+        "provisional_researcher_id": "9888c7e8-7c68-50f7-820e-f5390a5a137f"
+      },
+      {
+        "name": "Alexa Tartaglini",
+        "researcher_id": null,
+        "affiliation": "Stanford University",
+        "provisional_researcher_id": "d7857483-dbd6-583b-baeb-3e152ffcef73"
+      },
+      {
+        "name": "Josh Ying",
+        "researcher_id": null,
+        "affiliation": "Columbia University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Sonia Joseph",
+        "researcher_id": null,
+        "affiliation": "Meta",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Brian Cheung",
+        "researcher_id": null,
+        "affiliation": "MIT/UCSF",
+        "provisional_researcher_id": "10b601ae-788f-582b-ad85-683f8c8f89cb"
+      },
+      {
+        "name": "Jennifer Hu",
+        "researcher_id": null,
+        "affiliation": "John Hopkins University",
+        "provisional_researcher_id": "3a5250c1-9049-5aea-96a7-d7e3e161a504"
+      },
+      {
+        "name": "Niko Kriegeskorte",
+        "researcher_id": null,
+        "affiliation": "Columbia University",
+        "provisional_researcher_id": "01f72aa4-29b6-5983-aa5f-d9775da02400"
+      },
+      {
+        "name": "Ellen Su",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": "607ad028-2c69-5865-89fe-02c928fb6975"
+      },
+      {
+        "name": "Solim LeGris",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": "a0d3ba58-340f-5a57-9f06-5a6eb14c5694"
+      },
+      {
+        "name": "John Morrison",
+        "researcher_id": null,
+        "affiliation": "Barnard College",
+        "provisional_researcher_id": "d186b960-2f4c-5940-b82f-3a22ee3c8115"
+      },
+      {
+        "name": "Ilker Yildirim",
+        "researcher_id": null,
+        "affiliation": "Yale University",
+        "provisional_researcher_id": "7a6b3bd0-3631-5eac-a18d-cf6d0579e00f"
+      },
+      {
+        "name": "Patrick Butlin",
+        "researcher_id": null,
+        "affiliation": "Eleos AI",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Brenden Lake",
+        "researcher_id": null,
+        "affiliation": "Princeton University",
+        "provisional_researcher_id": "0a8919f6-3a5d-551a-84be-dcdda06e18a5"
+      }
+    ],
+    "summary": "This GAC asks whether world models emerge in state-of-the-art neural networks trained using standard prediction objectives, such as self-supervised learning. Our goals are to (1) clarify definitional controversies, (2) survey methodological approaches, (3) review recent evidence, and (4) design new experiments that could shift credences. The GAC team is composed of cognitive scientists, neuroscientists, AI researchers, and philosophers.",
+    "kickoff": "August 4, 2026 · CCN 2026",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2026-gacs/2026-2",
+    "proposal_url": "https://drive.google.com/file/d/1HghogoM5u3FJAxFhNQUB6OTfIh6OwT7Y/view?usp=drive_link",
+    "recording_url": null,
+    "recording_host": null,
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "AI, LLM, & neural networks",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.666,
+        "parent": null,
+        "evidence": [
+          "neural network",
+          "ai",
+          "self supervised"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2026-gacs",
+    "retrieved_at": "2026-11-06T16:13:04.154769+00:00"
+  },
+  {
+    "id": "ea9e546c-e4aa-5e69-b745-99a236e5c031",
+    "year": 2026,
+    "title": "Is NeuroAI adopting the right methods and theoretical frameworks to advance our understanding of mind and brain?",
+    "team": [
+      {
+        "name": "Jeffrey Bowers",
+        "researcher_id": null,
+        "affiliation": "University of Bristol",
+        "provisional_researcher_id": "4b3dce2b-9da0-5e31-80c5-bb0c688f568c"
+      },
+      {
+        "name": "Nicholas Baker",
+        "researcher_id": null,
+        "affiliation": "Loyola University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Jenelle Feather",
+        "researcher_id": null,
+        "affiliation": "Carnegie Mellon University",
+        "provisional_researcher_id": "28708e5f-e83d-55be-9f23-624d8130090c"
+      },
+      {
+        "name": "Anya Ivanova",
+        "researcher_id": null,
+        "affiliation": "Georgia Institute of Technology",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Grace Lindsay",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": "d1c87b8e-7bd6-5620-b9bf-7c587cc0e757"
+      },
+      {
+        "name": "Aran Nayebi",
+        "researcher_id": null,
+        "affiliation": "Carnegie Mellon University",
+        "provisional_researcher_id": "5fabce67-f5c9-565f-be86-61448fcf7f69"
+      },
+      {
+        "name": "Milton Montero",
+        "researcher_id": null,
+        "affiliation": "IT University of Copenhagen",
+        "provisional_researcher_id": "bc23996a-60ea-5fca-80e9-576770aa6e45"
+      },
+      {
+        "name": "Martin Schrimpf",
+        "researcher_id": null,
+        "affiliation": "EPFL",
+        "provisional_researcher_id": "24fc10a6-534b-5c81-817b-08a1e81750e0"
+      }
+    ],
+    "summary": "NeuroAI and psychology often adopt different empirical methods and modelling approaches to understand the mind and brain. In NeuroAI, researchers tend to evaluate how well models predict behavioural and brain responses to naturalistic stimuli, with the goal of building models that are more aligned with biological intelligence. That is, models that compute with human-like representations. By contrast, in psychology, researchers tend to model the results of experiments that manipulate artificial stimuli to test specific hypotheses about biological intelligence. These different methods often lead to different conclusions regarding the successes of NeuroAI thus far. In this GAC, Jeffrey Bowers will motivate the GAC in the kickoff workshop, and 7 speakers adopting a variety of empirical and modelling approaches will defend their perspectives.",
+    "kickoff": "August 4, 2026 · CCN 2026",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2026-gacs/2026-1",
+    "proposal_url": "https://drive.google.com/file/d/1Y2fHXb14CT8tfyndZR7eJabgT4-DSi6G/view?usp=drive_link",
+    "recording_url": null,
+    "recording_host": null,
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Methods and theory",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.769,
+        "parent": null,
+        "evidence": [
+          "method",
+          "theoretical"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2026-gacs",
+    "retrieved_at": "2026-11-06T16:13:04.154769+00:00"
+  },
+  {
+    "id": "99952c0e-27e7-501a-9110-a735d0fd2b88",
+    "year": 2026,
+    "title": "Representations or Transformations: What Should Models of Neural Population Activity Explain?",
+    "team": [
+      {
+        "name": "Julian Kędys",
+        "researcher_id": null,
+        "affiliation": "Poznan Supercomputing and Networking Center",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Cezary Mazurek",
+        "researcher_id": null,
+        "affiliation": "Poznan Supercomputing and Networking Center",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "SueYeon Chung",
+        "researcher_id": null,
+        "affiliation": "Harvard University",
+        "provisional_researcher_id": "f6451d9e-7766-5d99-b374-024e19e82a6f"
+      },
+      {
+        "name": "Sarah Harvey",
+        "researcher_id": null,
+        "affiliation": "Flatiron Institute",
+        "provisional_researcher_id": "1b651cc8-817c-5a6d-8521-9b4690595822"
+      },
+      {
+        "name": "Sophia Sanborn",
+        "researcher_id": null,
+        "affiliation": "Stanford University",
+        "provisional_researcher_id": "df7b5f4d-632b-5c96-a786-a5e0d43afe87"
+      },
+      {
+        "name": "Il Memming Park",
+        "researcher_id": null,
+        "affiliation": "Champalimaud Centre for the Unknown",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Maneesh Sahani",
+        "researcher_id": null,
+        "affiliation": "University College London",
+        "provisional_researcher_id": "163ffaf3-e178-5d5d-88c7-574bb75d1ddd"
+      },
+      {
+        "name": "Thomas Anderson Keller",
+        "researcher_id": null,
+        "affiliation": "Harvard University",
+        "provisional_researcher_id": null
+      }
+    ],
+    "summary": "What should a model of neural population activity explain: the organisation of population states, the transformations that generate and link those states, or the task structure and assumptions that determine which properties are scientifically relevant and recoverable? These alternatives often overlap in practice, but they can imply different standards for computational equivalence, explanatory sufficiency, and mechanistic identification. The distinction matters whenever similar neural geometries can arise from different dynamics, when recurrent and input-driven accounts fit the same recordings, or when artificial models resemble brains according to one comparison criterion but not another. This GAC will bring together representation-centric, transformation-centric, and task-structure/identifiability perspectives to clarify where their claims genuinely differ and where apparent conflicts reflect different assumptions or invariances. Discussion will be organised around concrete cases from prefrontal-cortex dynamics and model–brain comparison, and around four broader questions: what should count as the same computation, when representational organisation is sufficient, what population recordings can identify about generating mechanisms, and which forms of similarity support generalisation across tasks, systems, and models. The workshop will combine position statements, structured debate, and audience contributions, providing the basis for a joint position paper that records shared conclusions, preserves substantive disagreements, and identifies focused directions for future empirical and theoretical work.",
+    "kickoff": "August 4, 2026 · CCN 2026",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2026-gacs/2026-3",
+    "proposal_url": "https://drive.google.com/file/d/1VJYnpKoh7c7eQtIUmm4WiO20G54YF3Mw/view?usp=drive_link",
+    "recording_url": null,
+    "recording_host": null,
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Neural population geometry & dynamics",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.769,
+        "parent": null,
+        "evidence": [
+          "neural population",
+          "population activity"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2026-gacs",
+    "retrieved_at": "2026-11-06T16:13:04.154769+00:00"
+  },
+  {
+    "id": "044ad9be-0659-546f-9d12-57a06f680378",
+    "year": 2025,
+    "title": "Clarifying and reconciling different perspectives on the structure of the neural code",
+    "team": [
+      {
+        "name": "Meenakshi Khosla",
+        "researcher_id": null,
+        "affiliation": "UCSD",
+        "provisional_researcher_id": "c5ed6772-7c7a-51c9-a8c6-a1ca808c4a14"
+      },
+      {
+        "name": "Nancy Kanwisher",
+        "researcher_id": null,
+        "affiliation": "MIT",
+        "provisional_researcher_id": "16fe673c-63f2-5051-970f-59efb70e80fd"
+      },
+      {
+        "name": "Stefano Fusi",
+        "researcher_id": null,
+        "affiliation": "Columbia",
+        "provisional_researcher_id": "329cd7f5-bf36-5c3a-afe0-6eb7918add47"
+      },
+      {
+        "name": "Niko Kriegeskorte",
+        "researcher_id": null,
+        "affiliation": "Columbia",
+        "provisional_researcher_id": "01f72aa4-29b6-5983-aa5f-d9775da02400"
+      },
+      {
+        "name": "Tatiana Engel",
+        "researcher_id": null,
+        "affiliation": "Princeton",
+        "provisional_researcher_id": "65f9d1ff-0954-5b0f-a099-7d153285af3c"
+      },
+      {
+        "name": "Marcus Benna",
+        "researcher_id": null,
+        "affiliation": "UCSD",
+        "provisional_researcher_id": "1021f10b-cd54-5982-b41a-bfdd7f66765e"
+      },
+      {
+        "name": "David Klindt",
+        "researcher_id": null,
+        "affiliation": "CSHL",
+        "provisional_researcher_id": "c4443c81-920c-5bfe-a835-04b4bd1d88de"
+      },
+      {
+        "name": "Carsen Stringer",
+        "researcher_id": null,
+        "affiliation": "HHMI Janeli",
+        "provisional_researcher_id": "8dcb658a-19f6-5a33-b4e7-a74c6692146a"
+      }
+    ],
+    "summary": "How do brains and artificial networks represent information? The structure of the neural code has been described using diverse frameworks, often creating confusion about their meanings and relationships. Key perspectives include interpretable tuning or category selectivity (vs mixed selectivity), systematic tuning, modularity, clustering, disentangled coding, sparse coding and distributed coding (vs localized coding). While some of these concepts emphasize structured, interpretable, or systematic organization, others focus on population-level representations that defy simple partitioning. Single terms (like “modularity”) have been used to refer to multiple fundamentally different concepts, and multiple terms have been used to refer to identical or overlapping ideas. This conceptual ambiguity hinders cross-study comparisons, synthesis of theories, and the design of experiments based on a common vocabulary. To add to this confusion, it is also unclear how these concepts interact with or shape the geometry and dimensionality of the activity space. We propose a collaborative initiative that aims to clarify these perspectives, develop a consensus terminology, agree on what would count as evidence for each kind of coding scheme, agree on at least one specific data set that embodies each of the coding schemes (including what aspect of those data reveal that coding scheme), understand the conditions under which different forms of coding can coexist or conflict, understand how they relate to underlying properties of the neural code such as its dimensionality and geometry, and seek underlying computational principles that explain why brains and artificial networks code information the way they do.",
+    "kickoff": "August 13, 2025 · CCN 2025",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2025-gacs/2025-3",
+    "proposal_url": "https://drive.google.com/file/d/19ssr4bKJ7y_GCA1tx5PgJaMUlQQWPXlH/view",
+    "recording_url": "https://hva-uva.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=e9a2925e-d68c-4740-a267-b32100834d27",
+    "recording_host": "panopto",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Neural population geometry & dynamics",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.858,
+        "parent": null,
+        "evidence": [
+          "neural code",
+          "geometry",
+          "dimensionality",
+          "mixed selectivity",
+          "disentangl"
+        ]
+      },
+      {
+        "label": "AI, LLM, & neural networks",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.112,
+        "parent": null,
+        "evidence": [
+          "Via topic Interpretability"
+        ]
+      },
+      {
+        "label": "Representational geometry & manifolds",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.361,
+        "parent": "Neural population geometry & dynamics",
+        "evidence": [
+          "geometry",
+          "dimensionality"
+        ]
+      },
+      {
+        "label": "Interpretability",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.112,
+        "parent": "AI, LLM, & neural networks",
+        "evidence": [
+          "interpretab"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "5c417d24-2a2a-532c-bf6e-896baaafe809",
+    "year": 2025,
+    "title": "What Benchmarks are Useful for Cognitive Science?",
+    "team": [
+      {
+        "name": "Susanne Haridi",
+        "researcher_id": null,
+        "affiliation": "Helmholtz Munich",
+        "provisional_researcher_id": "6d92ab86-190e-5156-b792-fca951f68393"
+      },
+      {
+        "name": "Marcel Binz",
+        "researcher_id": null,
+        "affiliation": "Helmholtz Munich",
+        "provisional_researcher_id": "27cf6ce4-d866-55fa-8c6e-bb4a3e6ac1b1"
+      },
+      {
+        "name": "Rodrigo Carrasco-Davis",
+        "researcher_id": null,
+        "affiliation": "Gatsby Unit, UCL",
+        "provisional_researcher_id": "135b2fc6-3ce8-533e-b400-c8b1a726bf4a"
+      },
+      {
+        "name": "Clementine Domine",
+        "researcher_id": null,
+        "affiliation": "Gatsby Unit, UCL",
+        "provisional_researcher_id": "d9d847ec-8b03-5857-8a4c-866951552e86"
+      },
+      {
+        "name": "Erin Grant",
+        "researcher_id": null,
+        "affiliation": "Gatsby Unit & Sainsbury Wellcome Centre, UCL",
+        "provisional_researcher_id": "d4ff6a9d-f107-5a34-aada-f4726d5a7954"
+      },
+      {
+        "name": "Alireza Modirshanechi",
+        "researcher_id": null,
+        "affiliation": "Helmholtz Munich and MPI for Biological Cybernetics",
+        "provisional_researcher_id": "ac802d19-23b3-57f6-8b62-664f2cb7cb43"
+      }
+    ],
+    "summary": "Cognitive science aims to resolve theoretical disputes through empirical evidence, but as the field grows, it becomes harder to agree on what the key questions are and which data best address them. Benchmarks offer a way forward by providing shared datasets and evaluation criteria that help compare theories on common ground. They can also streamline research by reducing redundant data collection and encouraging cumulative progress. But adopting benchmarks as a standard tool would represent a significant shift in how the field operates. Accordingly, we ask which benchmarks are most useful in cognitive science and why. To address this, we will host structured debates around three key controversies: (1) What should benchmarks measure? (2) Should they aim to push theoretical boundaries or establish a shared empirical foundation? (3) How can benchmarks be designed to support the needs of a diverse research community? To ground the discussion, we’ve invited speakers with first-hand experience developing benchmarks across different subfields.",
+    "kickoff": "August 13, 2025 · CCN 2025",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2025-gacs/2025-1",
+    "proposal_url": "https://drive.google.com/file/d/1Nc7QxqmnEvTaVNGDgsFtb9_HMX7e4aPM/view",
+    "recording_url": "https://hva-uva.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=60c9e905-40ce-4f1d-a49e-b32100898568",
+    "recording_host": "panopto",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Methods and theory",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.895,
+        "parent": null,
+        "evidence": [
+          "benchmark",
+          "theoretical",
+          "theories"
+        ]
+      },
+      {
+        "label": "Tools, datasets & benchmarks",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.777,
+        "parent": "Methods and theory",
+        "evidence": [
+          "benchmark"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "cd09247d-35cb-5a96-bf4d-4e87260a9d02",
+    "year": 2025,
+    "title": "What shapes the ventral visual system in infancy - innate biases or experience?",
+    "team": [
+      {
+        "name": "Marieke Mur",
+        "researcher_id": null,
+        "affiliation": "Western University",
+        "provisional_researcher_id": "9f3ff494-bef0-51c5-a94c-c9c2c2fd1b3c"
+      },
+      {
+        "name": "Talia Konkle",
+        "researcher_id": null,
+        "affiliation": "Harvard",
+        "provisional_researcher_id": "54eaa9f0-a721-5e59-8ad8-aee95bf4f672"
+      },
+      {
+        "name": "Dan Yamins",
+        "researcher_id": null,
+        "affiliation": "Stanford",
+        "provisional_researcher_id": "0f2cddd2-f239-503d-841e-ec637498fba6"
+      },
+      {
+        "name": "Moritz Köster",
+        "researcher_id": null,
+        "affiliation": "University of Regensburg",
+        "provisional_researcher_id": "112c0e97-4226-5728-b62e-57e07822b681"
+      },
+      {
+        "name": "Michael Arcaro",
+        "researcher_id": null,
+        "affiliation": "U Penn",
+        "provisional_researcher_id": "f027c0a3-bd5a-5ede-8cbc-67f446c91b29"
+      },
+      {
+        "name": "Nick Turk-Browne",
+        "researcher_id": null,
+        "affiliation": "Yale",
+        "provisional_researcher_id": "73038199-9e8a-5cec-b7a8-cb693fab6913"
+      },
+      {
+        "name": "Rebecca Saxe",
+        "researcher_id": null,
+        "affiliation": "MIT",
+        "provisional_researcher_id": "6e5a4c20-b0a9-5568-8615-c675bfc3c63a"
+      },
+      {
+        "name": "Rhodri Cusack",
+        "researcher_id": null,
+        "affiliation": "Trinity College Dublin",
+        "provisional_researcher_id": "617d6d9b-63ae-5f61-9732-49162cabcba1"
+      }
+    ],
+    "summary": "A long-standing debate in cognitive neuroscience concerns the origins of high-level visual representations: are they scaffolded by innate inductive biases or shaped primarily by experience? While researchers working with infant neuroimaging often emphasize the role of intrinsic neural constraints, those studying naturalistic visual experience and computational modeling highlight the importance of data-driven learning. This adversarial collaboration will bring together leading researchers from both perspectives to critically assess existing evidence, define testable hypotheses, and explore how artificial neural networks can help adjudicate between these views – while also capturing the dynamic interplay between innate constraints and experience over time. The goal is to identify empirical and computational approaches that can move the field beyond parallel debates toward integrative models of infant visual development.",
+    "kickoff": "August 13, 2025 · CCN 2025",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2025-gacs/2025-2",
+    "proposal_url": "https://drive.google.com/file/d/1yM-G00cx8Rxgjk-N40crEx58sP711LdY/view",
+    "recording_url": "https://hva-uva.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=89c5533b-9615-45d2-a050-b3210088af1d",
+    "recording_host": "panopto",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Vision",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.333,
+        "parent": null,
+        "evidence": [
+          "visual"
+        ]
+      },
+      {
+        "label": "Development & individual differences",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.255,
+        "parent": null,
+        "evidence": [
+          "infan"
+        ]
+      },
+      {
+        "label": "Infant & child development",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.396,
+        "parent": "Development & individual differences",
+        "evidence": [
+          "infan"
+        ]
+      },
+      {
+        "label": "Ventral stream & visual cortex",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.176,
+        "parent": "Vision",
+        "evidence": [
+          "ventral visual"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "a18acb46-0d37-5a1e-a96e-c604fc17bede",
+    "year": 2024,
+    "title": "Attending to errors in predictive coding: a collaborative community experiment through the OpenScope program",
+    "team": [
+      {
+        "name": "Jerome Lecoq",
+        "researcher_id": null,
+        "affiliation": "Allen Institute",
+        "provisional_researcher_id": "35893e16-00f2-5060-bdc9-58f452e1e3ca"
+      },
+      {
+        "name": "Michael Berry",
+        "researcher_id": null,
+        "affiliation": "Princeton University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Colleen Gillon",
+        "researcher_id": null,
+        "affiliation": "Imperial College London",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Konrad Kording",
+        "researcher_id": null,
+        "affiliation": "University of Pennsylvania",
+        "provisional_researcher_id": "be302c2a-fc8d-5f7e-9d2a-88de2bbd63a2"
+      }
+    ],
+    "summary": "Predictive coding stands as a leading theory of cortical function, holding significant implications for our understanding of perception, cognition, learning, and overall brain function. Multiple hypotheses have vied to explain how the cortex performs predictive coding. Central to all these proposed explanations is the following question: What mechanism(s) underlie the subtraction of predictions from input sensory data? While many answers to this question have been proposed, two competing hypotheses have come to the forefront: a cellular hypothesis and a dendritic hypothesis. Our workshop unites experimentalists and theorists with complementary and conflicting results and hypotheses to collaboratively design a neuroscience experiment addressing this question. Our proposal is strengthened by collaboration with the Allen Institute’s OpenScope Program, an NIH-funded brain observatory ready to perform the proposed experiment on the Allen Institute’s pipelines—without the need to wait for a grant application cycle (http://openscope.ai). Datasets stemming from this endeavor will be made openly accessible to the entire scientific community for analysis.",
+    "kickoff": "August 8, 2024 · CCN 2024",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2024-gacs/2024-2",
+    "proposal_url": "https://drive.google.com/file/d/1DWVvUK9jj9ifUfGy72UFgfC124VIbg9O/view?usp=sharing",
+    "recording_url": "https://www.youtube.com/watch?v=C6jB3BoD_iE",
+    "recording_host": "youtube",
+    "paper_url": "https://arxiv.org/abs/2504.09614",
+    "paper_status": "preprint",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Perception",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.643,
+        "parent": null,
+        "evidence": [
+          "predictive coding",
+          "perception",
+          "sensory"
+        ]
+      },
+      {
+        "label": "Predictive processing",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.713,
+        "parent": "Perception",
+        "evidence": [
+          "predictive coding"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "1e091112-c084-5e1a-bd71-2380cfe7db50",
+    "year": 2024,
+    "title": "Is V1 a cognitive map?",
+    "team": [
+      {
+        "name": "Paul Linton",
+        "researcher_id": null,
+        "affiliation": "Columbia University",
+        "provisional_researcher_id": "8f4dac27-1ec8-58aa-9daf-a3a202835443"
+      },
+      {
+        "name": "David Heeger",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": "bec2e6f6-888c-59cd-82ed-329853325305"
+      },
+      {
+        "name": "Tony Movshon",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Lars Muckli",
+        "researcher_id": null,
+        "affiliation": "University of Glasgow",
+        "provisional_researcher_id": "979cd856-b65e-5dca-8ada-c900626a6c1a"
+      },
+      {
+        "name": "Hendrikje Nienborg",
+        "researcher_id": null,
+        "affiliation": "National Eye Institute",
+        "provisional_researcher_id": "d9d3ca10-9495-5b39-bca4-306a063a563e"
+      },
+      {
+        "name": "Paolo Papale",
+        "researcher_id": null,
+        "affiliation": "Netherlands Institute for Neuroscience",
+        "provisional_researcher_id": "564a325a-c3da-543a-a7e9-b04f05a168cf"
+      },
+      {
+        "name": "Andrew Parker",
+        "researcher_id": null,
+        "affiliation": "University of Magdeburg",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Lucy Petro",
+        "researcher_id": null,
+        "affiliation": "University of Glasgow",
+        "provisional_researcher_id": "5144b940-2327-50a8-9935-13df2e95c5bd"
+      },
+      {
+        "name": "Pieter Roelfsema",
+        "researcher_id": null,
+        "affiliation": "Netherlands Institute for Neuroscience",
+        "provisional_researcher_id": "20f322f8-2245-5a59-a99b-ef36fa260afb"
+      },
+      {
+        "name": "Petra Vetter",
+        "researcher_id": null,
+        "affiliation": "University of Fribourg",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Li Zhaoping",
+        "researcher_id": null,
+        "affiliation": "Max Planck Institute for Biological Cybernetics",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Cheng Xue",
+        "researcher_id": null,
+        "affiliation": "University of Chicago",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Nikolaus Kriegeskorte",
+        "researcher_id": null,
+        "affiliation": "Columbia University",
+        "provisional_researcher_id": "01f72aa4-29b6-5983-aa5f-d9775da02400"
+      }
+    ],
+    "summary": "A ‘Cognitive Map’ is an internal model of space upon which we can scaffold our judgments about the world. The question this GAC seeks to resolve is whether V1 acts as a ‘Cognitive Map’ in humans? In answering this question, our goal is to connect Cognitive Science back to the Computational Neuroscience of V1. There’s been a raft of suggestive evidence of ‘cognitive’ processing in V1 over the last 20 years, but comparatively little stepping back and asking ‘what does it all mean?’ By contrast, the goal of Cognitive Computational Neuroscience is not just to link neural processes with computational principles, but also to explore what they mean for our experience of the world?",
+    "kickoff": "August 6, 2024 · CCN 2024",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2024-gacs/2024-1",
+    "proposal_url": "https://drive.google.com/file/d/1HuGjFp6H6IfRhDYm8FyvunGftor_p9EG/view?usp=sharing",
+    "recording_url": "https://www.youtube.com/live/mJOuWKTixX0",
+    "recording_host": "youtube",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Vision",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.424,
+        "parent": null,
+        "evidence": [
+          "v1"
+        ]
+      },
+      {
+        "label": "Spatial cognition & navigation",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.324,
+        "parent": null,
+        "evidence": [
+          "cognitive map"
+        ]
+      },
+      {
+        "label": "Ventral stream & visual cortex",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.424,
+        "parent": "Vision",
+        "evidence": [
+          "v1"
+        ]
+      },
+      {
+        "label": "Cognitive maps",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.324,
+        "parent": "Spatial cognition & navigation",
+        "evidence": [
+          "cognitive map"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "5360fe4e-4adf-5bcf-82ad-b5b029927424",
+    "year": 2023,
+    "title": "Comparing artificial and biological networks: are we limited by tools, hypotheses or data?",
+    "team": [
+      {
+        "name": "Meenakshi Khosla",
+        "researcher_id": null,
+        "affiliation": "Massachusetts Institute of Technology",
+        "provisional_researcher_id": "c5ed6772-7c7a-51c9-a8c6-a1ca808c4a14"
+      },
+      {
+        "name": "N. Apurva Ratan Murty",
+        "researcher_id": null,
+        "affiliation": "Massachusetts Institute of Technology",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Tal Golan",
+        "researcher_id": null,
+        "affiliation": "Ben-Gurion University of the Negev",
+        "provisional_researcher_id": "ec3260af-4b20-5b08-824b-fa0118e7bbb3"
+      },
+      {
+        "name": "Jenelle Feather",
+        "researcher_id": null,
+        "affiliation": "Flatiron Institute",
+        "provisional_researcher_id": "28708e5f-e83d-55be-9f23-624d8130090c"
+      },
+      {
+        "name": "Katherine Hermann",
+        "researcher_id": null,
+        "affiliation": "Google Research",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Aran Nayebi",
+        "researcher_id": null,
+        "affiliation": "Massachusetts Institute of Technology",
+        "provisional_researcher_id": "5fabce67-f5c9-565f-be86-61448fcf7f69"
+      },
+      {
+        "name": "Jessica Thompson",
+        "researcher_id": null,
+        "affiliation": "Oxford University",
+        "provisional_researcher_id": "53e7787c-4d36-5901-b1d7-1072f551bd2a"
+      },
+      {
+        "name": "SueYeon Chung",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": "f6451d9e-7766-5d99-b374-024e19e82a6f"
+      },
+      {
+        "name": "Alex Williams",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": "0726f436-5885-51ba-b033-bcf42962aef3"
+      },
+      {
+        "name": "Rosa Cao",
+        "researcher_id": null,
+        "affiliation": "Stanford University",
+        "provisional_researcher_id": "e262f052-a244-5804-bc99-1dc0c3901f3f"
+      },
+      {
+        "name": "Radoslaw Martin Cichy",
+        "researcher_id": null,
+        "affiliation": "Freie Universitat Berlin",
+        "provisional_researcher_id": "adbdddfe-1217-5193-8395-7f9c58c73819"
+      },
+      {
+        "name": "Bradley Love",
+        "researcher_id": null,
+        "affiliation": "University College London",
+        "provisional_researcher_id": "7e1a60be-9796-57ff-996d-bbf1863aea4f"
+      },
+      {
+        "name": "Kalanit Grill-Spector",
+        "researcher_id": null,
+        "affiliation": "Stanford University",
+        "provisional_researcher_id": "f2aa9107-2787-5e57-aa78-9a4acd06be41"
+      },
+      {
+        "name": "James DiCarlo",
+        "researcher_id": null,
+        "affiliation": "Massachusetts Institute of Technology",
+        "provisional_researcher_id": "b0b5d178-2cc9-50fe-8893-83b8144c81cc"
+      }
+    ],
+    "summary": "Deep neural networks have emerged as powerful models of computations underlying sensory and high-level cognitive processing. This synergistic study of computational models (AI) and neuroscience with comparative analyses is now widely used to understand the fundamental processes of cognition. Tremendous progress towards this goal has been fueled by major dataset collection and benchmark efforts. While this progress is exciting, recent developments suggest that we might be hitting a wall with our current hypotheses, tools and data for model differentiation. In modern DNNs, seemingly wide disparities in architectural mechanisms have little consequence on alignment with biological networks based on our current comparative analyses tools and data. Moreover, current models and tools cannot help distinguish the computational logic of different brain areas within a domain. This raises the question: Is this apparent model equivalence a scientifically important result, or is something amiss in terms of our current hypotheses, tools or data used for model differentiation? Our main goal in this GAC is to identify the major challenges that have hindered adjudication between competing representational models and to discuss potential solutions for making progress. As a community, we aim to agree on the tools and data that should be employed for comparative analyses.",
+    "kickoff": "August 25, 2023 · CCN 2023",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2023-gacs/2023-2",
+    "proposal_url": "https://drive.google.com/file/d/1PKja7SwBcemiK61RpbjzXVx9YyInaaVW/view?usp=sharing",
+    "recording_url": "https://youtu.be/LSczBZBHVkM",
+    "recording_host": "youtube",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "AI, LLM, & neural networks",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.421,
+        "parent": null,
+        "evidence": [
+          "ai",
+          "deep neural network",
+          "neural network",
+          "dnn"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "3412dbbf-9ed7-5c77-ac97-fb82e56f2af4",
+    "year": 2023,
+    "title": "Reconciling the dichotomy between Sherringtonian and Hopfieldian views on neural computations",
+    "team": [
+      {
+        "name": "Dongyan Lin",
+        "researcher_id": null,
+        "affiliation": "McGill University",
+        "provisional_researcher_id": "f064ca2e-a77e-5eca-b6f9-1a55c75dfd5e"
+      },
+      {
+        "name": "Arna Ghosh",
+        "researcher_id": null,
+        "affiliation": "McGill University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Jonathan Cornford",
+        "researcher_id": null,
+        "affiliation": "McGill University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "James Whittington",
+        "researcher_id": null,
+        "affiliation": "Stanford University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Tatiana Engel",
+        "researcher_id": null,
+        "affiliation": "Princeton University",
+        "provisional_researcher_id": "65f9d1ff-0954-5b0f-a099-7d153285af3c"
+      },
+      {
+        "name": "David Barack",
+        "researcher_id": null,
+        "affiliation": "University of Pennsylvania",
+        "provisional_researcher_id": "7bec53c1-d26b-5d3a-a758-2c9604003f1a"
+      },
+      {
+        "name": "John Krakauer",
+        "researcher_id": null,
+        "affiliation": "John Hopkins University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Daniel Levenstein",
+        "researcher_id": null,
+        "affiliation": "McGill University",
+        "provisional_researcher_id": null
+      }
+    ],
+    "summary": "The development of high-density neural recordings and inability for single-cell activity to explain many cognitive phenomena has led to the emergence of a “Hopfieldian” paradigm that deals in representational spaces, in opposition to a historical “Sherringtonian” one that deals in the actions of single neurons. However, the Hopfieldian paradigm has yet to incorporate many features of the Sherringtonian paradigm, such as the diverse functionality of distinct cell types, the emergence and computational benefits of Sherringtonian tuning curves, and the (e.g. circuit) mechanisms that give rise to representational spaces. Thus, it remains unclear if the two paradigms can be merged, if the Hopfieldian paradigm should subsume the Sherringtonian one, or if they should remain as distinct but complementary perspectives for understanding the brain. Mediating these views will involve clearer specification of the modeling and analysis frameworks entailed by each paradigm, such that the neural circuit conditions that lend themselves to one or the other can be identified and ideally translatory modeling frameworks can be developed. This GAC aims to bring together researchers whose work provides different perspectives on the two paradigms, and the possibility of their reconciliation.",
+    "kickoff": "August 25, 2023 · CCN 2023",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2023-gacs/2023-1",
+    "proposal_url": "https://drive.google.com/file/d/1dcqFJLm4SB_41H6pFOKtxuNhaXxm6tTb/view?usp=sharing",
+    "recording_url": "https://youtu.be/cl_Wa7CGm7A",
+    "recording_host": "youtube",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Neural population geometry & dynamics",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.713,
+        "parent": null,
+        "evidence": [
+          "circuit",
+          "neural circuit",
+          "tuning curve",
+          "single neuron"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "3b3bdd15-2a10-5150-9e18-73a54daa0c3d",
+    "year": 2022,
+    "title": "How can we optimally use neuroscience data to guide the next generation of brain models of primate visual and linguistic cognition?",
+    "team": [
+      {
+        "name": "Greta Tuckute",
+        "researcher_id": null,
+        "affiliation": "MIT",
+        "provisional_researcher_id": "f22c8e56-1fc2-5d40-a813-4e851dbbea69"
+      },
+      {
+        "name": "Dawn Finzi",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "7d297706-9156-5baa-a2f9-d3c2cfbc0c1d"
+      },
+      {
+        "name": "Eshed Margalit",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "15fba056-49ee-56eb-90db-f3399f38dc8a"
+      },
+      {
+        "name": "Joel Zylberberg",
+        "researcher_id": null,
+        "affiliation": "York University",
+        "provisional_researcher_id": "2ac13c36-958a-5826-8283-f1a1e2dc7803"
+      },
+      {
+        "name": "SueYeon Chung",
+        "researcher_id": null,
+        "affiliation": "NYU",
+        "provisional_researcher_id": "f6451d9e-7766-5d99-b374-024e19e82a6f"
+      },
+      {
+        "name": "Alona Fyshe",
+        "researcher_id": null,
+        "affiliation": "University of Alberta",
+        "provisional_researcher_id": "83a860ea-c076-5a5f-a398-6d42fe8987fa"
+      },
+      {
+        "name": "Evelina Fedorenko",
+        "researcher_id": null,
+        "affiliation": "MIT",
+        "provisional_researcher_id": "1599a66f-1e3b-574d-8309-ee7e648ecfd9"
+      },
+      {
+        "name": "Nikolaus Kriegeskorte",
+        "researcher_id": null,
+        "affiliation": "Columbia University",
+        "provisional_researcher_id": "01f72aa4-29b6-5983-aa5f-d9775da02400"
+      },
+      {
+        "name": "Jacob Yates",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "a51d82af-7f35-5864-9b5b-a53ba2c2e5fd"
+      },
+      {
+        "name": "Kalanit Grill-Spector",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "f2aa9107-2787-5e57-aa78-9a4acd06be41"
+      },
+      {
+        "name": "Kohitij Kar",
+        "researcher_id": null,
+        "affiliation": "York University, MIT",
+        "provisional_researcher_id": "2089e016-cc9f-57d8-92f7-3425744ec18c"
+      }
+    ],
+    "summary": "With the advent of deep learning and the availability of more sophisticated models, our hypothesis space has become more enriched. Neuroscientific data is now used to falsify large-scale vision models like feedforward deep convolutional neural networks, and transformer models for language processing. We posit that neuroscientific data serves two vital purposes. First, data can be used to falsify the current models. Second, data can be used to develop better alternative models. Current, standard practices in system neuroscience do deliver on both these fronts. However, the interaction with data is often indirect and therefore, limited. Here we propose to discuss and debate the full scope of using neural and behavioral datasets. Can we use neural data more efficiently for model building (beyond a “motivator” for various computational motifs)? We aim to identify and implement novel ways to use neural data directly during model training. Theoretical discussions will address: 1) how much data is enough data? 2) what type of data is needed? (neural spiking? fMRI BOLD? is behavioral data sufficient?). Lastly, we will also discuss more efficient data-collection approaches for model evaluation (beyond using data for post-hoc model validation). Our goal is to closely integrate neuroscience data collection and model development.",
+    "kickoff": "CCN 2022",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2022-gacs/2022-1",
+    "proposal_url": "https://drive.google.com/file/d/1eOqrbKhC2X1IKkr4EyK9ZEYGSmzSLdpY/view?usp=sharing",
+    "recording_url": "https://youtu.be/Qbzi3gVbxYM",
+    "recording_host": "youtube",
+    "paper_url": "https://nbdt.scholasticahq.com/article/127807-how-to-optimize-neuroscience-data-utilization-and-experiment-design-for-advancing-brain-models-of-visual-and-linguistic-cognition",
+    "paper_status": "published",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Language/auditory neuroscience",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.194,
+        "parent": null,
+        "evidence": [
+          "language",
+          "linguistic"
+        ]
+      },
+      {
+        "label": "Vision",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.194,
+        "parent": null,
+        "evidence": [
+          "vision",
+          "visual"
+        ]
+      },
+      {
+        "label": "AI, LLM, & neural networks",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.194,
+        "parent": null,
+        "evidence": [
+          "deep learning",
+          "neural network",
+          "transformer",
+          "convolutional"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "fc16a481-52f8-55c4-ba1f-bdcebf5425fe",
+    "year": 2022,
+    "title": "To what extent does the brain simulate the external world?",
+    "team": [
+      {
+        "name": "Kevin Smith",
+        "researcher_id": null,
+        "affiliation": "Massachusetts Institute of Technology",
+        "provisional_researcher_id": "e9c9bfbb-fa4f-5eae-b0d6-75e6396d7473"
+      },
+      {
+        "name": "Todd Gureckis",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": "cc9d037a-3f5a-5372-be4c-42b3e08eb577"
+      },
+      {
+        "name": "Marcelo Mattar",
+        "researcher_id": null,
+        "affiliation": "University of California, San Diego",
+        "provisional_researcher_id": "ee3164c5-557a-5fe8-b570-4ab1d1af8f80"
+      },
+      {
+        "name": "Kelsey Allen",
+        "researcher_id": null,
+        "affiliation": "DeepMind",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Fred Callaway",
+        "researcher_id": null,
+        "affiliation": "Princeton",
+        "provisional_researcher_id": "0716392f-1184-517f-94bc-292c73ecfa6f"
+      },
+      {
+        "name": "Ernest Davis",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Judith Fan",
+        "researcher_id": null,
+        "affiliation": "University of California, San Diego",
+        "provisional_researcher_id": "806fa7e8-fe1d-5cbc-b4ce-a798e2a3fcf2"
+      },
+      {
+        "name": "Tom Griffiths",
+        "researcher_id": null,
+        "affiliation": "Princeton",
+        "provisional_researcher_id": "7894763a-3de6-566e-8476-18b903c96376"
+      },
+      {
+        "name": "Jessica Hamrick",
+        "researcher_id": null,
+        "affiliation": "DeepMind",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Wei Ji Ma",
+        "researcher_id": null,
+        "affiliation": "New York University",
+        "provisional_researcher_id": "d22b7592-030a-5492-b68f-0fbdbf3e4d0d"
+      },
+      {
+        "name": "Kimberly Stachenfeld",
+        "researcher_id": null,
+        "affiliation": "DeepMind",
+        "provisional_researcher_id": "15efc938-5be4-5585-ac57-fe1cb7a9edcf"
+      },
+      {
+        "name": "Joshua Tenenbaum",
+        "researcher_id": null,
+        "affiliation": "Massachusetts Institute of Technology",
+        "provisional_researcher_id": "d4184666-6ca5-589b-8134-a5d6927846a8"
+      },
+      {
+        "name": "Tomer Ullman",
+        "researcher_id": null,
+        "affiliation": "Harvard",
+        "provisional_researcher_id": "02e8b60c-53fb-59c3-bb07-70216f0ab6d1"
+      }
+    ],
+    "summary": "Our ability to imagine future and past states of the world helps us reason, infer and plan. We can predict what will happen when dishes are too precariously stacked, which businesses we might pass on a drive to a friend’s house, and how our lives and careers might unfold. This ability seems critical to our ability to act in the world, allowing us to avoid negative consequences, and to create desired outcomes. However, the computational basis of this ability remains poorly understood. One popular idea is that we simulate possible pasts and futures using some explicit model of the world. Such ideas have been proposed in many areas of cognitive neuroscience including decision making (Klein & Crandall, 2018), planning (van Opheusden et al., 2021), memory (Schacter, 2022), and intuitive reasoning about the social and physical world (Allen, Smith, & Tenenbaum, 2020; Baker, Saxe, & Tenenbaum, 2009; Battaglia, Hamrick, & Tenenbaum, 2013). While theoretically appealing, the simulation hypothesis is not always necessary to account for the observed data, nor is it rigorously compared to alternative approaches. The purpose of this GAC is to explore the degree to which the mind and brain uses simulation, what actually constitutes simulation-based cognition, and how the brain might simplify representations and processes to more efficiently reason about and act in the world. This GAC team takes a broad, interdisciplinary perspective on this issue, and draws on research in psychology, AI, and neuroscience, spanning a number of domains in which simulation has been theorized to be used. The ultimate output of the GAC will be (i) a description of the various ways that simulation is used throughout cognitive computational neuroscience, including common definitions of simulations across domains and the types of empirical evidence both in favor of and against the use of simulation; (ii) a theoretical framework to understand how simulation is constrained by the brain and how the brain overcomes those constraints; and (iii) a set of experiments to test the claims of any proposed frameworks.",
+    "kickoff": "CCN 2022",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2022-gacs/2022-2",
+    "proposal_url": "https://drive.google.com/file/d/1xsrycfRT9sYurIcEvEjH8r5O2lIE1V46/view?usp=sharing",
+    "recording_url": "https://youtu.be/CtZyMraHjSA",
+    "recording_host": "youtube",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Decision-making and metacognition",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.112,
+        "parent": null,
+        "evidence": [
+          "decision making",
+          "decision"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "f42b5136-1083-5a2e-b9c0-6d10e2fc8707",
+    "year": 2022,
+    "title": "What is the place of planning?",
+    "team": [
+      {
+        "name": "Malcolm A. MacIver",
+        "researcher_id": null,
+        "affiliation": "Northwestern University",
+        "provisional_researcher_id": "2c0837c4-0b9a-5ab1-83a4-e5416081f4a3"
+      },
+      {
+        "name": "Nathaniel D. Daw",
+        "researcher_id": null,
+        "affiliation": "Princeton University",
+        "provisional_researcher_id": "f56cb91d-b6a8-5a0a-8533-e39d0db119e3"
+      },
+      {
+        "name": "German Espinosa",
+        "researcher_id": null,
+        "affiliation": "Northwestern University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Jessica B. Hamrick",
+        "researcher_id": null,
+        "affiliation": "DeepMind",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Mark K. Ho",
+        "researcher_id": null,
+        "affiliation": "Princeton University, NYU",
+        "provisional_researcher_id": "651fd223-3226-5994-af0e-b18163b986d4"
+      },
+      {
+        "name": "A. David Redish",
+        "researcher_id": null,
+        "affiliation": "University of Minnesota",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Bradly C. Stadie",
+        "researcher_id": null,
+        "affiliation": "Northwestern University",
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Jane X. Wang",
+        "researcher_id": null,
+        "affiliation": "DeepMind",
+        "provisional_researcher_id": null
+      }
+    ],
+    "summary": "Are there problems that fundamentally require planning and cannot be solved via model-free learning? If so, what defines those problems? If not, does this mean that intelligence has, in principle, already been solved by current deep RL methods? The past decade has shown marked growth in interest in reinforcement learning (RL) and deep learning (DL). Model-free methods have allowed computers to achieve super-perhuman performance in complex domains like board-games, and even in real-time execution like Atari games and Starcraft, suggesting that with sufficient experience and computational resources, cognitively simple architectures (e.g., feedforward NN) can learn rich behavioral repertoires. Where does this leave more complex cognitive processes, in particular, model-based planning? Despite being a central concern at the founding of artificial intelligence (AI) and a key topic in psychology/neuroscience, planning plays only a secondary role in modern deep learning approaches and is primarily conceptualized as one of several techniques for reducing sample complexity in tasks that would otherwise be solved with purely model-free methods. This GAC will discuss the evolutionary process that constrained the specific place planning has in nature and if it is possible to use this information to determine planning’s applicable domains in AI.",
+    "kickoff": "CCN 2022",
+    "page_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year/2022-gacs/2022-3",
+    "proposal_url": "https://drive.google.com/file/d/12BrjC47QZQM1LFl74LQDRsSkGVMbEeDp/view?usp=sharing",
+    "recording_url": "https://youtu.be/l1A1fouQg7E",
+    "recording_host": "youtube",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Reinforcement learning",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.542,
+        "parent": null,
+        "evidence": [
+          "planning",
+          "model free",
+          "reinforcement learning",
+          "model based"
+        ]
+      },
+      {
+        "label": "AI, LLM, & neural networks",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.188,
+        "parent": null,
+        "evidence": [
+          "ai",
+          "deep learning",
+          "artificial intelligence"
+        ]
+      },
+      {
+        "label": "Model-based vs model-free RL",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.918,
+        "parent": "Reinforcement learning",
+        "evidence": [
+          "planning",
+          "model free",
+          "model based"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "8c03766e-8b65-5bdb-9878-1b96e6284554",
+    "year": 2021,
+    "title": "How does the brain combine generative models and direct discriminative computations in high-level vision?",
+    "team": [
+      {
+        "name": "Benjamin Peters",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "b124827f-376c-59d2-9e23-64869277fd12"
+      },
+      {
+        "name": "James J. DiCarlo",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "b0b5d178-2cc9-50fe-8893-83b8144c81cc"
+      },
+      {
+        "name": "Todd Gureckis",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "cc9d037a-3f5a-5372-be4c-42b3e08eb577"
+      },
+      {
+        "name": "Ralf Haefner",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "eff6b450-8ac9-5c26-a334-58dd51699173"
+      },
+      {
+        "name": "Leyla Isik",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "2c795480-b620-5a5b-8e99-def5094e59ee"
+      },
+      {
+        "name": "Joshua Tenenbaum",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "d4184666-6ca5-589b-8134-a5d6927846a8"
+      },
+      {
+        "name": "Talia Konkle",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "54eaa9f0-a721-5e59-8ad8-aee95bf4f672"
+      },
+      {
+        "name": "Thomas Naselaris",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "846bfd76-ef83-5ae2-a0e1-d9710583c79e"
+      },
+      {
+        "name": "Kimberly Stachenfeld",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "15efc938-5be4-5585-ac57-fe1cb7a9edcf"
+      },
+      {
+        "name": "Zenna Tavares",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Doris Tsao",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "e06d6f87-bba7-5851-83b2-c5b4b6002aaa"
+      },
+      {
+        "name": "Ilker Yildirim",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "7a6b3bd0-3631-5eac-a18d-cf6d0579e00f"
+      },
+      {
+        "name": "Nikolaus Kriegeskorte",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "01f72aa4-29b6-5983-aa5f-d9775da02400"
+      }
+    ],
+    "summary": null,
+    "kickoff": "October 2021 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=zlTiwFtLlR4",
+    "recording_url": "https://youtu.be/bEG4T18le5g",
+    "recording_host": "youtube",
+    "paper_url": "https://doi.org/10.48550/arXiv.2401.06005",
+    "paper_status": "preprint",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Vision",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.264,
+        "parent": null,
+        "evidence": [
+          "vision"
+        ]
+      },
+      {
+        "label": "AI, LLM, & neural networks",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.264,
+        "parent": null,
+        "evidence": [
+          "generative model"
+        ]
+      },
+      {
+        "label": "Generative models",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.528,
+        "parent": "AI, LLM, & neural networks",
+        "evidence": [
+          "generative model"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "db0dc461-8613-5f6d-a549-5a3dee608752",
+    "year": 2021,
+    "title": "How does visual experience shape representations and transformations along the ventral stream?",
+    "team": [
+      {
+        "name": "Marina Bedny",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "2144bc84-106e-5cd1-9d19-31df39d7c77c"
+      },
+      {
+        "name": "Nancy Kanwisher",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "16fe673c-63f2-5051-970f-59efb70e80fd"
+      },
+      {
+        "name": "Olivier Collignon",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "3314ea48-f51d-5199-90a8-a0c29638fda0"
+      },
+      {
+        "name": "Ilker Yildirim",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "7a6b3bd0-3631-5eac-a18d-cf6d0579e00f"
+      },
+      {
+        "name": "Elizabeth Saccone",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Apurva Ratan Murty",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "830c740c-d58b-58f6-922a-a38d35218f2c"
+      },
+      {
+        "name": "Stefania Mattioni",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      }
+    ],
+    "summary": null,
+    "kickoff": "October 2021 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=MYXHROytY6Q",
+    "recording_url": "https://youtu.be/bccDdOKjiPg",
+    "recording_host": "youtube",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Vision",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.777,
+        "parent": null,
+        "evidence": [
+          "visual",
+          "ventral stream"
+        ]
+      },
+      {
+        "label": "Ventral stream & visual cortex",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.528,
+        "parent": "Vision",
+        "evidence": [
+          "ventral stream"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "63481715-af4f-5bd0-a03a-e576da576f73",
+    "year": 2021,
+    "title": "What constitutes understanding of ventral pathway function?",
+    "team": [
+      {
+        "name": "Charles Connor",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Gabriel Kreiman",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "d77089ca-5089-5216-8d05-12aeb9b0593d"
+      },
+      {
+        "name": "Carlos R Ponce",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "788a317e-4e3c-5002-8e2c-79649695bb11"
+      },
+      {
+        "name": "Carl Craver",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Margaret Livingstone",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "16a7153b-4ecb-5ccf-a5f8-cec8f0dccb73"
+      },
+      {
+        "name": "Martin Schrimpf",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "24fc10a6-534b-5c81-817b-08a1e81750e0"
+      },
+      {
+        "name": "Binxu Wang",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "6a7c9fa9-b0b7-53e3-86d9-38d893485d33"
+      }
+    ],
+    "summary": null,
+    "kickoff": "October 2021 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=I913Sp8V9MX",
+    "recording_url": "https://youtu.be/v8dyIk0pEaY",
+    "recording_host": "youtube",
+    "paper_url": null,
+    "paper_status": "awaiting",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Vision",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.528,
+        "parent": null,
+        "evidence": [
+          "Via topic Ventral stream & visual cortex"
+        ]
+      },
+      {
+        "label": "Ventral stream & visual cortex",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.528,
+        "parent": "Vision",
+        "evidence": [
+          "ventral pathway"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "e4da2061-5909-5f97-b3a4-c6745579479d",
+    "year": 2021,
+    "title": "What makes representations “useful”?",
+    "team": [
+      {
+        "name": "Ben Baker",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Richard Lange",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "687d7115-72ac-5cca-99e4-f45dc718e9bd"
+      },
+      {
+        "name": "Alessandro Achille",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Rosa Cao",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "e262f052-a244-5804-bc99-1dc0c3901f3f"
+      },
+      {
+        "name": "Nikolaus Kriegeskorte",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "01f72aa4-29b6-5983-aa5f-d9775da02400"
+      },
+      {
+        "name": "Odelia Schwartz",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "222194b5-e997-557c-8b1b-5cebb11be57c"
+      },
+      {
+        "name": "Xaq Pitkow",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "03e39456-43ce-56eb-b20e-55e31bf2e742"
+      }
+    ],
+    "summary": null,
+    "kickoff": "October 2021 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=HHk5tZ-Pgzk",
+    "recording_url": "https://youtu.be/PRWvL6p8lM8",
+    "recording_host": "youtube",
+    "paper_url": "https://nbdt.scholasticahq.com/article/160037-use-and-usability-concepts-of-representation-in-philosophy-neuroscience-cognitive-science-and-computer-science",
+    "paper_status": "published",
+    "commentary_url": null,
+    "tags": [],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "34dd121b-6999-5fb0-bfe7-fd5d7823d6e2",
+    "year": 2020,
+    "title": "Competing theories of probabilistic computations in the brain",
+    "team": [
+      {
+        "name": "Ralf Haefner",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "eff6b450-8ac9-5c26-a334-58dd51699173"
+      },
+      {
+        "name": "Jeff Beck",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "7234ee88-3d64-59b8-88c5-e3cd68d44914"
+      },
+      {
+        "name": "Cristina Savin",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "315c7249-9f60-502e-bc2b-75aa532c2773"
+      },
+      {
+        "name": "Mehrdad Salmasi",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "67267933-4a66-5f6d-a89b-e231b3b723e6"
+      },
+      {
+        "name": "Eszter Vertes",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Xaq Pitkow",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "03e39456-43ce-56eb-b20e-55e31bf2e742"
+      }
+    ],
+    "summary": "How does neural activity represent probability distributions and how are probabilistic computations implemented in neural circuits?",
+    "kickoff": "October 15, 2020 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=uZMMO2obl50",
+    "recording_url": "https://www.youtube.com/watch?v=kn9f1fxxits&list=PLNWftEg2R4s5iObSUvPXhnDJvyNbs4PnM&index=1",
+    "recording_host": "youtube",
+    "paper_url": "https://doi.org/10.48550/arXiv.2409.02709",
+    "paper_status": "preprint",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Methods and theory",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.264,
+        "parent": null,
+        "evidence": [
+          "theories"
+        ]
+      },
+      {
+        "label": "Neural population geometry & dynamics",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.264,
+        "parent": null,
+        "evidence": [
+          "neural circuit",
+          "circuit",
+          "neural activity"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "b882b900-5106-58d3-b9e8-70a908c45282",
+    "year": 2020,
+    "title": "Dimensionality and flexibility of learning in biological recurrent neural networks",
+    "team": [
+      {
+        "name": "Roy H. Eyono",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Ellen Boven",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Arna Ghosh",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Joseph Pemberton",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "dab0521c-690d-5a8b-b081-5c336a7bfacc"
+      },
+      {
+        "name": "Franz Scherr",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Claudia Clopath",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "8e2a0c60-bfc7-56b0-a64e-695952170944"
+      },
+      {
+        "name": "Rui Ponte Costa",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "5d8be880-c148-5ee4-a1c9-e11b9b2d9aa5"
+      },
+      {
+        "name": "Wolfgang Maass",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "9fa70000-920a-5d88-a40b-68896f2a86cd"
+      },
+      {
+        "name": "Blake A. Richards",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Cristina Savin",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "315c7249-9f60-502e-bc2b-75aa532c2773"
+      },
+      {
+        "name": "Katharina Wilmes",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "4a4095c5-16db-5fc8-9e79-63f723151ca0"
+      },
+      {
+        "name": "Luke Y. Prince",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      }
+    ],
+    "summary": "Does full-rank gradient descent accurately describe the dynamics of synaptic plasticity in biological recurrent neural networks?",
+    "kickoff": "October 23, 2020 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=lc_LE6gX2NQ",
+    "recording_url": "https://youtu.be/SErwiM693AI",
+    "recording_host": "youtube",
+    "paper_url": "https://doi.org/10.51628/001c.35302",
+    "paper_status": "published",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Neural population geometry & dynamics",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.274,
+        "parent": null,
+        "evidence": [
+          "dimensionality",
+          "synaptic",
+          "plasticity"
+        ]
+      },
+      {
+        "label": "AI, LLM, & neural networks",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.532,
+        "parent": null,
+        "evidence": [
+          "neural network",
+          "recurrent neural network"
+        ]
+      },
+      {
+        "label": "Recurrent networks",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.361,
+        "parent": "AI, LLM, & neural networks",
+        "evidence": [
+          "recurrent neural network"
+        ]
+      },
+      {
+        "label": "Representational geometry & manifolds",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.226,
+        "parent": "Neural population geometry & dynamics",
+        "evidence": [
+          "dimensionality"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "e2dc1de9-e13e-5550-889e-6421c277de7a",
+    "year": 2020,
+    "title": "Do grid codes afford generalization and flexible decision-making?",
+    "team": [
+      {
+        "name": "Linda Q. Yu",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "8e26e408-3786-5eb5-8828-48fe9a0648a1"
+      },
+      {
+        "name": "Seongmin A. Park",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "a285368f-e07e-5e8e-a315-d324c2f89fbd"
+      },
+      {
+        "name": "Sarah C. Sweigart",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "f9bde73b-c81e-53b3-b5f5-c56e777d6726"
+      },
+      {
+        "name": "Erie D. Boorman",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "aeb2bc69-c6eb-5add-aaed-2b2027dcc707"
+      },
+      {
+        "name": "Matthew R. Nassar",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "aa35d55a-a556-5011-9c26-2bacc035fa7d"
+      }
+    ],
+    "summary": "Grid-like codes in the human entorhinal cortex (EC) have been proposed to take part in learning and representing structural knowledge, which enables efficient planning and model-based decision-making. However, it has not yet been established whether these grid-like codes serve to transfer learning and to generalize previous experiences for inferences in novel situations. Do grid codes provide consistent context-invariant representations of structural relationships or do they flexibly switch their reference frame according to the current task demand to plan/discover optimal decision policy? In this workshop, we will hear from speakers investigating generalization and grid codes from both theoretical and experimental perspectives, and aim to arrive at an understanding of the constraints, conditions, and potential transformations of grid codes in the human brain that would afford flexible generalization. The two main viewpoints we presented in our GAC proposal are that either the grid code is involved in \"learning\" or \"planning\". The \"learning\" viewpoint is that the grid code is learnt as a form of the successor representation (i.e., cached trajectories), which can be used for rapid learning in a new context (e.g., if I'm looking for milk in a new grocery store I've never been before, I can rapidly transfer the relationship between the dairy aisle and the meat aisle from my past experiences of other grocery stores to this one). According to this hypothesis, the grid codes may be used to relate two entities on the task independent representation of cognitive maps. The \"planning\" viewpoint is the idea that the grid code is used in vector navigation,which can calculate novel trajectories (e.g., shortcuts) from one concept to another without having experienced it before. We further speculate that the grid-like codes in EC or those in other brain areas in which the grid cells were found in humans (e.g., mPFC, PCC) might be modulated by the current task demand. In our proposal, we outlined two experiments that we think could address these questions and their predictions under each hypothesis.",
+    "kickoff": "October 23, 2020 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=pYaBfV8sBep",
+    "recording_url": "https://youtu.be/aDBjuFHucts",
+    "recording_host": "youtube",
+    "paper_url": "https://doi.org/10.48550/arXiv.2106.16219",
+    "paper_status": "preprint",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Decision-making and metacognition",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.403,
+        "parent": null,
+        "evidence": [
+          "decision",
+          "decision making"
+        ]
+      },
+      {
+        "label": "Reinforcement learning",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.233,
+        "parent": null,
+        "evidence": [
+          "planning",
+          "policy",
+          "model based",
+          "successor representation"
+        ]
+      },
+      {
+        "label": "Spatial cognition & navigation",
+        "level": "theme",
+        "rank": "secondary",
+        "source": "text_rules",
+        "score": 0.126,
+        "parent": null,
+        "evidence": [
+          "navigat",
+          "cognitive map",
+          "grid cell",
+          "entorhinal"
+        ]
+      },
+      {
+        "label": "Model-based vs model-free RL",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.446,
+        "parent": "Reinforcement learning",
+        "evidence": [
+          "planning",
+          "model based",
+          "successor representation"
+        ]
+      },
+      {
+        "label": "Grid & place cells",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.098,
+        "parent": "Spatial cognition & navigation",
+        "evidence": [
+          "grid cell",
+          "entorhinal"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "14a911e3-cf74-5f1a-b90f-63a579cc590a",
+    "year": 2020,
+    "title": "Generalization of information - integrative encoding or category-based inference?",
+    "team": [
+      {
+        "name": "Jessica E. Taylor",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Aurelio Cortese",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "8c5a5bce-4daa-54d6-978f-93fa478560ab"
+      },
+      {
+        "name": "Helen C. Barron",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "a5ab7378-5c60-5ba6-99e2-135d85bedae9"
+      },
+      {
+        "name": "Xiaochuan Pan",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Masamichi Sakagami",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      },
+      {
+        "name": "Dagmar Zeithamova",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      }
+    ],
+    "summary": "How do biological organisms generalize previously-learned information for adaptive behaviour in novel experiences? Two leading theories argue for two different mechanisms behind such behavioural flexibility. Integrative encoding postulates that coactivation of (a) representations of novel experiences, and (b) related episodic memories, allows for integration and re-encoding of information. This means that information from related episodic memories can be applied in novel situations. Category inference instead takes the position that the brain constructs abstract categories based on regularities (e.g., in perception, function, etc). If information is learned for one category member then this can be inferred to apply to other members of the same category, without the need for direct experience or direct one-to-one memory associations. In this workshop we will discuss evidence for each theory, potential evidence for a hybrid implementation of the two, and the means by which we might best resolve inconsistencies. Is generalization really just a simple memory association process? Or are further ‘higher order’ inference processes required? Do previous experimental tasks used to investigate generalization actually all ‘tap’ the same underlying cognitive and neural processes? Do we use the same underlying processes when generalization is made based on similarities in perception compared to similarities in function? Do we use the same underlying processes when generalization is made based on well-established associations/categories compared to based on newly formed associations/categories?",
+    "kickoff": "October 22, 2020 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=bYTPqOKLVmO",
+    "recording_url": "https://youtu.be/146N204Ju0c",
+    "recording_host": "youtube",
+    "paper_url": "https://doi.org/10.51628/001c.27687",
+    "paper_status": "published",
+    "commentary_url": "https://nbdt.scholasticahq.com/article/67879-a-roadmap-to-reverse-engineering-real-world-generalization-by-combining-naturalistic-paradigms-deep-sampling-and-predictive-computational-models",
+    "tags": [
+      {
+        "label": "Memory",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.466,
+        "parent": null,
+        "evidence": [
+          "memory",
+          "memories",
+          "episodic"
+        ]
+      },
+      {
+        "label": "Episodic memory",
+        "level": "subtopic",
+        "rank": "tertiary",
+        "source": "text_rules",
+        "score": 0.393,
+        "parent": "Memory",
+        "evidence": [
+          "episodic"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "a070918f-2012-53d8-99d2-7ed636e2c075",
+    "year": 2020,
+    "title": "Is it that simple? The use of linear models in cognitive neuroscience",
+    "team": [
+      {
+        "name": "Anna A. Ivanova",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "29410fda-7d93-58ed-bd3a-86cf3e0cdb25"
+      },
+      {
+        "name": "Martin Schrimpf",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "24fc10a6-534b-5c81-817b-08a1e81750e0"
+      },
+      {
+        "name": "Stefano Anzellotti",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "5acf6b0d-80ff-5f90-9362-ffb07d63e8e2"
+      },
+      {
+        "name": "Noga Zaslavsky",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "53533ba4-2544-5cfe-8e69-e97dfade2388"
+      },
+      {
+        "name": "Evelina Fedorenko",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "1599a66f-1e3b-574d-8309-ee7e648ecfd9"
+      },
+      {
+        "name": "Leyla Isik",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "2c795480-b620-5a5b-8e99-def5094e59ee"
+      }
+    ],
+    "summary": "Modern cognitive neuroscience heavily relies on linear mapping models. Such models are used to link patterns of brain activity and a measure X, where X can be a feature/function of the stimulus, a behavioral measure, or activity in another brain region. Three reasons underlie such popularity of linear methods: (a) linear readout is considered to be neurally plausible, (b) linear models are considered more interpretable, (c) linear models are relatively easy to build and can generalize successfully even in small data regimes. In this workshop, we will discuss whether these reasons apply to the same extent to different cognitive domains (e.g., vision vs. language), different recording techniques (e.g., single neuron vs. fMRI), and different modeling objectives (e.g., prediction vs. interpretation). In which cases should we prefer linear vs. nonlinear mapping models?",
+    "kickoff": "October 19, 2020 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=-o0dOwashib",
+    "recording_url": "https://www.youtube.com/watch?v=UI5KclR71IE&feature=youtu.be",
+    "recording_host": "youtube",
+    "paper_url": "https://doi.org/10.51628/001c.37507",
+    "paper_status": "published",
+    "commentary_url": null,
+    "tags": [],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  },
+  {
+    "id": "257f92ee-0656-5f14-bc63-1783175f8a04",
+    "year": 2020,
+    "title": "Is perception probabilistic?",
+    "team": [
+      {
+        "name": "Dobromir Rahnev",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "688d73c2-9cd4-5656-8faa-d5d0e2003911"
+      },
+      {
+        "name": "Ned Block",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "2b2690f0-930e-5635-90b7-2c1608d04556"
+      },
+      {
+        "name": "Rachel N. Denison",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": "639f36f9-384e-59e5-b885-1e0b74aa1332"
+      },
+      {
+        "name": "Janneke Jehee",
+        "researcher_id": null,
+        "affiliation": null,
+        "provisional_researcher_id": null
+      }
+    ],
+    "summary": "What is your definition of “probabilistic perception”? What specific coding schemes would count as non-probabilistic and what others would count as probabilistic? Do you think that perception is probabilistic or non-probabilistic (according to the definition you outlined)? Why? What are the strongest arguments for your view? How can the question of whether perception is probabilistic be addressed empirically (either via behavior or neural data)?",
+    "kickoff": "October 21, 2020 · online",
+    "page_url": null,
+    "proposal_url": "https://openreview.net/forum?id=hdM6XsRIWHr",
+    "recording_url": "https://youtu.be/iE8-Lpm89zA",
+    "recording_host": "youtube",
+    "paper_url": "https://doi.org/10.31234/osf.io/f8v5r",
+    "paper_status": "preprint",
+    "commentary_url": null,
+    "tags": [
+      {
+        "label": "Perception",
+        "level": "theme",
+        "rank": "primary",
+        "source": "text_rules",
+        "score": 0.777,
+        "parent": null,
+        "evidence": [
+          "perception"
+        ]
+      }
+    ],
+    "source_url": "https://sites.google.com/ccneuro.org/gac2020/gacs-by-year",
+    "retrieved_at": "2026-11-06T16:13:00.490368+00:00"
+  }
+]

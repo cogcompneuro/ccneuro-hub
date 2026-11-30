@@ -1,0 +1,53 @@
+# Refreshes the data from the official CCN sites once a month (and on demand), then opens a pull
+# request with the changes. Nothing reaches the site until someone reviews and merges it.
+name: Refresh CCN data
+on:
+  schedule:
+    - cron: "17 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e './pipeline[discovery,scrape]'
+      # Raw pages from earlier runs, so a refresh only downloads what is new or changed.
+      - uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: ccn-pages-${{ github.run_id }}
+          restore-keys: ccn-pages-
+      - name: Collect papers, people, maps, GACs and talks
+        run: ./scripts/update-data.sh --strict
+        env:
+          CCN_HUB_USER_AGENT: ccneuro-hub (https://github.com/${{ github.repository }})
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - name: Open a pull request with the changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- apps/web/src/data; then
+            echo "No changes to the data."
+            exit 0
+          fi
+          branch="data-refresh-$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add apps/web/src/data
+          git commit -m "Refresh CCN data ($(date -u +%Y-%m-%d))"
+          git push --force origin "$branch"
+          summary=$(python -m pipeline.audit --input apps/web/src/data/papers.json | head -c 60000)
+          gh pr create --base main --head "$branch" --title "Refresh CCN data ($(date -u +%Y-%m-%d))" \
+            --body "$(printf 'Monthly refresh from the official CCN sites.\n\nReview the changed files before merging; merging publishes the new data.\n\n<details><summary>Audit</summary>\n\n```json\n%s\n```\n</details>\n' "$summary")" \
+            || echo "A pull request for $branch already exists; it now has the latest data."

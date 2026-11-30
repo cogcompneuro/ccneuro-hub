@@ -1,0 +1,438 @@
+{
+ "source": {
+  "name": "BCOM (Brain COgnition Machine)",
+  "url": "https://quilt-soy-388.notion.site/BCOM-1176cf6d7ad480d184ccd0c5195fa816",
+  "about": "An open platform for students interested in the intersection of neuroscience, cognitive science and artificial intelligence.",
+  "retrieved_at": "2026-11-12"
+ },
+ "learn": [
+  {
+   "id": "bridges",
+   "title": "Bridging the fields",
+   "tone": "all",
+   "items": [
+    {
+     "title": "Neuroscience for machine learners",
+     "url": "https://neuro4ml.github.io/",
+     "kind": "Course",
+     "host": "neuro4ml.github.io",
+     "description": "An open course that teaches neuroscience to people coming from machine learning."
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "title": "Artificial intelligence",
+   "tone": "computational",
+   "items": [
+    {
+     "title": "Dive into Deep Learning",
+     "url": "https://d2l.ai/",
+     "kind": "Book",
+     "host": "d2l.ai",
+     "description": "An interactive deep learning textbook with runnable code for every section."
+    },
+    {
+     "title": "Understanding Deep Learning",
+     "url": "https://udlbook.github.io/udlbook/",
+     "kind": "Book",
+     "host": "udlbook.github.io",
+     "description": "Simon Prince's textbook, free to read online, with companion notebooks."
+    },
+    {
+     "title": "AI by Hand",
+     "url": "https://dongou.tech/ai/dongou/ai-by-hand-%E2%9C%8D%EF%B8%8F-with-prof-tom-yeh-for-ai-professionals/",
+     "kind": "Exercises",
+     "host": "dongou.tech",
+     "description": "Tom Yeh's worksheets for computing neural networks step by step, by hand."
+    }
+   ]
+  },
+  {
+   "id": "neuro",
+   "title": "Neuroscience",
+   "tone": "neuroscience",
+   "items": [
+    {
+     "title": "Zhaoping Courses",
+     "url": "https://zhaoping.thinkific.com/",
+     "kind": "Course",
+     "host": "zhaoping.thinkific.com",
+     "description": "Online courses by Li Zhaoping on vision and the neural computations behind it."
+    },
+    {
+     "title": "Andy's Brain Book",
+     "url": "https://andysbrainbook.readthedocs.io/en/latest/index.html",
+     "kind": "Tutorials",
+     "host": "andysbrainbook.readthedocs.io",
+     "description": "Step-by-step tutorials for analysing fMRI data, from preprocessing to statistics."
+    }
+   ]
+  },
+  {
+   "id": "cogsci",
+   "title": "Cognitive science",
+   "tone": "cognitive",
+   "items": [
+    {
+     "title": "Open Encyclopedia of Cognitive Science",
+     "url": "https://oecs.mit.edu/",
+     "kind": "Encyclopedia",
+     "host": "oecs.mit.edu",
+     "description": "Open, peer-reviewed articles on the core topics of cognitive science, from MIT Press."
+    }
+   ]
+  },
+  {
+   "id": "summer",
+   "title": "Summer schools",
+   "tone": "all",
+   "items": [
+    {
+     "title": "Neuromatch Academy",
+     "url": "https://neuromatch.io/",
+     "kind": "Summer school",
+     "host": "neuromatch.io",
+     "description": "Online summer courses in computational neuroscience, deep learning and NeuroAI, taught in small groups."
+    },
+    {
+     "title": "Brains, Minds and Machines Summer Course",
+     "url": "https://cbmm.mit.edu/summer-school",
+     "kind": "Summer school",
+     "host": "cbmm.mit.edu",
+     "description": "CBMM's intensive course on the science and engineering of intelligence, held at Woods Hole."
+    }
+   ]
+  }
+ ],
+ "apply": [
+  {
+   "id": "statement",
+   "title": "Write your statement of purpose",
+   "items": [
+    {
+     "title": "CS PhD Statements of Purpose",
+     "url": "https://cs-sop.notion.site/p/CS-PhD-Statements-of-Purpose-df39955313834889b7ac5411c37b958d",
+     "kind": "Examples",
+     "host": "cs-sop.notion.site",
+     "description": "Real statements of purpose shared by CS PhD applicants."
+    },
+    {
+     "title": "Graduate School Statement of Purpose",
+     "url": "https://mitcommlab.mit.edu/eecs/commkit/graduate-school-personal-statement/",
+     "kind": "Guide",
+     "host": "mitcommlab.mit.edu",
+     "description": "The MIT Communication Lab's guide to structuring a statement."
+    },
+    {
+     "title": "How to Write a Statement of Purpose for Grad School",
+     "url": "https://mehtaver.se/how-to-write-a-statement-of-purpose-for-grad-school/",
+     "kind": "Guide",
+     "host": "mehtaver.se",
+     "description": "Swapneel Mehta's practical walkthrough, from first draft to final edit."
+    }
+   ]
+  },
+  {
+   "id": "feedback",
+   "title": "Get feedback on your application",
+   "items": [
+    {
+     "title": "MIT BCS Application Assistance Program",
+     "url": "https://mitbcsaap.notion.site/p/eebb59ad1af74afb9c89e5b93c34a1a3",
+     "kind": "Mentoring",
+     "host": "mitbcsaap.notion.site",
+     "description": "Current MIT Brain and Cognitive Sciences students review applicants’ materials."
+    }
+   ]
+  },
+  {
+   "id": "advice",
+   "title": "General advice",
+   "items": [
+    {
+     "title": "All About PhD Applications",
+     "url": "https://lucylai.com/blog/gradapps.html",
+     "kind": "Guide",
+     "host": "lucylai.com",
+     "description": "Lucy Lai's detailed guide to applying to PhD programs."
+    },
+    {
+     "title": "Training and Mentorship",
+     "url": "https://poldracklab.org/labguide/mentoring/mentoring.html",
+     "kind": "Lab guide",
+     "host": "poldracklab.org",
+     "description": "How the Poldrack Lab at Stanford trains and mentors its members."
+    },
+    {
+     "title": "The Psychology PhD Podcast",
+     "url": "https://psychology.columbia.edu/podcast",
+     "kind": "Podcast",
+     "host": "psychology.columbia.edu",
+     "description": "Columbia Psychology's podcast about pursuing a psychology PhD."
+    },
+    {
+     "title": "CoPsy Advising",
+     "url": "https://sites.google.com/brown.edu/clpsadvising/home",
+     "kind": "Advising",
+     "host": "sites.google.com",
+     "description": "Advising resources from Brown's Cognitive, Linguistic and Psychological Sciences department."
+    },
+    {
+     "title": "脑科学博士申请指南",
+     "url": "https://brainphd-cn.github.io/handbook/",
+     "kind": "Handbook",
+     "host": "brainphd-cn.github.io",
+     "description": "A Chinese-language handbook for brain science PhD applications."
+    }
+   ]
+  }
+ ],
+ "joining": [
+  {
+   "name": "Pietro Perona",
+   "university": "California Institute of Technology",
+   "url": "https://www.vision.caltech.edu/openings/"
+  },
+  {
+   "name": "Richard A. Andersen",
+   "university": "California Institute of Technology",
+   "url": "https://www.vis.caltech.edu/openings"
+  },
+  {
+   "name": "Gabriel Kreiman",
+   "university": "Harvard University",
+   "url": "https://klab.tch.harvard.edu/jobs/graduate_studies_FAQ.pdf"
+  },
+  {
+   "name": "Talia Konkle",
+   "university": "Harvard University",
+   "url": "https://konklab.fas.harvard.edu/#"
+  },
+  {
+   "name": "George A. Alvarez",
+   "university": "Harvard University",
+   "url": "https://visionlab.harvard.edu/george/join"
+  },
+  {
+   "name": "Sam J. Gershman",
+   "university": "Harvard University",
+   "url": "https://gershmanlab.com/docs/studentFAQ.pdf"
+  },
+  {
+   "name": "Tomer D. Ullman",
+   "university": "Harvard University",
+   "url": "https://www.cocodev.org/join-us"
+  },
+  {
+   "name": "Haim Sompolinsky",
+   "university": "Harvard University",
+   "url": "https://sites.harvard.edu/sompolinsky-group/positions/"
+  },
+  {
+   "name": "Cengiz Pehlevan",
+   "university": "Harvard University",
+   "url": "https://pehlevan.seas.harvard.edu/positions-0"
+  },
+  {
+   "name": "Kanaka Rajan",
+   "university": "Harvard University",
+   "url": "https://www.rajanlab.com/join-us"
+  },
+  {
+   "name": "James J. DiCarlo",
+   "university": "Massachusetts Institute of Technology",
+   "url": "https://dicarlolab.mit.edu/interested-joining-us/"
+  },
+  {
+   "name": "Nancy Kanwisher",
+   "university": "Massachusetts Institute of Technology",
+   "url": "https://web.mit.edu/bcs/nklab/come_work_with_us.shtml"
+  },
+  {
+   "name": "Josh McDermott",
+   "university": "Massachusetts Institute of Technology",
+   "url": "https://mcdermottlab.mit.edu/prospective.html"
+  },
+  {
+   "name": "Samuel R. Bowman",
+   "university": "New York University",
+   "url": "https://sleepinyourhat.github.io/faq/"
+  },
+  {
+   "name": "Moira R. Dillon",
+   "university": "New York University",
+   "url": "https://www.labdevelopingmind.com/research"
+  },
+  {
+   "name": "Todd Gureckis",
+   "university": "New York University",
+   "url": "https://gureckislab.org/getinvolved.html#/"
+  },
+  {
+   "name": "Catherine Hartley",
+   "university": "New York University",
+   "url": "https://www.hartleylab.org/for-prospective-phd-students.html"
+  },
+  {
+   "name": "Brenden M. Lake",
+   "university": "New York University",
+   "url": "https://lake-lab.github.io/apply/"
+  },
+  {
+   "name": "Tal Linzen",
+   "university": "New York University",
+   "url": "https://tinyurl.com/3t35n4cu"
+  },
+  {
+   "name": "Xiao-Jing Wang",
+   "university": "New York University",
+   "url": "https://www.cns.nyu.edu/wanglab/openpositions/"
+  },
+  {
+   "name": "Nathaniel D. Daw",
+   "university": "Princeton University",
+   "url": "https://dawlab.princeton.edu/graduate-applications/"
+  },
+  {
+   "name": "Judith E. Fan",
+   "university": "Stanford University",
+   "url": "https://cogtoolslab.github.io/prospective.html"
+  },
+  {
+   "name": "Tobias Gerstenberg",
+   "university": "Stanford University",
+   "url": "https://cicl.stanford.edu/research_values/"
+  },
+  {
+   "name": "Noah D. Goodman",
+   "university": "Stanford University",
+   "url": "https://cocolab.stanford.edu/join"
+  },
+  {
+   "name": "Russell Poldrack",
+   "university": "Stanford University",
+   "url": "https://poldracklab.org/labguide/mentoring/mentoring.html"
+  },
+  {
+   "name": "Emily B. Fox",
+   "university": "Stanford University",
+   "url": "https://emilybfox.su.domains/contact/"
+  },
+  {
+   "name": "Ilker Yildirim",
+   "university": "Yale University",
+   "url": "http://cncl.yale.edu/join"
+  },
+  {
+   "name": "Damon A. Clark",
+   "university": "Yale University",
+   "url": "https://clarklab.yale.edu/positions"
+  },
+  {
+   "name": "Julian Jara-Ettinger",
+   "university": "Yale University",
+   "url": "https://compdevlab.yale.edu/join.html"
+  },
+  {
+   "name": "Christopher W. Lynn",
+   "university": "Yale University",
+   "url": "https://lynnlab.yale.edu/openings"
+  },
+  {
+   "name": "Brian Scassellati",
+   "university": "Yale University",
+   "url": "https://scazlab.yale.edu/frequently-asked-questions"
+  },
+  {
+   "name": "Liam Paninski",
+   "university": "Columbia University",
+   "url": "http://www.stat.columbia.edu/~liam/research/students.html"
+  },
+  {
+   "name": "Kiyohito Iigaya",
+   "university": "Columbia University",
+   "url": "https://www.iigayalab.com/contact"
+  },
+  {
+   "name": "Elias B. Issa",
+   "university": "Columbia University",
+   "url": "https://issalab.neuroscience.columbia.edu/content/interested"
+  },
+  {
+   "name": "Nikolaus Kriegeskorte",
+   "university": "Columbia University",
+   "url": "https://tinyurl.com/5n7hruhm"
+  },
+  {
+   "name": "Nima Mesgarani",
+   "university": "Columbia University",
+   "url": "https://naplab.ee.columbia.edu/opportunities.html"
+  },
+  {
+   "name": "Qi Wang",
+   "university": "Columbia University",
+   "url": "https://neclab.bme.columbia.edu/content/join-us"
+  },
+  {
+   "name": "Christopher Baldassano",
+   "university": "Columbia University",
+   "url": "https://www.dpmlab.org/getinvolved.html"
+  },
+  {
+   "name": "Johannes Burge",
+   "university": "University of Pennsylvania",
+   "url": "https://jburge.psych.upenn.edu/contact.html"
+  },
+  {
+   "name": "Nicole C. Rust",
+   "university": "University of Pennsylvania",
+   "url": "https://www.sas.upenn.edu/psych/rust-lab/open_positions.html"
+  },
+  {
+   "name": "Alan Stocker",
+   "university": "University of Pennsylvania",
+   "url": "https://www.sas.upenn.edu/~astocker/lab/positions.php"
+  },
+  {
+   "name": "Dan Roth",
+   "university": "University of Pennsylvania",
+   "url": "https://www.cis.upenn.edu/~danroth/ToStudents.html"
+  },
+  {
+   "name": "Joshua I. Gold",
+   "university": "University of Pennsylvania",
+   "url": "https://www.med.upenn.edu/goldlab/positions.html"
+  },
+  {
+   "name": "Fulvio Domini",
+   "university": "Brown University",
+   "url": "https://sites.brown.edu/3dipalab/contact/"
+  },
+  {
+   "name": "Alexander Fleischmann",
+   "university": "Brown University",
+   "url": "https://sites.brown.edu/fleischmannlab/positions/"
+  },
+  {
+   "name": "Leigh R. Hochberg",
+   "university": "Brown University",
+   "url": "https://www.braingate.org/our-team/join-our-team/"
+  },
+  {
+   "name": "Matt Nassar",
+   "university": "Brown University",
+   "url": "https://sites.brown.edu/mattlab/participate/"
+  },
+  {
+   "name": "Joo-Hyun Song",
+   "university": "Brown University",
+   "url": "https://research.clps.brown.edu/songlab/opportunities.html"
+  },
+  {
+   "name": "Stefanie Tellex",
+   "university": "Brown University",
+   "url": "https://h2r.cs.brown.edu/joining-the-lab/"
+  }
+ ]
+}

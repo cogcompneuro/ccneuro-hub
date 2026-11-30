@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.local
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+node_modules/
+.next/
+apps/web/out/
+*.tsbuildinfo
+*.log
+# The collector's raw page cache and coverage report; the data files the site reads are committed.
+/data/
+.test-build/

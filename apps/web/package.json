@@ -1,0 +1,22 @@
+{
+  "name": "ccneuro-hub-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/prune-export.mjs",
+    "serve": "npx serve@14.2.4 out",
+    "test": "tsc -p tsconfig.test.json && node --test .test-build/search.test.js"
+  },
+  "dependencies": {
+    "next": "16.4.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.16.11",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}
