@@ -113,8 +113,8 @@ function useCurrentMarker(deps: unknown[]) {
  * Site navigation. On wide screens a sidebar is fixed to the left edge. The button at the end of its
  * header row collapses it to an icon rail (remembered per browser), where the logo becomes the way back
  * out on hover. The logo and every icon sit on one vertical line that the rail is centred on, so
- * collapsing only moves the sidebar's right edge (Search and Saved fold into a column). Below that width
- * it is a drawer opened from the menu button in a slim top bar. The logo always goes home.
+ * collapsing only moves the sidebar's right edge. Below that width it is a drawer opened from the menu
+ * button in a slim top bar. The logo always goes home.
  */
 export default function Sidebar() {
   const pathname = usePathname();
@@ -190,9 +190,9 @@ export default function Sidebar() {
 
   const { list, marker } = useCurrentMarker([pathname, docked, drawerOpen]);
   const collapseLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
-  const item = (href: string, text: string) =>
-    <Link key={href} className="nav-row" href={href} aria-label={text} aria-current={currentPage(href)} title={text}>
-      <NavIcon name={href}/><span className="nav-label">{text}</span>
+  const item = (href: string, text: string, extra?: React.ReactNode, label = text, title = text) =>
+    <Link key={href} className="nav-row" href={href} aria-label={label} aria-current={currentPage(href)} title={title}>
+      <NavIcon name={href}/><span className="nav-label">{text}</span>{extra}
     </Link>;
 
   return <>
@@ -214,24 +214,19 @@ export default function Sidebar() {
         <button ref={closeRef} className="sidebar-icon-button sidebar-close" type="button" onClick={closeDrawer} aria-label="Close menu" title="Close menu"><CloseIcon/></button>
       </div>
       <nav className="sidebar-body" aria-label="Main navigation">
-        <div className="sidebar-tools">
-          {/* Two buttons of equal width: they open pages, so neither pretends to be a text field. */}
-          <Link className="sidebar-tool" href="/search" aria-current={currentPage("/search")} title="Search (press /)">
-            <NavIcon name="/search"/><span className="nav-label">Search</span>
-          </Link>
-          <Link className="sidebar-tool" href="/saved" aria-current={currentPage("/saved")} aria-label={saved ? `Saved (${saved})` : "Saved"} title="Saved">
-            <NavIcon name="/saved"/><span className="nav-label">Saved</span>{saved > 0 && <small className="nav-count">{saved}</small>}
-          </Link>
-        </div>
         <div className="sidebar-scroll">
           <div className="sidebar-nav" ref={list}>
             {marker}
+            {/* Search and Saved lead the menu as ordinary rows, set apart by a hairline. */}
+            {item("/search", "Search", <kbd className="nav-key" aria-hidden="true">/</kbd>, "Search", "Search (press /)")}
+            {item("/saved", "Saved", saved > 0 && <small className="nav-count">{saved}</small>, saved ? `Saved (${saved})` : "Saved")}
+            <span className="nav-divider" aria-hidden="true"/>
             {navItems.map(({ href, label }) => item(href, label))}
           </div>
         </div>
       </nav>
       <div className="sidebar-foot">
-        <Link className="sidebar-about" href="/about" aria-current={currentPage("/about")}>About &amp; data methods</Link>
+        <Link className="sidebar-about" href="/about" aria-current={currentPage("/about")} title="About & data methods">About</Link>
         <button className="sidebar-icon-button theme-toggle" type="button" onClick={toggleTheme}
           aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}><ThemeIcon dark={dark}/></button>
       </div>

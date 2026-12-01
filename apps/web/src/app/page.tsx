@@ -1,7 +1,6 @@
 import Link from "@/app/components/SiteLink";
 import { openDeadlines, papers, researchers, upcomingMeeting, years } from "@/lib/data";
 import { featuredPapers, featuredPeople, homeYear, NETWORK_SIZE, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme, themeNetwork } from "@/lib/home";
-import BrandName from "./components/BrandName";
 import HomeSearch from "./components/HomeSearch";
 import LibraryNote from "./components/LibraryNote";
 import PaperCarousel from "./components/PaperCarousel";
@@ -30,10 +29,8 @@ export default function Home() {
   return <>
     <section className="home-hero shell">
       <div className="home-top-copy">
-        <div className="home-masthead">
-          <p className="home-brand"><BrandName/></p>
-          <p className="home-conference">Cognitive Computational Neuroscience</p>
-        </div>
+        {/* The sidebar carries the "CCN Hub" name; the hero opens like ccneuro.org's, with the field in spaced capitals. */}
+        <p className="home-conference">Cognitive Computational Neuroscience</p>
         <h1 className="home-headline">Where minds, brains and machines meet.</h1>
         <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from CCN, {years[0]}–{years.at(-1)}.</p>
         <HomeSearch hints={searchHints}/>
