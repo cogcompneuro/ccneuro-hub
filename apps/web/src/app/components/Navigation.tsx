@@ -8,12 +8,16 @@ import { useLibrary } from "@/lib/library";
 import ccnLogo from "@/assets/ccn-logo.svg";
 import BrandName from "./BrandName";
 
-/** The menu, in small groups: people, papers, talks, resources and careers. */
-const navGroups: { href: string; label: string }[][] = [
-  [{ href: "/researchers", label: "People" }, { href: "/map", label: "Research map" }],
-  [{ href: "/papers", label: "Papers" }, { href: "/topics", label: "Topics" }, { href: "/trends", label: "Field trends" }],
-  [{ href: "/talks", label: "Talks" }, { href: "/gacs", label: "GACs" }],
-  [{ href: "/resources", label: "Resources" }, { href: "/careers", label: "Careers" }],
+const navItems = [
+  { href: "/researchers", label: "People" },
+  { href: "/map", label: "Research map" },
+  { href: "/papers", label: "Papers" },
+  { href: "/topics", label: "Topics" },
+  { href: "/trends", label: "Field trends" },
+  { href: "/talks", label: "Talks" },
+  { href: "/gacs", label: "GACs" },
+  { href: "/resources", label: "Resources" },
+  { href: "/careers", label: "Careers" },
 ];
 /** Docked sidebar on wide screens; below this it is a drawer opened from the menu button. */
 const DOCK_QUERY = "(min-width: 1100px)";
@@ -222,9 +226,7 @@ export default function Sidebar() {
         <div className="sidebar-scroll">
           <div className="sidebar-nav" ref={list}>
             {marker}
-            {navGroups.map((group) => <div className="nav-group" key={group[0].href}>
-              {group.map(({ href, label }) => item(href, label))}
-            </div>)}
+            {navItems.map(({ href, label }) => item(href, label))}
           </div>
         </div>
       </nav>
