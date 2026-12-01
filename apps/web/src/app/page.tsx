@@ -1,12 +1,14 @@
 import Link from "@/app/components/SiteLink";
 import { openDeadlines, papers, researchers, upcomingMeeting, years } from "@/lib/data";
 import { featuredPapers, featuredPeople, homeYear, NETWORK_SIZE, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme, suggestedTopics, themeNetwork } from "@/lib/home";
+import HeroDots from "./components/HeroDots";
 import HomeSearch from "./components/HomeSearch";
 import LibraryNote from "./components/LibraryNote";
 import PaperCarousel from "./components/PaperCarousel";
 import ResearcherAvatar from "./components/ResearcherAvatar";
 import Sparkline from "./components/Sparkline";
 import ThemeNetwork from "./components/ThemeNetwork";
+import ccnLogo from "@/assets/ccn-logo.svg";
 
 const monthDay = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -28,9 +30,10 @@ export default function Home() {
   const nextDeadline = [...openDeadlines("paper"), ...openDeadlines("gac")].sort((a, b) => a.date.localeCompare(b.date))[0];
   return <>
     <section className="home-hero shell">
+      <HeroDots/>
       <div className="home-top-copy">
         <p className="home-masthead">
-          <svg viewBox="0 0 36 30" aria-hidden="true"><circle cx="13" cy="11" r="8.5"/><circle cx="23" cy="11" r="8.5"/><circle cx="18" cy="19" r="8.5"/></svg>
+          <img src={ccnLogo.src} alt="" width={60} height={57}/>
           <span>Cognitive Computational <br/>Neuroscience</span>
         </p>
         <h1 className="home-headline">Where minds, brains and machines meet. <span>Search its papers and people.</span></h1>

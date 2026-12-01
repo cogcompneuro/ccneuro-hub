@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SIDEBAR_KEY as STORAGE_KEY, THEME_KEY } from "@/lib/boot";
 import { useLibrary } from "@/lib/library";
+import ccnLogo from "@/assets/ccn-logo.svg";
 
 /**
  * SPARC (Scholar Networks, Paper Sharing, Academic Exchange, Resource Learning, Career Development)
@@ -96,8 +97,14 @@ function CloseIcon() {
   return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>;
 }
 
+/** CCN's official logo: the three circles, then the CCN letters (drawn from the wordmark file in CSS so they follow the theme) and "Hub". */
 function BrandMark() {
-  return <svg className="sidebar-mark" viewBox="0 0 52 42" aria-hidden="true"><circle cx="19" cy="15" r="12"/><circle cx="33" cy="15" r="12"/><circle cx="26" cy="27" r="12"/></svg>;
+  return <img className="sidebar-mark" src={ccnLogo.src} alt="" width={38} height={36}/>;
+}
+
+function BrandName() {
+  // The links around it are labelled "CCN Hub home", so the letters themselves can stay a picture.
+  return <strong className="brand-name"><span className="brand-wordmark"/>Hub</strong>;
 }
 
 function ThemeIcon({ dark }: { dark: boolean }) {
@@ -119,7 +126,7 @@ const dayMonth = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeri
 const utc = (iso: string) => new Date(`${iso}T12:00:00Z`);
 
 /**
- * The next meeting in the same navy as the home page and Papers deadline cards; the whole card links
+ * The next meeting in CCN's dark grey, like the home page and Papers deadline cards; the whole card links
  * to ccneuro.org. It hides itself once the meeting is over (checked after load, so between builds too).
  */
 function MeetingCard({ meeting }: { meeting: NonNullable<SidebarMeeting> }) {
@@ -260,14 +267,14 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
       <button ref={menuRef} className="sidebar-icon-button" type="button" onClick={openDrawer} aria-expanded={drawerOpen} aria-controls="app-sidebar" aria-label="Open menu" title="Open menu">
         <MenuIcon/>
       </button>
-      <Link className="sidebar-brand" href="/" aria-label="CCN Hub home"><BrandMark/><span className="sidebar-brand-text"><strong>CCN Hub</strong></span></Link>
+      <Link className="sidebar-brand" href="/" aria-label="CCN Hub home"><BrandMark/><span className="sidebar-brand-text"><BrandName/></span></Link>
       <Link className="sidebar-icon-button topbar-search" href="/search" aria-label="Search"><NavIcon name="/search"/></Link>
     </div>
     <button className="sidebar-scrim" type="button" tabIndex={-1} aria-hidden="true" onClick={() => setDrawerOpen(false)}/>
     <aside id="app-sidebar" className="app-sidebar" aria-label="Site">
       <div className="sidebar-head">
         <Link className="sidebar-brand" href="/" aria-label="CCN Hub home" title="Home"><BrandMark/>
-          <span className="sidebar-brand-text"><strong>CCN Hub</strong><small>Cognitive Computational<br/>Neuroscience</small></span>
+          <span className="sidebar-brand-text"><BrandName/><small>Cognitive<br/>Computational<br/>Neuroscience</small></span>
         </Link>
         {/* Collapse (docked) or close (drawer) sits in the top corner, where the rail's expand button also is. */}
         {toggle}

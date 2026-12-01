@@ -1,26 +1,26 @@
-/* CCN Hub platform system — the final cascade for the public research product. */
+/* CCN Hub platform system — the final cascade for the public research product. Colours follow ccneuro.org:
+   warm off-white paper, near-black ink and CCN's teal for links and actions. */
 :root {
-  --paper: #f8fafc;
+  --paper: #fbfaf7;
   --paper-light: #ffffff;
-  --ink: #091224;
-  --ink-soft: #445169;
-  --muted: #667287;
-  --blue: #1d315f;
-  --rust: #1d315f;
+  --ink: #282828;
+  --ink-soft: #4c3b30;
+  --muted: #6b625a;
+  --blue: #45707a;
+  --rust: #45707a;
   --plum: #5c5575;
-  --teal: #176f70;
-  --line: #dde3eb;
-  --line-dark: #bdc7d4;
+    --line: #e6e0d6;
+  --line-dark: #cdc4b6;
   --surface: #ffffff;
   --surface-strong: #ffffff;
-  --focus: #294986;
+  --focus: #3f6670;
   --font-display: "Avenir Next", Avenir, "Helvetica Neue", sans-serif;
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   --radius-control: 10px;
   --radius-content: 16px;
   --radius-glass: 24px;
-  --shadow-1: 0 2px 5px rgba(9,18,36,.045), 0 18px 44px rgba(9,18,36,.075);
-  --shadow-glass: 0 18px 52px rgba(9,18,36,.13), inset 0 1px 0 rgba(255,255,255,.86);
+  --shadow-1: 0 2px 5px rgba(40,32,24,.045), 0 18px 44px rgba(40,32,24,.075);
+  --shadow-glass: 0 18px 52px rgba(40,32,24,.13), inset 0 1px 0 rgba(255,255,255,.86);
 }
 
 html { overflow-x: clip; color-scheme: light; }
@@ -38,9 +38,9 @@ main { min-height: calc(100vh - 82px); padding-top: 0; }
 .page-heading h1, .community-page .page-heading h1, .map-page .page-heading h1 { margin: 0; font-size: clamp(3.2rem,5vw,5.2rem); line-height: .9; letter-spacing: -.056em; text-transform: uppercase; white-space: nowrap; }
 .wide-heading .lede { max-width: 720px; margin: 0; color: var(--ink-soft); font-size: 1.08rem; line-height: 1.5; }
 
-.tag { border-color: #d9deec; border-radius: 999px; color: #33488d; background: #f1f3fb; }
+.tag { border-color: #cfe0dd; border-radius: 999px; color: #3f6670; background: #eef5f3; }
 
-.researcher-avatar { border-radius: 12px; background: #e8edf5; }
+.researcher-avatar { border-radius: 12px; background: #efe9df; }
 
 .map-controls button { border-radius: 8px; }
 
@@ -88,6 +88,6 @@ footer { border-top: 1px solid var(--line); background: var(--surface); }
 }
 
 @media (prefers-contrast: more) {
-  :root { --line: #aeb5c0; --line-dark: #667085; --muted: #344054; }
+  :root { --line: #b3a999; --line-dark: #6b625a; --muted: #3f362f; }
 }
 

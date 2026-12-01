@@ -42,7 +42,7 @@ export default function TalkCardView({ talk, speakers, terms = [], showYear = fa
   const video = talk.recording_url?.match(YOUTUBE_ID)?.[1];
   // Keynotes are the usual case; other kinds, and the meeting where it isn't obvious, are labelled.
   const meta = [showYear ? `CCN ${talk.year}` : null, talk.kind === "keynote" && !showYear && talk.title ? null : kindLabel[talk.kind]].filter(Boolean);
-  // Without a YouTube thumbnail, a title card in navy: the speaker, and where the recording is.
+  // Without a YouTube thumbnail, a title card in CCN's dark grey: the speaker, and where the recording is.
   const media = video
     // eslint-disable-next-line @next/next/no-img-element -- CCN's own YouTube thumbnail, linked as published
     ? <img src={`https://i.ytimg.com/vi/${video}/hqdefault.jpg`} alt="" loading="lazy"/>

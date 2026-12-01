@@ -68,12 +68,12 @@ const shortSpan = (years: number[]) => years.length > 1 ? `’${String(years[0])
  * always means "how aligned", never "which field". The ramp matches --map-ramp in system.css.
  */
 const INK = {
-  light: { base: [255, 255, 255], tint: [29, 49, 95], dot: "#34476f", accent: "29, 49, 95", islandShadow: "rgba(20, 32, 60, .13)", similar: "rgba(68, 81, 105, .5)", dotShadow: "rgba(9, 18, 36, .2)", rim: "rgba(255, 255, 255, .95)",
-    ring: "9, 18, 36", selected: "#091224", halo: "rgba(255, 255, 255, .92)", label: "#091224", labelDim: "#5d6a7e",
-    ramp: [[214, 220, 231], [120, 154, 208], [22, 52, 122]] },
-  dark: { base: [36, 44, 57], tint: [147, 187, 236], dot: "#a9bddd", accent: "169, 189, 221", islandShadow: "rgba(0, 0, 0, .35)", similar: "rgba(200, 212, 230, .45)", dotShadow: "rgba(0, 0, 0, .45)", rim: "rgba(14, 18, 25, .9)",
-    ring: "237, 241, 247", selected: "#edf1f7", halo: "rgba(14, 18, 25, .9)", label: "#edf1f7", labelDim: "#98a3b2",
-    ramp: [[62, 72, 90], [92, 136, 202], [196, 220, 255]] },
+  light: { base: [255, 255, 255], tint: [69, 112, 122], dot: "#45707a", accent: "69, 112, 122", islandShadow: "rgba(40, 32, 24, .13)", similar: "rgba(92, 84, 76, .5)", dotShadow: "rgba(40, 32, 24, .2)", rim: "rgba(255, 255, 255, .95)",
+    ring: "40, 32, 24", selected: "#282828", halo: "rgba(255, 255, 255, .92)", label: "#282828", labelDim: "#6b625a",
+    ramp: [[226, 219, 208], [125, 174, 163], [42, 79, 87]] },
+  dark: { base: [50, 48, 46], tint: [125, 174, 163], dot: "#9fc7bd", accent: "159, 199, 189", islandShadow: "rgba(0, 0, 0, .35)", similar: "rgba(225, 212, 186, .45)", dotShadow: "rgba(0, 0, 0, .45)", rim: "rgba(29, 28, 27, .9)",
+    ring: "235, 224, 202", selected: "#ebe0ca", halo: "rgba(29, 28, 27, .9)", label: "#ebe0ca", labelDim: "#a89984",
+    ramp: [[72, 67, 62], [95, 143, 133], [200, 230, 221]] },
 };
 /** A colour along the ramp for an alignment from 0 to 1. */
 const rampColor = (ramp: number[][], t: number) => {

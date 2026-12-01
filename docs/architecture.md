@@ -57,6 +57,14 @@ Pages that read the query string (`?q=`, `?year=`, `?theme=`, `?page=`) render t
 
 **The base path.** On GitHub Pages a project site is served under `/<repository>/`. The deploy workflow sets `NEXT_PUBLIC_BASE_PATH` from the Pages configuration. Next's links add it automatically; `withBase()` in `src/lib/site.ts` adds it to the few plain URLs (data fetches, form actions, the map's address bar).
 
+**Look and branding** follow ccneuro.org:
+- **Logo:** `src/assets/ccn-logo.svg` is CCN's official mark, which also serves as the browser-tab icon (`src/app/icon.svg`). `src/assets/ccn-wordmark.svg` holds the "CCN" letters from CCN's official lockup.
+- **Fonts:** Inter, self-hosted at build time.
+- **Colours:** CCN's warm off-white, near-black and teal. They are set as variables in `src/app/interface.css` and at the top of `src/app/system.css`. `system.css` also sets the dark theme from CCN's dark grey and tan.
+- **Dotted net:** the home page's dotted net (`src/app/components/HeroDots.tsx`) follows the one on CCN's home page.
+
+The 16 theme colours in `src/lib/taxonomy.ts` are separate and carry meaning on charts and maps, so they don't follow the brand.
+
 **Things fixed at build time.** The next meeting card and deadlines are computed when the site is built. The deploy workflow rebuilds daily, so a passed deadline disappears within a day.
 
 ## Automation

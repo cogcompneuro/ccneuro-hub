@@ -4,7 +4,7 @@ const dayMonth = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeri
 const utc = (iso: string) => new Date(`${iso}T12:00:00Z`);
 
 /**
- * Upcoming paper deadlines as a compact navy card beside the page title, sized to the title block.
+ * Upcoming paper deadlines as a compact dark card beside the page title, sized to the title block.
  * Renders nothing once every deadline has passed.
  */
 export default function SubmissionDeadlines() {
