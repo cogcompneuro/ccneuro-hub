@@ -899,7 +899,10 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
    research themes; then real content in different shapes: an editorial paper list, a rising-topics
    column, a row of people and a short community strip. Cards are used only where something is singled out.
    Spacing runs on one scale (8 / 16 / 24 / 40 / 64 / 96). */
-:root .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr); gap: clamp(32px, 3.4vw, 56px); align-items: center; padding: 40px 0; }
+/* The home page shares one grid: content on the left and a fixed right column (the theme network, Rising, the meeting),
+   so every section's right column starts on the same vertical line, and each section's columns share a top edge. */
+:root { --home-aside: clamp(320px, 30vw, 420px); --home-gap: 64px; }
+:root .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) var(--home-aside); gap: var(--home-gap); align-items: start; padding: 40px 0; }
 :root .home-top-copy { min-width: 0; max-width: 600px; }
 :root .home-masthead { display: grid; justify-items: start; gap: 12px; margin: 0 0 32px; }
 :root .home-masthead p { margin: 0; }
@@ -909,9 +912,10 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root[data-theme="dark"] .home-brand { color: var(--chrome-fg); }
 /* "CCN" in CCN's own letterforms, painted in the text colour (so tan in dark mode, as on ccneuro.org's dark header), then
    "Hub" in a light weight, like the year in "CCN 2027". The letters stand taller than Hub's capitals (.95em against .73em)
-   and sit on its baseline. */
+   and their flat stems sit on its baseline: the artwork's box runs below them to fit the N's pointed foot, so the
+   letters move down by that much (.052em). */
 :root .brand-name { display: flex; align-items: baseline; gap: .22em; font-weight: 300; letter-spacing: -.01em; }
-:root .brand-wordmark { display: block; width: 2.3em; height: .95em; flex: none; background: currentColor; -webkit-mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; }
+:root .brand-wordmark { position: relative; top: .052em; display: block; width: 2.3em; height: .95em; flex: none; background: currentColor; -webkit-mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; }
 :root .home-headline { margin: 0; color: var(--ink); font-size: clamp(2.4rem, 3.7vw, 3.4rem); font-weight: 650; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
 :root .home-lede { margin: 20px 0 0; color: var(--ink-soft); font-size: 1.1rem; line-height: 1.5; }
 
@@ -977,7 +981,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .home-kicker { display: block; margin: 0 0 16px; color: var(--muted); font-family: var(--font-display); font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 
 /* Explore research: an editorial list beside a narrow column of rising topics. */
-:root .home-research { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 64px; }
+:root .home-research { display: grid; grid-template-columns: minmax(0, 1fr) var(--home-aside); gap: var(--home-gap); }
 /* Featured papers drift upward in a loop; pointing at them holds them still. */
 :root .home-research-papers { display: flex; min-width: 0; flex-direction: column; }
 :root .paper-carousel { display: flex; min-height: 0; flex: 1; flex-direction: column; }
@@ -1003,7 +1007,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   :root .paper-carousel-track { position: static; animation: none; }
   :root .paper-carousel-list[aria-hidden], :root .paper-carousel-toggle { display: none; }
 }
-:root .home-rising { align-self: start; border: 1px solid var(--glass-card-border); border-radius: 20px; padding: 24px; background: var(--glass-card); box-shadow: var(--glass-card-shadow); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+:root .home-rising { align-self: start; }
 :root .home-rising ul { display: grid; margin: 0; padding: 0; list-style: none; }
 :root .home-rising li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
 :root .home-rising li:first-child { padding-top: 0; border-top: 0; }
@@ -1015,7 +1019,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .home-rising .home-more { margin-top: 16px; }
 
 /* Researchers: a row of people, no boxes. */
-:root .home-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; margin: 0; padding: 0; list-style: none; }
+/* Two columns share the content side and the third takes the right column, on the same line as Rising and the meeting. */
+:root .home-people { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--home-aside); gap: 32px var(--home-gap); margin: 0; padding: 0; list-style: none; }
 :root .home-people li { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
 :root .home-people .researcher-avatar { width: 56px; height: 56px; flex: none; }
 :root .home-people li > div { display: grid; min-width: 0; gap: 3px; }
@@ -1026,7 +1031,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 
 /* Community: the next meeting is the one emphasised panel; talks and opportunities stay as lists. */
 :root .home-community { padding-bottom: 48px; }
-:root .home-community-grid { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.6fr); gap: 48px; align-items: start; }
+:root .home-community-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--home-aside); gap: var(--home-gap); align-items: start; }
 :root .home-meeting { display: grid; gap: 6px; border-radius: 20px; padding: 24px; color: var(--chrome-fg); background: linear-gradient(150deg, var(--chrome), var(--chrome-2)); box-shadow: 0 18px 40px rgba(60,56,54,.22); text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; }
 :root .home-meeting:hover { transform: translateY(-2px); box-shadow: 0 22px 48px rgba(60,56,54,.28); }
 :root .home-meeting .home-kicker { margin: 0 0 4px; color: rgba(212,190,152,.66); }
@@ -1062,8 +1067,6 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   :root .home-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; padding-top: 40px; }
   :root .home-top-copy { max-width: 680px; }
   :root .home-network { width: min(100%, 560px); justify-self: center; }
-  :root .home-community-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  :root .home-meeting { grid-column: 1 / -1; }
 }
 @media (max-width: 900px) {
   :root .home-research { grid-template-columns: minmax(0, 1fr); gap: 40px; }

@@ -31,7 +31,7 @@ h1, h2, h3 { font-family: var(--font-display); }
 main { min-height: calc(100vh - 82px); padding-top: 0; }
 
 /* Shared page hierarchy */
-.page-section { padding: 64px 0 100px; }
+.page-section { padding: 40px 0 100px; }
 .page-heading { width: 100%; margin-bottom: 52px; }
 .page-heading.wide-heading { display: grid; max-width: none; grid-template-columns: minmax(0,1fr); gap: 20px; align-items: start; }
 .page-heading.wide-heading > div { min-width: 0; }
@@ -73,7 +73,7 @@ footer { border-top: 1px solid var(--line); background: var(--surface); }
   .shell { width: min(100% - 32px, 680px); }
   main { min-height: calc(100vh - 62px); }
 
-  .page-section { padding: 42px 0 72px; }
+  .page-section { padding: 24px 0 72px; }
   .page-heading.wide-heading { grid-template-columns: 1fr; gap: 22px; }
   .page-heading h1, .community-page .page-heading h1, .map-page .page-heading h1 { font-size: clamp(2.75rem,12vw,4.3rem); line-height: .92; white-space: normal; }
   .wide-heading .lede { font-size: 1rem; }

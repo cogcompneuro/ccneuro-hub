@@ -91,13 +91,6 @@ export default function Home() {
     <section className="home-section home-community home-reveal shell" aria-labelledby="community-heading">
       <header className="home-section-head"><h2 id="community-heading">Meeting &amp; talks</h2></header>
       <div className="home-community-grid">
-        {upcomingMeeting && <a className="home-meeting" href={upcomingMeeting.url} target="_blank" rel="noreferrer">
-          <span className="home-kicker">Next meeting</span>
-          <strong>{upcomingMeeting.name}</strong>
-          <span>{upcomingMeeting.place} · {meetingDays(upcomingMeeting.start, upcomingMeeting.end)}</span>
-          {nextDeadline && <small>Next deadline: {nextDeadline.label}, {shortDate.format(date(nextDeadline.date))}</small>}
-          <span className="home-meeting-link">ccneuro.org<span aria-hidden="true"> ↗</span><span className="sr-only"> (new tab)</span></span>
-        </a>}
         <div>
           <h3 className="home-kicker">Recent keynotes</h3>
           <ul className="home-list">{recentTalks.map(({ talk, speakers }) => <li key={talk.id}>
@@ -106,6 +99,13 @@ export default function Home() {
           </li>)}</ul>
           <Link className="home-more" href="/talks">All talks<span aria-hidden="true"> →</span></Link>
         </div>
+        {upcomingMeeting && <a className="home-meeting" href={upcomingMeeting.url} target="_blank" rel="noreferrer">
+          <span className="home-kicker">Next meeting</span>
+          <strong>{upcomingMeeting.name}</strong>
+          <span>{upcomingMeeting.place} · {meetingDays(upcomingMeeting.start, upcomingMeeting.end)}</span>
+          {nextDeadline && <small>Next deadline: {nextDeadline.label}, {shortDate.format(date(nextDeadline.date))}</small>}
+          <span className="home-meeting-link">ccneuro.org<span aria-hidden="true"> ↗</span><span className="sr-only"> (new tab)</span></span>
+        </a>}
       </div>
     </section>
   </>;
