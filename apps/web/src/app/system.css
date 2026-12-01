@@ -163,54 +163,65 @@ a.chip:hover { border-color: var(--chip-color); background: color-mix(in srgb, v
 
 
 /* ---------- Navigation: a sidebar along the left edge, an icon rail when collapsed, a drawer on narrow screens ----------
-   Every row keeps one layout at the full width, with its icon in the same place. Collapsing only narrows the
-   sidebar, which clips everything right of the icons, so opening and closing is a slide of its right edge:
-   the logo and icons never move and nothing reflows. */
+   Collapsing narrows the sidebar, and every part follows that one motion: the menu keeps one layout at the full width
+   and is clipped, so its icons never move; the logo shrinks and stays centred; Search and Saved fold from side by
+   side into a column; labels fade. Nothing jumps. */
 :root { --sidebar-w: 248px; --rail-w: 80px; --sidebar-current: var(--sidebar-w); --sidebar-ease: cubic-bezier(.2,.8,.2,1); --sidebar-speed: .28s; --sidebar-bg: #f4f1eb; }
 html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
-.app-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 65; display: flex; width: var(--sidebar-current); flex-direction: column; overflow: hidden; border-right: 1px solid var(--line); padding: 14px 12px 12px; background: var(--sidebar-bg); transition: width var(--sidebar-speed) var(--sidebar-ease), transform var(--sidebar-speed) var(--sidebar-ease), visibility var(--sidebar-speed); }
-/* Each part keeps the open sidebar's width; the rail clips it. */
-.app-sidebar > * { width: calc(var(--sidebar-w) - 25px); flex: none; }
+.app-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 65; display: flex; width: var(--sidebar-current); flex-direction: column; overflow: hidden; border-right: 1px solid var(--line); padding: 16px 12px 14px; background: var(--sidebar-bg); transition: width var(--sidebar-speed) var(--sidebar-ease), transform var(--sidebar-speed) var(--sidebar-ease), visibility var(--sidebar-speed); }
 .app-frame { min-width: 0; padding-left: var(--sidebar-current); transition: padding-left var(--sidebar-speed) var(--sidebar-ease); }
-
-/* The logo sits where the rail centres it, open or closed. */
-.sidebar-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-left: 8px; }
-.sidebar-brand { display: block; flex: none; border-radius: 10px; transition: opacity .15s ease; }
-.sidebar-brand:hover { opacity: .85; }
-.sidebar-mark { display: block; width: 40px; height: auto; }
-.sidebar-icon-button { display: grid; width: 42px; height: 42px; min-height: 0; flex: none; place-items: center; border: 0; border-radius: 12px; padding: 0; color: var(--muted); background: transparent; transition: color .15s ease, background-color .15s ease; }
+.sidebar-icon-button { display: grid; width: 40px; height: 40px; min-height: 0; flex: none; place-items: center; border: 0; border-radius: 10px; padding: 0; color: var(--muted); background: transparent; transition: color .15s ease, background-color .15s ease; }
 .sidebar-icon-button:hover { color: var(--ink); background: var(--tint-hover); }
+
+/* The logo, large and centred; the collapse button in the top corner. In the rail the logo shrinks, and an
+   expand button laid over it shows its icon in place of the logo on hover or focus. */
+.sidebar-head { position: relative; display: flex; min-height: 68px; flex: none; align-items: center; justify-content: center; margin-bottom: 18px; }
+.sidebar-brand { display: block; border-radius: 12px; transition: opacity .15s ease; }
+.sidebar-brand:hover { opacity: .85; }
+.sidebar-mark { display: block; width: 64px; height: auto; transition: width var(--sidebar-speed) var(--sidebar-ease), opacity .18s ease; }
+.sidebar-collapse { position: absolute; top: -6px; right: -6px; width: 34px; height: 34px; transition: color .15s ease, background-color .15s ease, opacity .2s ease .1s, visibility 0s; }
+.sidebar-expand { position: absolute; inset: 0; z-index: 1; display: none; min-height: 0; place-items: center; border: 0; border-radius: 12px; padding: 0; color: var(--ink); background: transparent; cursor: pointer; }
+.sidebar-expand:hover { background: transparent; }
+.sidebar-expand .nav-icon { opacity: 0; transition: opacity .18s ease; }
+.sidebar-expand:is(:hover, :focus-visible) .nav-icon { opacity: 1; }
+.sidebar-expand:is(:hover, :focus-visible) + .sidebar-brand .sidebar-mark { opacity: 0; }
 .sidebar-close { display: none; }
 
-/* Rows: Search and Saved, the SPARC menu, then About, theme and collapse at the foot. A 20px column on the
-   left holds the SPARC letters; the other groups leave it empty so every icon lines up. */
-.sidebar-scroll { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; overflow: hidden auto; scrollbar-width: none; }
-.sidebar-scroll::-webkit-scrollbar { display: none; }
-:is(.sidebar-tools, .sidebar-foot, .sidebar-nav .nav-group) { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 4px; row-gap: 2px; }
-:is(.sidebar-tools, .sidebar-foot, .nav-group) > .nav-row { grid-column: 2; }
-.sidebar-tools { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.sidebar-nav { position: relative; display: grid; margin-bottom: 20px; }
-.sidebar-nav .nav-group { padding-bottom: 8px; }
-.sidebar-nav .nav-group:last-child { padding-bottom: 0; }
-.sidebar-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sidebar-body { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; }
+/* Search and Saved: two tinted buttons side by side, folding into a column in the rail. */
+.sidebar-tools { position: relative; height: 38px; flex: none; margin-bottom: 18px; transition: height var(--sidebar-speed) var(--sidebar-ease); }
+.sidebar-tool { position: absolute; top: 0; left: 0; display: flex; width: calc(50% - 4px); height: 38px; align-items: center; justify-content: center; border-radius: 12px; color: var(--ink-soft); background: color-mix(in srgb, var(--blue) 8%, transparent); font-size: .84rem; font-weight: 650; text-decoration: none; white-space: nowrap; transition: left var(--sidebar-speed) var(--sidebar-ease), top var(--sidebar-speed) var(--sidebar-ease), width var(--sidebar-speed) var(--sidebar-ease), background-color .15s ease, color .15s ease; }
+.sidebar-tool + .sidebar-tool { left: calc(50% + 4px); }
+.sidebar-tool:hover { color: var(--ink); background: color-mix(in srgb, var(--blue) 14%, transparent); }
+.sidebar-tool:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sidebar-tool .nav-icon { width: 17px; height: 17px; }
+.sidebar-tool .nav-label { display: inline-block; max-width: 6em; margin-left: 8px; overflow: hidden; transition: max-width var(--sidebar-speed) var(--sidebar-ease), margin-left var(--sidebar-speed) var(--sidebar-ease), opacity .2s ease; }
+.sidebar-tool .nav-count { position: absolute; top: 10px; right: 8px; transition: top var(--sidebar-speed) var(--sidebar-ease), right var(--sidebar-speed) var(--sidebar-ease); }
+.sidebar-tool[aria-current] { color: var(--on-blue); background: var(--blue); }
+.sidebar-tool[aria-current] .nav-count { color: var(--blue); background: var(--on-blue); }
 
-.nav-row { position: relative; z-index: 1; display: flex; width: 100%; min-width: 0; min-height: 36px; align-items: center; justify-content: flex-start; gap: 12px; overflow: hidden; border: 0; border-radius: 10px; padding: 0 9px; color: var(--ink-soft); background: transparent; font-family: var(--font-ui); font-size: .87rem; font-weight: 600; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .15s ease, color .15s ease, width var(--sidebar-speed) var(--sidebar-ease); }
+/* The menu: a fixed-width layer the rail clips. A 20px column on the left holds the SPARC letters. Its padding
+   leaves room for the current letter's ring. */
+.sidebar-scroll { width: calc(var(--sidebar-w) - 13px); min-height: 0; flex: 1 1 auto; margin: -4px -6px 0; overflow: hidden auto; padding: 4px 6px 8px; scrollbar-width: none; }
+.sidebar-scroll::-webkit-scrollbar { display: none; }
+.sidebar-nav { position: relative; display: grid; }
+.sidebar-nav .nav-group { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 4px; row-gap: 2px; padding-bottom: 8px; }
+.sidebar-nav .nav-group:last-child { padding-bottom: 0; }
+.nav-group > .nav-row { grid-column: 2; }
+
+.nav-row { position: relative; z-index: 1; display: flex; width: 100%; min-width: 0; min-height: 36px; align-items: center; gap: 12px; overflow: hidden; border-radius: 10px; padding: 0 9px; color: var(--ink-soft); font-size: .87rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, color .15s ease, width var(--sidebar-speed) var(--sidebar-ease); }
 .nav-row:hover { color: var(--ink); background: var(--tint-hover); }
-.nav-row:active { transform: none; }
 .nav-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .nav-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .nav-row .nav-icon { width: 18px; height: 18px; color: var(--muted); transition: color .2s ease; }
 .nav-row:hover .nav-icon { color: var(--ink-soft); }
 .nav-label { min-width: 0; overflow: hidden; transition: opacity .2s ease; }
-.nav-count { display: grid; min-width: 20px; height: 18px; margin-left: auto; place-items: center; border-radius: 999px; padding: 0 6px; color: var(--on-blue); background: var(--blue); font-size: .64rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.nav-count { display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 999px; padding: 0 5px; color: var(--on-blue); background: var(--blue); font-size: .62rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 
-/* The current page: a solid teal pill with light text, like ccneuro.org's selected section. Search, Saved and
-   About carry their own; the menu's pill slides between pages (.nav-marker), and its text turns light as it arrives. */
-.nav-row[aria-current] { color: var(--on-blue); font-weight: 650; }
+/* The current page: a solid teal pill with light text, like ccneuro.org's selected section. It slides between
+   pages (.nav-marker), and the link's text turns light as it arrives. */
+.nav-row[aria-current] { color: var(--on-blue); font-weight: 650; transition: color .2s ease .12s, width var(--sidebar-speed) var(--sidebar-ease); }
 .nav-row[aria-current] .nav-icon { color: inherit; }
-:is(.sidebar-tools, .sidebar-foot) .nav-row[aria-current] { background: var(--blue); }
-:is(.sidebar-tools, .sidebar-foot) .nav-row[aria-current] .nav-count { color: var(--blue); background: var(--on-blue); }
-.sidebar-nav .nav-row[aria-current] { transition: color .2s ease .12s, width var(--sidebar-speed) var(--sidebar-ease); }
 .nav-marker { position: absolute; top: 0; left: 0; z-index: 0; width: var(--marker-w, 0); border-radius: 10px; background: var(--blue); box-shadow: 0 1px 2px rgba(40,32,24,.12), 0 4px 12px color-mix(in srgb, var(--blue) 22%, transparent); pointer-events: none; }
 .nav-marker.is-ready { transition: transform .42s var(--sidebar-ease), width var(--sidebar-speed) var(--sidebar-ease), height .3s ease, opacity .2s ease; }
 
@@ -226,30 +237,33 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .nav-group:not(.is-here):hover .nav-letter b { border-color: color-mix(in srgb, var(--blue) 45%, var(--line-dark)); color: var(--blue); transform: scale(1.08); }
 :root .nav-group:not(.is-here):hover .nav-letter::after { background: color-mix(in srgb, var(--blue) 35%, var(--line-dark)); }
 
-/* Next meeting: CCN's dark grey and tan, like the home page and Papers deadline cards; the gradient shifts on hover. */
-:root .sidebar-meeting { position: relative; display: grid; flex: none; gap: 2px; margin-top: auto; border-radius: 14px; padding: 12px 14px; color: var(--chrome-fg); background: linear-gradient(150deg, var(--chrome), var(--chrome-2) 55%, #504945) 0 0 / 180% 180%; box-shadow: 0 3px 8px rgba(60,56,54,.18); text-decoration: none; transition: background-position .6s ease, transform .2s ease, box-shadow .2s ease, opacity .16s ease; }
-:root .sidebar-meeting:hover { background-position: 100% 100%; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(60,56,54,.26); }
-:root .sidebar-meeting:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-:root .sidebar-meeting-kicker { color: rgba(212,190,152,.66); font-family: var(--font-display); font-size: .62rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
-:root .sidebar-meeting strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
-:root .sidebar-meeting > span:not(.sidebar-meeting-kicker):not(.sr-only) { color: rgba(212,190,152,.85); font-size: .76rem; }
+/* About and the theme switch share the last line. */
+.sidebar-foot { display: flex; min-height: 50px; flex: none; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 10px 0 0 10px; }
+.sidebar-about { max-width: 12em; min-width: 0; overflow: hidden; color: var(--muted); font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color .15s ease, opacity .2s ease, max-width var(--sidebar-speed) var(--sidebar-ease); }
+.sidebar-about:hover, .sidebar-about[aria-current] { color: var(--ink); }
+.sidebar-about[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
 
-/* Shorter windows tighten the rows first; very short ones drop the card (it is also on the home and Papers pages). */
-@media (max-height: 820px) {
+/* Shorter windows tighten the menu rows. */
+@media (max-height: 760px) {
   .nav-row { min-height: 33px; }
   .sidebar-nav .nav-group { padding-bottom: 6px; }
-  .sidebar-tools { margin-bottom: 10px; padding-bottom: 10px; }
-  .sidebar-nav { margin-bottom: 14px; }
+  .sidebar-head { min-height: 56px; margin-bottom: 12px; }
+  .sidebar-tools { margin-bottom: 12px; }
 }
-@media (max-height: 700px) { :root .sidebar-meeting { display: none; } }
 
-/* Icon rail (wide screens): rows shrink to their icon and labels fade; everything else is just clipped. */
+/* Icon rail (wide screens). */
 @media (min-width: 1100px) {
-  html[data-sidebar="collapsed"] .app-sidebar .nav-row { width: 36px; }
-  html[data-sidebar="collapsed"] .app-sidebar .nav-marker { width: 36px; }
-  html[data-sidebar="collapsed"] .app-sidebar .nav-label { opacity: 0; }
-  html[data-sidebar="collapsed"] .app-sidebar .nav-count { position: absolute; top: 2px; right: 1px; min-width: 15px; height: 15px; padding: 0 3px; font-size: .56rem; }
-  html[data-sidebar="collapsed"] .app-sidebar .sidebar-meeting { visibility: hidden; opacity: 0; }
+  html[data-sidebar="collapsed"] .sidebar-mark { width: 42px; }
+  html[data-sidebar="collapsed"] .sidebar-collapse { visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s ease, visibility 0s .12s; }
+  html[data-sidebar="collapsed"] .sidebar-expand { display: grid; }
+  html[data-sidebar="collapsed"] .sidebar-tools { height: 80px; }
+  html[data-sidebar="collapsed"] .sidebar-tool { width: 100%; }
+  html[data-sidebar="collapsed"] .sidebar-tool + .sidebar-tool { top: 42px; left: 0; }
+  html[data-sidebar="collapsed"] .sidebar-tool .nav-label { max-width: 0; margin-left: 0; opacity: 0; }
+  html[data-sidebar="collapsed"] .sidebar-tool .nav-count { top: -5px; right: -5px; }
+  html[data-sidebar="collapsed"] .app-sidebar :is(.nav-row, .nav-marker) { width: 36px; }
+  html[data-sidebar="collapsed"] .app-sidebar .nav-row .nav-label { opacity: 0; }
+  html[data-sidebar="collapsed"] .sidebar-about { max-width: 0; opacity: 0; }
 }
 
 /* Narrow screens: a slim bar across the top, and the sidebar slides in as a drawer. */
@@ -259,13 +273,12 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   .topbar { position: sticky; top: 0; z-index: 60; display: flex; min-height: 56px; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); padding: max(6px, env(safe-area-inset-top)) 10px 6px; background: color-mix(in srgb, var(--sidebar-bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
   .topbar .sidebar-mark { width: 34px; }
   .topbar-search { margin-left: auto; color: var(--ink-soft); }
-  .app-sidebar { z-index: 80; width: min(var(--sidebar-w), 86vw); padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); box-shadow: 0 0 40px rgba(40,32,24,.18); transform: translateX(-100%); visibility: hidden; }
-  .app-sidebar > * { width: auto; }
+  .app-sidebar { z-index: 80; width: min(var(--sidebar-w), 86vw); padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom)); box-shadow: 0 0 40px rgba(40,32,24,.18); transform: translateX(-100%); visibility: hidden; }
   /* Visible at once when opening (so focus can move in); hidden only after the slide when closing. */
   html[data-drawer="open"] .app-sidebar { transform: none; visibility: visible; transition: transform var(--sidebar-speed) var(--sidebar-ease), visibility 0s; }
-  .sidebar-close { display: grid; }
   .sidebar-collapse { display: none; }
-  .sidebar-scroll { overscroll-behavior: contain; }
+  .sidebar-close { position: absolute; top: -6px; right: -6px; display: grid; width: 34px; height: 34px; }
+  .sidebar-scroll { width: auto; overscroll-behavior: contain; }
   html[data-drawer="open"], html[data-drawer="open"] body { overflow: hidden; }
   /* The scrim is a <button>: keep it a scrim when generic button hover styles match (sticky hover after a tap). */
   .sidebar-scrim, .sidebar-scrim:is(:hover, :active, :focus) { position: fixed; inset: 0; z-index: 79; display: block; min-height: 0; border: 0; border-radius: 0; background: rgba(40,32,24,.22); box-shadow: none; opacity: 0; pointer-events: none; transform: none; transition: opacity .25s ease; }
@@ -274,6 +287,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 
 :root[data-theme="dark"] { --sidebar-bg: #232120; }
 :root[data-theme="dark"] .app-sidebar { box-shadow: none; }
+:root[data-theme="dark"] .sidebar-tool:not([aria-current]) { background: rgba(255,255,255,.05); }
+:root[data-theme="dark"] .sidebar-tool:not([aria-current]):hover { background: rgba(255,255,255,.09); }
 :root[data-theme="dark"] .sidebar-scrim:is(*, :hover, :active, :focus) { background: rgba(0,0,0,.45); }
 :root[data-theme="dark"] .nav-letter b { border-color: rgba(255,255,255,.16); background: #282624; }
 :root[data-theme="dark"] .nav-letter::after { background: rgba(255,255,255,.12); }
@@ -281,12 +296,10 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root[data-theme="dark"] .nav-group.is-here .nav-letter b { border-color: var(--blue); color: #1d2021; background: var(--blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 16%, transparent); }
 :root[data-theme="dark"] .nav-group.is-here .nav-letter::after { background: linear-gradient(var(--blue), rgba(255,255,255,.12)); }
 :root[data-theme="dark"] .nav-group:not(.is-here):hover .nav-letter::after { background: color-mix(in srgb, var(--blue) 40%, rgba(255,255,255,.12)); }
-:root[data-theme="dark"] .sidebar-meeting { background-image: linear-gradient(150deg, #32302f, #3c3836 55%, #45403d); box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-sidebar, .app-frame, .nav-row, .nav-label, .nav-marker, .nav-row .nav-icon, :root :is(.sidebar-meeting, .nav-letter b) { transition: none; }
+  .app-sidebar, .app-frame, .sidebar-mark, .sidebar-tools, .sidebar-tool, .sidebar-tool :is(.nav-label, .nav-count), .nav-row, .nav-label, .nav-marker, .nav-row .nav-icon, .sidebar-about, :root .nav-letter b { transition: none; }
   :root .nav-group.is-here .nav-letter::after { animation: none; }
-  :root .sidebar-meeting:hover { transform: none; }
 }
 
 /* ---------- Library: save buttons and the saved page ---------- */
@@ -908,7 +921,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
    research themes; then real content in different shapes: an editorial paper list, a rising-topics
    column, a row of people and a short community strip. Cards are used only where something is singled out.
    Spacing runs on one scale (8 / 16 / 24 / 40 / 64 / 96). */
-:root .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr); gap: clamp(32px, 3.4vw, 56px); align-items: center; padding: 56px 0 64px; }
+:root .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr); gap: clamp(32px, 3.4vw, 56px); align-items: center; padding: 40px 0; }
 :root .home-top-copy { min-width: 0; max-width: 600px; }
 :root .home-masthead { display: grid; justify-items: start; gap: 12px; margin: 0 0 32px; }
 :root .home-masthead p { margin: 0; }
@@ -950,10 +963,6 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .home-suggest .home-suggest-all { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--blue); font-weight: 600; }
 @keyframes home-suggest-in { from { opacity: 0; transform: translateY(-4px); } }
 
-:root .home-suggested { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
-:root .home-suggested > span { margin-right: 2px; color: var(--muted); font-size: .8rem; }
-:root .home-suggested a { display: inline-flex; min-height: 30px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 0 11px; color: var(--ink-soft); background: var(--glass-card); font-size: .79rem; font-weight: 550; text-decoration: none; transition: border-color .15s ease, color .15s ease; }
-:root .home-suggested a:hover { border-color: var(--line-dark); color: var(--ink); }
 :root .home-library-note { margin: 16px 0 0; color: var(--muted); font-size: .84rem; }
 :root .home-library-note a { color: var(--blue); font-weight: 600; }
 
@@ -979,8 +988,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .theme-node:focus-visible .theme-node-halo { fill-opacity: .12; stroke: var(--focus); stroke-width: 2; }
 
 /* Sections: open layouts with a shared heading row. */
-:root .home-section { padding: 64px 0; border-top: 1px solid var(--line); }
-:root .home-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 32px; }
+:root .home-section { padding: 40px 0; border-top: 1px solid var(--line); }
+:root .home-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
 :root .home-section-head h2 { margin: 0; color: var(--ink); font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.1; letter-spacing: -.03em; }
 :root .home-section-head a, :root .home-more { color: var(--blue); font-size: .9rem; font-weight: 600; text-decoration: none; }
 :root .home-section-head a:hover, :root .home-more:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -1037,8 +1046,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .home-people p { display: flex; align-items: center; gap: 7px; margin: 4px 0 0; color: var(--ink-soft); font-size: .82rem; }
 
 /* Community: the next meeting is the one emphasised panel; talks and opportunities stay as lists. */
-:root .home-community { padding-bottom: 64px; }
-:root .home-community-grid { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+:root .home-community { padding-bottom: 48px; }
+:root .home-community-grid { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.6fr); gap: 48px; align-items: start; }
 :root .home-meeting { display: grid; gap: 6px; border-radius: 20px; padding: 24px; color: var(--chrome-fg); background: linear-gradient(150deg, var(--chrome), var(--chrome-2)); box-shadow: 0 18px 40px rgba(60,56,54,.22); text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; }
 :root .home-meeting:hover { transform: translateY(-2px); box-shadow: 0 22px 48px rgba(60,56,54,.28); }
 :root .home-meeting .home-kicker { margin: 0 0 4px; color: rgba(212,190,152,.66); }
@@ -1053,7 +1062,6 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .home-list li > a:hover { color: var(--blue); }
 :root .home-list small { color: var(--muted); font-size: .82rem; }
 :root .home-list small a { color: inherit; }
-:root .home-links li > a::after { content: " →"; color: var(--muted); }
 
 /* Progressive reveal as sections scroll in, where the browser supports scroll-driven animation. */
 @supports (animation-timeline: view()) {
@@ -1083,7 +1091,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   :root .home-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  :root .home-hero { padding: 24px 0 48px; }
+  :root .home-hero { padding: 24px 0 32px; }
   :root .home-masthead { gap: 8px; margin-bottom: 18px; }
   :root .home-brand { font-size: 2.1rem; }
   :root .home-conference { font-size: .68rem; letter-spacing: .14em; }
@@ -1092,12 +1100,12 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   :root .home-search-box { margin-top: 24px; }
   :root .home-search-field { padding-left: 14px; }
   :root .home-search-field button { padding: 0 16px; }
-  :root .home-section { padding: 48px 0; }
-  :root .home-section-head { margin-bottom: 24px; }
+  :root .home-section { padding: 32px 0; }
+  :root .home-section-head { margin-bottom: 20px; }
   :root .home-section-note { margin: -16px 0 20px; }
   :root .home-people { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   :root .home-community-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  :root .home-community { padding-bottom: 72px; }
+  :root .home-community { padding-bottom: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root .theme-network-edges path { animation: none; stroke-dashoffset: 0; }

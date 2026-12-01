@@ -59,8 +59,6 @@ const pillarGroups: PillarGroup[] = [
     ],
   },
 ];
-/** The next meeting, as the layout passes it in (the archive itself stays on the server). */
-export type SidebarMeeting = { name: string; place: string; start: string; end: string; url: string; deadlines: string[] } | null;
 /** Docked sidebar on wide screens; below this it is a drawer opened from the menu button. */
 const DOCK_QUERY = "(min-width: 1100px)";
 
@@ -77,7 +75,6 @@ function NavIcon({ name }: { name: string }) {
     "/saved": <path d="M6.5 3.5h11v17L12 17l-5.5 3.5z"/>,
     "/resources": <><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="m4 8.5 8 4.5 8-4.5M12 13v7"/></>,
     "/careers": <><path d="M8 4.5h12v16H8zM5 7.5H4v13h12v-1"/><path d="M11 9h6m-6 3.5h6m-6 3.5h4"/></>,
-    "/about": <><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></>,
   };
   return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">{paths[name] ?? paths["/trends"]}</svg>;
 }
@@ -118,28 +115,6 @@ function useCurrentPage(): (href: string) => "page" | "location" | undefined {
   return (href: string) => pathname === href ? "page" : pathname.startsWith(href + "/") ? "location" : undefined;
 }
 
-const dayMonth = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-const utc = (iso: string) => new Date(`${iso}T12:00:00Z`);
-
-/**
- * The next meeting in CCN's dark grey, like the home page and Papers deadline cards; the whole card links
- * to ccneuro.org. It hides itself once the meeting is over (checked after load, so between builds too).
- */
-function MeetingCard({ meeting }: { meeting: NonNullable<SidebarMeeting> }) {
-  const [over, setOver] = useState(false);
-  // Meetings end at end of day Anywhere on Earth (UTC−12).
-  useEffect(() => { setOver(new Date(`${meeting.end}T23:59:59-12:00`).getTime() < Date.now()); }, [meeting.end]);
-  if (over) return null;
-  const [from, to] = [utc(meeting.start), utc(meeting.end)];
-  const days = from.getUTCMonth() === to.getUTCMonth() ? `${dayMonth.format(from)}–${to.getUTCDate()}` : `${dayMonth.format(from)} – ${dayMonth.format(to)}`;
-  return <a className="sidebar-meeting" href={meeting.url} target="_blank" rel="noreferrer">
-    <span className="sidebar-meeting-kicker">Next meeting</span>
-    <strong>{meeting.name}</strong>
-    <span>{meeting.place} · {days}</span>
-    <span className="sr-only"> (ccneuro.org, new tab)</span>
-  </a>;
-}
-
 /**
  * The current-page marker: one pill that slides to whichever link is current. It is measured only
  * when the page or the list's size changes; hovering is a plain tint on the link itself, so the
@@ -175,18 +150,21 @@ function useCurrentMarker(deps: unknown[]) {
 }
 
 /**
- * Site navigation. On wide screens a sidebar is fixed to the left edge; the last row collapses it to
- * an icon rail (remembered per browser). Every row keeps one layout at the full width and the rail
- * simply clips it, so the logo and icons never move. Below that width it is a drawer opened from the
+ * Site navigation. On wide screens a sidebar is fixed to the left edge; the button in its top corner
+ * collapses it to an icon rail (remembered per browser), where the logo becomes the way back out on
+ * hover. The menu keeps one layout at the full width and the rail clips it, so its icons never move;
+ * the logo, Search and Saved resize with the sidebar. Below that width it is a drawer opened from the
  * menu button in a slim top bar. The logo always goes home.
  */
-export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }) {
+export default function Sidebar() {
   const pathname = usePathname();
   const currentPage = useCurrentPage();
   const saved = useLibrary().length;
   const router = useRouter();
   const focusSearch = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const collapseRef = useRef<HTMLButtonElement>(null);
+  const expandRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const [docked, setDocked] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
@@ -221,6 +199,8 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
     setCollapsed(next);
     if (next) document.documentElement.dataset.sidebar = "collapsed"; else delete document.documentElement.dataset.sidebar;
     try { localStorage.setItem(STORAGE_KEY, next ? "collapsed" : "open"); } catch { /* preference just isn't remembered */ }
+    // Focus moves to the control that replaces the one just pressed.
+    (next ? expandRef : collapseRef).current?.focus();
   };
   // Closing returns focus to the menu button, so keyboard users never lose their place.
   const closeDrawer = useCallback(() => { setDrawerOpen(false); menuRef.current?.focus(); }, []);
@@ -249,9 +229,9 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
 
   const { list, marker } = useCurrentMarker([pathname, docked, drawerOpen]);
   const collapseLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
-  const item = (href: string, text: string, extra?: React.ReactNode, label = text) =>
-    <Link key={href} className="nav-row" href={href} aria-label={label} aria-current={currentPage(href)} title={text}>
-      <NavIcon name={href}/><span className="nav-label">{text}</span>{extra}
+  const item = (href: string, text: string) =>
+    <Link key={href} className="nav-row" href={href} aria-label={text} aria-current={currentPage(href)} title={text}>
+      <NavIcon name={href}/><span className="nav-label">{text}</span>
     </Link>;
 
   return <>
@@ -265,35 +245,40 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
     <button className="sidebar-scrim" type="button" tabIndex={-1} aria-hidden="true" onClick={() => setDrawerOpen(false)}/>
     <aside id="app-sidebar" className="app-sidebar" aria-label="Site">
       <div className="sidebar-head">
+        {/* Rail only: laid over the logo, which gives way to an expand icon on hover or focus. */}
+        <button ref={expandRef} className="sidebar-expand" type="button" onClick={toggleCollapsed} aria-expanded={false} aria-controls="app-sidebar" aria-label="Expand sidebar" title="Expand sidebar"><PanelIcon expand/></button>
         <Link className="sidebar-brand" href="/" aria-label="CCN Hub home" title="Home"><BrandMark/></Link>
+        <button ref={collapseRef} className="sidebar-icon-button sidebar-collapse" type="button" onClick={toggleCollapsed} aria-expanded={true} aria-controls="app-sidebar" aria-label="Collapse sidebar" title="Collapse sidebar"><PanelIcon/></button>
         {/* Drawer only: closes the menu. */}
         <button ref={closeRef} className="sidebar-icon-button sidebar-close" type="button" onClick={closeDrawer} aria-label="Close menu" title="Close menu"><CloseIcon/></button>
       </div>
-      <nav className="sidebar-scroll" aria-label="Main navigation">
+      <nav className="sidebar-body" aria-label="Main navigation">
         <div className="sidebar-tools">
-          {item("/search", "Search")}
-          {item("/saved", "Saved", saved > 0 && <small className="nav-count">{saved}</small>, saved ? `Saved (${saved})` : "Saved")}
+          {/* Two buttons of equal width: they open pages, so neither pretends to be a text field. */}
+          <Link className="sidebar-tool" href="/search" aria-current={currentPage("/search")} title="Search (press /)">
+            <NavIcon name="/search"/><span className="nav-label">Search</span>
+          </Link>
+          <Link className="sidebar-tool" href="/saved" aria-current={currentPage("/saved")} aria-label={saved ? `Saved (${saved})` : "Saved"} title="Saved">
+            <NavIcon name="/saved"/><span className="nav-label">Saved</span>{saved > 0 && <small className="nav-count">{saved}</small>}
+          </Link>
         </div>
-        <div className="sidebar-nav" ref={list}>
-          {marker}
-          {pillarGroups.map((group) => {
-            const here = group.items.some(({ href }) => currentPage(href));
-            return <div className={`nav-group${here ? " is-here" : ""}`} key={group.id} role="group" aria-label={group.label}>
-              <span className="nav-letter" style={{ gridRow: `1 / span ${group.items.length}` }} title={group.label} aria-hidden="true"><b>{group.label[0]}</b></span>
-              {group.items.map(({ href, label }) => item(href, label))}
-            </div>;
-          })}
+        <div className="sidebar-scroll">
+          <div className="sidebar-nav" ref={list}>
+            {marker}
+            {pillarGroups.map((group) => {
+              const here = group.items.some(({ href }) => currentPage(href));
+              return <div className={`nav-group${here ? " is-here" : ""}`} key={group.id} role="group" aria-label={group.label}>
+                <span className="nav-letter" style={{ gridRow: `1 / span ${group.items.length}` }} title={group.label} aria-hidden="true"><b>{group.label[0]}</b></span>
+                {group.items.map(({ href, label }) => item(href, label))}
+              </div>;
+            })}
+          </div>
         </div>
-        {meeting && <MeetingCard meeting={meeting}/>}
       </nav>
       <div className="sidebar-foot">
-        {item("/about", "About & data methods")}
-        <button className="nav-row" type="button" onClick={toggleTheme} title={dark ? "Switch to light mode" : "Switch to dark mode"}>
-          <ThemeIcon dark={dark}/><span className="nav-label">{dark ? "Light mode" : "Dark mode"}</span>
-        </button>
-        <button className="nav-row sidebar-collapse" type="button" onClick={toggleCollapsed} aria-expanded={!collapsed} aria-controls="app-sidebar" aria-label={collapseLabel} title={collapseLabel}>
-          <PanelIcon expand={collapsed}/><span className="nav-label">Collapse</span>
-        </button>
+        <Link className="sidebar-about" href="/about" aria-current={currentPage("/about")}>About &amp; data methods</Link>
+        <button className="sidebar-icon-button theme-toggle" type="button" onClick={toggleTheme}
+          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}><ThemeIcon dark={dark}/></button>
       </div>
     </aside>
   </>;

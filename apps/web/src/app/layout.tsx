@@ -5,7 +5,6 @@ import { Inter } from "next/font/google";
 import Sidebar from "./components/Navigation";
 import { NavigationDepth } from "./components/BackLink";
 import { bootScript } from "@/lib/boot";
-import { upcomingMeeting } from "@/lib/data";
 import "./globals.css";
 import "./interface.css";
 import "./system.css";
@@ -23,7 +22,7 @@ export default function Layout({children}:{children:React.ReactNode}) {
     <a className="skip-link" href="#main-content">Skip to content</a>
     {/* Before the page in tree order, so the page's back link reads an up-to-date count. */}
     <NavigationDepth/>
-    <Sidebar meeting={upcomingMeeting && { name: upcomingMeeting.name, place: upcomingMeeting.place, start: upcomingMeeting.start, end: upcomingMeeting.end, url: upcomingMeeting.url, deadlines: upcomingMeeting.deadlines.map(({ date }) => date) }}/>
+    <Sidebar/>
     <div className="app-frame">
       <main id="main-content">{children}</main>
       <footer><div className="shell footer-inner"><span>Created by Tanish Mendki and Pinyuan Feng | Kriegeskorte Lab, Columbia University</span><div className="footer-links"><Link href="/about">Data methods</Link><a href={correctionsUrl}>Corrections</a><a href="https://ccneuro.org" target="_blank" rel="noreferrer">ccneuro.org</a></div></div></footer>

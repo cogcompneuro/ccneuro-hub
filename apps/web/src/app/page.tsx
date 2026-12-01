@@ -1,6 +1,6 @@
 import Link from "@/app/components/SiteLink";
 import { openDeadlines, papers, researchers, upcomingMeeting, years } from "@/lib/data";
-import { featuredPapers, featuredPeople, homeYear, NETWORK_SIZE, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme, suggestedTopics, themeNetwork } from "@/lib/home";
+import { featuredPapers, featuredPeople, homeYear, NETWORK_SIZE, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme, themeNetwork } from "@/lib/home";
 import BrandName from "./components/BrandName";
 import HomeSearch from "./components/HomeSearch";
 import LibraryNote from "./components/LibraryNote";
@@ -37,10 +37,6 @@ export default function Home() {
         <h1 className="home-headline">Where minds, brains and machines meet.</h1>
         <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from CCN, {years[0]}–{years.at(-1)}.</p>
         <HomeSearch hints={searchHints}/>
-        <div className="home-suggested">
-          <span>Popular</span>
-          {suggestedTopics.map((topic) => <Link key={topic.slug} href={`/topics/${topic.slug}`}>{topic.label}</Link>)}
-        </div>
         <LibraryNote/>
       </div>
       <figure className="home-network">
@@ -93,7 +89,7 @@ export default function Home() {
     </section>
 
     <section className="home-section home-community home-reveal shell" aria-labelledby="community-heading">
-      <header className="home-section-head"><h2 id="community-heading">Community &amp; opportunities</h2></header>
+      <header className="home-section-head"><h2 id="community-heading">Meeting &amp; talks</h2></header>
       <div className="home-community-grid">
         {upcomingMeeting && <a className="home-meeting" href={upcomingMeeting.url} target="_blank" rel="noreferrer">
           <span className="home-kicker">Next meeting</span>
@@ -109,15 +105,6 @@ export default function Home() {
             <small>{speakers.map((speaker, index) => <span key={`${speaker.name}-${index}`}>{index > 0 && ", "}{speaker.id ? <Link href={`/researchers/${speaker.id}`}>{speaker.name}</Link> : speaker.name}</span>)} · CCN {talk.year}</small>
           </li>)}</ul>
           <Link className="home-more" href="/talks">All talks<span aria-hidden="true"> →</span></Link>
-        </div>
-        <div>
-          <h3 className="home-kicker">Opportunities</h3>
-          <ul className="home-list home-links">
-            <li><Link href="/careers#find">Find people by research interest</Link></li>
-            <li><Link href="/resources?kind=apply">Grad school application guides</Link></li>
-            <li><Link href="/resources?kind=learn">Courses and books</Link></li>
-            <li><Link href="/gacs">Generative Adversarial Collaborations</Link></li>
-          </ul>
         </div>
       </div>
     </section>
