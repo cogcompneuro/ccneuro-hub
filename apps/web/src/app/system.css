@@ -887,19 +887,28 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 }
 
 /* ---------- Home ----------
-   A discovery page, not a directory: a compact hero (name, promise, search) beside a live network of the
-   research themes; then real content in different shapes: an editorial paper list, a rising-topics
-   column, a row of people and a short community strip. Cards are used only where something is singled out.
+   A discovery page, not a directory: a centred hero (the field as a Venn, the promise, search); then real
+   content in different shapes: an editorial paper list, a rising-topics column, a row of people and a short
+   meeting strip. Cards are used only where something is singled out.
    Spacing runs on one scale (8 / 16 / 24 / 40 / 64 / 96). */
-/* The home page shares one grid: content on the left and a fixed right column (the theme network, Rising, the meeting),
-   so every section's right column starts on the same vertical line, and each section's columns share a top edge. */
+/* Below the hero the sections share one grid: content on the left and a fixed right column (Rising, the third person,
+   the meeting), so every section's right column starts on the same vertical line, and its columns share a top edge. */
 :root { --home-aside: clamp(320px, 30vw, 420px); --home-gap: 64px; }
-:root .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) var(--home-aside); gap: var(--home-gap); align-items: start; padding: 46px 0 40px; }
-:root .home-top-copy { min-width: 0; max-width: 600px; }
-/* The hero opens like ccneuro.org's: the field's name in spaced capitals above the headline. */
-:root .home-conference { margin: 0 0 20px; color: var(--ink-soft); font-size: .92rem; font-weight: 500; line-height: 1.3; letter-spacing: .2em; text-transform: uppercase; }
+:root .home-hero { display: flex; flex-direction: column; align-items: center; padding: 27px 0 48px; text-align: center; }
+:root .home-hero > * { max-width: 720px; }
+:root .home-hero .home-search-box { width: min(100%, 640px); text-align: left; }
+
+/* The field as a Venn of CCN's three circles, painted like the logo (the overlap colours are in FieldVenn). */
+:root .field-venn { width: min(100%, 460px); margin: 0 0 28px; }
+:root .field-venn svg { display: block; width: 100%; height: auto; overflow: visible; }
+:root .field-venn-name { fill: var(--ink); font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+:root .field-venn-discipline { fill: var(--muted); font-size: 12px; font-weight: 500; }
+:root .field-venn-count { fill: var(--ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: default; }
+:root .field-venn-count.is-centre { font-size: 19px; font-weight: 700; }
+:root[data-theme="dark"] .field-venn-circles { opacity: .3; }
+:root[data-theme="dark"] .field-venn-count { fill: var(--ink); }
 :root .home-headline { margin: 0; color: var(--ink); font-size: clamp(2.4rem, 3.7vw, 3.4rem); font-weight: 650; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
-:root .home-lede { margin: 20px 0 0; color: var(--ink-soft); font-size: 1.1rem; line-height: 1.5; }
+:root .home-lede { margin: 16px 0 0; color: var(--ink-soft); font-size: 1.1rem; line-height: 1.5; }
 
 /* Search: the focal control. */
 :root .home-search-box { position: relative; z-index: 5; margin-top: 32px; }
@@ -930,27 +939,6 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 
 :root .home-library-note { margin: 16px 0 0; color: var(--muted); font-size: .84rem; }
 :root .home-library-note a { color: var(--blue); font-weight: 600; }
-
-/* Theme network: tinted glass discs, links that draw in, and a caption that answers "what is this?". */
-:root .home-network { margin: 0; }
-:root .theme-network svg { display: block; width: 100%; height: auto; overflow: visible; }
-:root .theme-network-edges path { fill: none; stroke: var(--blue); stroke-linecap: round; stroke-opacity: .16; stroke-dasharray: 1; stroke-dashoffset: 1; animation: network-draw 1.1s cubic-bezier(.2,.7,.2,1) forwards; transition: stroke-opacity .2s ease; }
-:root .theme-network-edges path.is-lit { stroke-opacity: .55; stroke-dasharray: .02 .018; animation: network-flow 1.6s linear infinite; }
-:root .theme-network.has-active .theme-network-edges path:not(.is-lit) { stroke-opacity: .05; }
-@keyframes network-draw { to { stroke-dashoffset: 0; } }
-@keyframes network-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -.38; } }
-:root .theme-node { cursor: pointer; outline: none; transition: opacity .2s ease; }
-:root .theme-node-halo { fill: var(--node); fill-opacity: 0; transition: fill-opacity .2s ease; }
-:root .theme-node-disc { fill: var(--node); fill-opacity: .13; stroke: var(--node); stroke-opacity: .5; stroke-width: 1.2; transition: fill-opacity .2s ease, stroke-opacity .2s ease; }
-:root .theme-node-core { fill: var(--node); fill-opacity: .75; }
-:root .theme-node text { fill: var(--ink-soft); font-family: var(--font-ui, inherit); font-size: 12px; font-weight: 550; opacity: 0; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; transition: opacity .2s ease; pointer-events: none; }
-:root .theme-node.is-labelled text { opacity: 1; }
-:root .theme-network.has-active .theme-node.is-far { opacity: .3; }
-:root .theme-network.has-active .theme-node.is-far text { opacity: 0; }
-:root .theme-node:is(.is-active, .is-near) text { opacity: 1; fill: var(--ink); }
-:root .theme-node.is-active .theme-node-disc { fill-opacity: .3; stroke-opacity: .9; }
-:root .theme-node.is-active .theme-node-halo { fill-opacity: .1; }
-:root .theme-node:focus-visible .theme-node-halo { fill-opacity: .12; stroke: var(--focus); stroke-width: 2; }
 
 /* Sections: open layouts with a shared heading row. */
 :root .home-section { padding: 40px 0; border-top: 1px solid var(--line); }
@@ -1041,14 +1029,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .home-search-field input, :root[data-theme="dark"] .home-search-field input, :root[data-theme="dark"] .home-search-field input:focus { border: 0; background: transparent; box-shadow: none; }
 :root[data-theme="dark"] .home-search-field:focus-within { box-shadow: 0 0 0 4px rgba(125,174,163,.18); }
 :root[data-theme="dark"] .home-meeting { background: linear-gradient(150deg, #32302f, #3c3836); box-shadow: none; }
-:root[data-theme="dark"] .theme-network-edges path { stroke-opacity: .22; }
-:root[data-theme="dark"] .theme-network-edges path.is-lit { stroke-opacity: .7; }
-:root[data-theme="dark"] .theme-node-disc { fill-opacity: .2; stroke-opacity: .7; }
 
 @media (max-width: 1100px) {
-  :root .home-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; padding-top: 40px; }
-  :root .home-top-copy { max-width: 680px; }
-  :root .home-network { width: min(100%, 560px); justify-self: center; }
 }
 @media (max-width: 900px) {
   :root .home-research { grid-template-columns: minmax(0, 1fr); gap: 40px; }
@@ -1056,9 +1038,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 }
 @media (max-width: 640px) {
   :root .home-hero { padding: 24px 0 32px; }
-  :root .home-conference { margin-bottom: 14px; font-size: .68rem; letter-spacing: .14em; }
   :root .home-headline { font-size: clamp(2.2rem, 10vw, 2.7rem); }
-  :root .theme-node text { font-size: 15.5px; stroke-width: 5px; }
   :root .home-search-box { margin-top: 24px; }
   :root .home-search-field { padding-left: 14px; }
   :root .home-search-field button { padding: 0 16px; }
@@ -1070,8 +1050,6 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   :root .home-community { padding-bottom: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root .theme-network-edges path { animation: none; stroke-dashoffset: 0; }
-  :root .theme-network-edges path.is-lit { stroke-dasharray: none; animation: none; }
   :root .home-suggest { animation: none; }
 }
 

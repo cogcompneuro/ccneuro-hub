@@ -8,7 +8,7 @@ Everything on the site comes from CCN's own published pages: the yearly paper ar
 
 | Page | What it offers |
 |---|---|
-| **Home** | Search across everything, a network of the research themes, a slowly scrolling selection of papers from across the themes, and the next meeting. |
+| **Home** | Search across everything, a Venn of how papers draw on cognitive science, neuroscience and AI, a slowly scrolling selection of papers from across the themes, and the next meeting. |
 | **People** | A profile for each of 5,912 researchers, grouped from published author names: their papers, themes, talks, GACs, coauthors and similar researchers. |
 | **Research map** | Researchers (or papers) placed so that similar work sits close together. Every dot is the same colour; choosing a theme shades each dot by how closely it aligns with that theme. |
 | **Papers** | All 2,916 papers, by meeting, theme or text, with citations in APA, BibTeX and RIS. From 2025, CCN's 8-page proceedings papers are labelled, listed first and linked to their full text. |

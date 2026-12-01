@@ -1,12 +1,12 @@
 import Link from "@/app/components/SiteLink";
 import { openDeadlines, papers, researchers, upcomingMeeting, years } from "@/lib/data";
-import { featuredPapers, featuredPeople, homeYear, NETWORK_SIZE, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme, themeNetwork } from "@/lib/home";
+import { featuredPapers, featuredPeople, homeYear, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme } from "@/lib/home";
+import FieldVenn from "./components/FieldVenn";
 import HomeSearch from "./components/HomeSearch";
 import LibraryNote from "./components/LibraryNote";
 import PaperCarousel from "./components/PaperCarousel";
 import ResearcherAvatar from "./components/ResearcherAvatar";
 import Sparkline from "./components/Sparkline";
-import ThemeNetwork from "./components/ThemeNetwork";
 
 const monthDay = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -28,17 +28,12 @@ export default function Home() {
   const nextDeadline = [...openDeadlines("paper"), ...openDeadlines("gac")].sort((a, b) => a.date.localeCompare(b.date))[0];
   return <>
     <section className="home-hero shell">
-      <div className="home-top-copy">
-        {/* The sidebar carries the "CCN Hub" name; the hero opens like ccneuro.org's, with the field in spaced capitals. */}
-        <p className="home-conference">Cognitive Computational Neuroscience</p>
-        <h1 className="home-headline">Where minds, brains and machines meet.</h1>
-        <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from CCN, {years[0]}–{years.at(-1)}.</p>
-        <HomeSearch hints={searchHints}/>
-        <LibraryNote/>
-      </div>
-      <figure className="home-network">
-        <ThemeNetwork nodes={themeNetwork.nodes} edges={themeNetwork.edges} width={NETWORK_SIZE.width} height={NETWORK_SIZE.height} total={papers.length}/>
-      </figure>
+      {/* One centred column: the field as a Venn of minds, brains and machines, then the headline that names them. */}
+      <FieldVenn/>
+      <h1 className="home-headline">Where minds, brains and machines meet.</h1>
+      <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from Cognitive Computational Neuroscience (CCN), {years[0]}–{years.at(-1)}.</p>
+      <HomeSearch hints={searchHints}/>
+      <LibraryNote/>
     </section>
 
     <section className="home-section home-reveal shell" aria-labelledby="research-heading">
