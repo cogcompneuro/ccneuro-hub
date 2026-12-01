@@ -6,8 +6,6 @@ Everything on the site comes from CCN's own published pages: the yearly paper ar
 
 ## What's on the site
 
-The menu follows the five SPARC pillars: Scholar networks, Paper sharing, Academic exchange, Resource learning and Career development.
-
 | Page | What it offers |
 |---|---|
 | **Home** | Search across everything, a network of the research themes, a slowly scrolling selection of papers from across the themes, and the next meeting. |

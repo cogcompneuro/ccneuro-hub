@@ -6,58 +6,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { SIDEBAR_KEY as STORAGE_KEY, THEME_KEY } from "@/lib/boot";
 import { useLibrary } from "@/lib/library";
 import ccnLogo from "@/assets/ccn-logo.svg";
+import BrandName from "./BrandName";
 
-/**
- * SPARC (Scholar Networks, Paper Sharing, Academic Exchange, Resource Learning, Career Development)
- * groups the menu, but pages lead: each pillar is one letter on a thin rail beside its pages, so the
- * rail spells S·P·A·R·C top to bottom and lights the letter of the section you are in.
- */
-type PillarGroup = {
-  id: string;
-  label: string;
-  items: { href: string; label: string }[];
-};
-
-const pillarGroups: PillarGroup[] = [
-  {
-    id: "scholar-networks",
-    label: "Scholar Networks",
-    items: [
-      { href: "/researchers", label: "People" },
-      { href: "/map", label: "Research map" },
-    ],
-  },
-  {
-    id: "paper-sharing",
-    label: "Paper Sharing",
-    items: [
-      { href: "/papers", label: "Papers" },
-      { href: "/topics", label: "Topics" },
-      { href: "/trends", label: "Field trends" },
-    ],
-  },
-  {
-    id: "academic-exchange",
-    label: "Academic Exchange",
-    items: [
-      { href: "/talks", label: "Talks" },
-      { href: "/gacs", label: "GACs" },
-    ],
-  },
-  {
-    id: "resource-learning",
-    label: "Resource Learning",
-    items: [
-      { href: "/resources", label: "Resources" },
-    ],
-  },
-  {
-    id: "career-development",
-    label: "Career Development",
-    items: [
-      { href: "/careers", label: "Careers" },
-    ],
-  },
+/** The menu, in small groups: people, papers, talks, resources and careers. */
+const navGroups: { href: string; label: string }[][] = [
+  [{ href: "/researchers", label: "People" }, { href: "/map", label: "Research map" }],
+  [{ href: "/papers", label: "Papers" }, { href: "/topics", label: "Topics" }, { href: "/trends", label: "Field trends" }],
+  [{ href: "/talks", label: "Talks" }, { href: "/gacs", label: "GACs" }],
+  [{ href: "/resources", label: "Resources" }, { href: "/careers", label: "Careers" }],
 ];
 /** Docked sidebar on wide screens; below this it is a drawer opened from the menu button. */
 const DOCK_QUERY = "(min-width: 1100px)";
@@ -95,9 +51,9 @@ function CloseIcon() {
   return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>;
 }
 
-/** CCN's official logo, the three circles; the sidebar and the narrow top bar show it alone, and the home page spells out "CCN Hub". */
+/** CCN's official logo, the three circles, beside "CCN Hub" in CCN's letters. */
 function BrandMark() {
-  return <img className="sidebar-mark" src={ccnLogo.src} alt="" width={40} height={38}/>;
+  return <img className="sidebar-mark" src={ccnLogo.src} alt="" width={28} height={27}/>;
 }
 
 function ThemeIcon({ dark }: { dark: boolean }) {
@@ -150,11 +106,11 @@ function useCurrentMarker(deps: unknown[]) {
 }
 
 /**
- * Site navigation. On wide screens a sidebar is fixed to the left edge; the button in its top corner
- * collapses it to an icon rail (remembered per browser), where the logo becomes the way back out on
- * hover. The menu keeps one layout at the full width and the rail clips it, so its icons never move;
- * the logo, Search and Saved resize with the sidebar. Below that width it is a drawer opened from the
- * menu button in a slim top bar. The logo always goes home.
+ * Site navigation. On wide screens a sidebar is fixed to the left edge. The button at the end of its
+ * header row collapses it to an icon rail (remembered per browser), where the logo becomes the way back
+ * out on hover. The logo and every icon sit on one vertical line that the rail is centred on, so
+ * collapsing only moves the sidebar's right edge (Search and Saved fold into a column). Below that width
+ * it is a drawer opened from the menu button in a slim top bar. The logo always goes home.
  */
 export default function Sidebar() {
   const pathname = usePathname();
@@ -199,8 +155,9 @@ export default function Sidebar() {
     setCollapsed(next);
     if (next) document.documentElement.dataset.sidebar = "collapsed"; else delete document.documentElement.dataset.sidebar;
     try { localStorage.setItem(STORAGE_KEY, next ? "collapsed" : "open"); } catch { /* preference just isn't remembered */ }
-    // Focus moves to the control that replaces the one just pressed.
-    (next ? expandRef : collapseRef).current?.focus();
+    // Focus moves to the control that replaces the one just pressed. Without preventScroll the browser would
+    // scroll the narrow sidebar sideways to reach the collapse button before the sidebar has widened.
+    (next ? expandRef : collapseRef).current?.focus({ preventScroll: true });
   };
   // Closing returns focus to the menu button, so keyboard users never lose their place.
   const closeDrawer = useCallback(() => { setDrawerOpen(false); menuRef.current?.focus(); }, []);
@@ -239,7 +196,7 @@ export default function Sidebar() {
       <button ref={menuRef} className="sidebar-icon-button" type="button" onClick={openDrawer} aria-expanded={drawerOpen} aria-controls="app-sidebar" aria-label="Open menu" title="Open menu">
         <MenuIcon/>
       </button>
-      <Link className="sidebar-brand" href="/" aria-label="CCN Hub home"><BrandMark/></Link>
+      <Link className="sidebar-brand" href="/" aria-label="CCN Hub home"><BrandMark/><BrandName/></Link>
       <Link className="sidebar-icon-button topbar-search" href="/search" aria-label="Search"><NavIcon name="/search"/></Link>
     </div>
     <button className="sidebar-scrim" type="button" tabIndex={-1} aria-hidden="true" onClick={() => setDrawerOpen(false)}/>
@@ -247,7 +204,7 @@ export default function Sidebar() {
       <div className="sidebar-head">
         {/* Rail only: laid over the logo, which gives way to an expand icon on hover or focus. */}
         <button ref={expandRef} className="sidebar-expand" type="button" onClick={toggleCollapsed} aria-expanded={false} aria-controls="app-sidebar" aria-label="Expand sidebar" title="Expand sidebar"><PanelIcon expand/></button>
-        <Link className="sidebar-brand" href="/" aria-label="CCN Hub home" title="Home"><BrandMark/></Link>
+        <Link className="sidebar-brand" href="/" aria-label="CCN Hub home" title="Home"><BrandMark/><BrandName/></Link>
         <button ref={collapseRef} className="sidebar-icon-button sidebar-collapse" type="button" onClick={toggleCollapsed} aria-expanded={true} aria-controls="app-sidebar" aria-label="Collapse sidebar" title="Collapse sidebar"><PanelIcon/></button>
         {/* Drawer only: closes the menu. */}
         <button ref={closeRef} className="sidebar-icon-button sidebar-close" type="button" onClick={closeDrawer} aria-label="Close menu" title="Close menu"><CloseIcon/></button>
@@ -265,13 +222,9 @@ export default function Sidebar() {
         <div className="sidebar-scroll">
           <div className="sidebar-nav" ref={list}>
             {marker}
-            {pillarGroups.map((group) => {
-              const here = group.items.some(({ href }) => currentPage(href));
-              return <div className={`nav-group${here ? " is-here" : ""}`} key={group.id} role="group" aria-label={group.label}>
-                <span className="nav-letter" style={{ gridRow: `1 / span ${group.items.length}` }} title={group.label} aria-hidden="true"><b>{group.label[0]}</b></span>
-                {group.items.map(({ href, label }) => item(href, label))}
-              </div>;
-            })}
+            {navGroups.map((group) => <div className="nav-group" key={group[0].href}>
+              {group.map(({ href, label }) => item(href, label))}
+            </div>)}
           </div>
         </div>
       </nav>
