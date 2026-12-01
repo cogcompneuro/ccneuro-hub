@@ -2,6 +2,7 @@ import Link from "@/app/components/SiteLink";
 import { openDeadlines, papers, researchers, upcomingMeeting, years } from "@/lib/data";
 import { featuredPapers, featuredPeople, homeYear, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme } from "@/lib/home";
 import FieldVenn from "./components/FieldVenn";
+import HeroDots from "./components/HeroDots";
 import HomeSearch from "./components/HomeSearch";
 import LibraryNote from "./components/LibraryNote";
 import PaperCarousel from "./components/PaperCarousel";
@@ -28,10 +29,10 @@ export default function Home() {
   const nextDeadline = [...openDeadlines("paper"), ...openDeadlines("gac")].sort((a, b) => a.date.localeCompare(b.date))[0];
   return <>
     <section className="home-hero shell">
-      {/* One centred column: the field as a Venn of minds, brains and machines, then the headline that names them. */}
-      <FieldVenn/>
+      {/* One compact centred column: the promise and the search, over ccneuro.org's dotted net. */}
+      <HeroDots/>
       <h1 className="home-headline">Where minds, brains and machines meet.</h1>
-      <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from Cognitive Computational Neuroscience (CCN), {years[0]}–{years.at(-1)}.</p>
+      <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from<br/><strong>Cognitive Computational Neuroscience (CCN)</strong>, {years[0]}–{years.at(-1)}.</p>
       <HomeSearch hints={searchHints}/>
       <LibraryNote/>
     </section>
@@ -49,7 +50,12 @@ export default function Home() {
           }))}/>
           <Link className="home-more" href={`/papers?year=${homeYear}`}>All CCN {homeYear} papers<span aria-hidden="true"> →</span></Link>
         </div>
-        <aside className="home-rising" aria-labelledby="rising-heading">
+        <aside className="home-aside">
+          <section className="home-field" aria-labelledby="field-heading">
+            <h3 className="home-kicker" id="field-heading">Papers by field</h3>
+            <FieldVenn/>
+          </section>
+          <section className="home-rising" aria-labelledby="rising-heading">
           <h3 className="home-kicker" id="rising-heading">Rising in {risingSpan}</h3>
           <ul>{risingTopics.map(({ topic, recentCount, trend }) => <li key={topic.slug}>
             <div>
@@ -59,6 +65,7 @@ export default function Home() {
             <Sparkline values={trend} color={topic.color} label={`${topic.label}, share of papers per meeting`} width={96} height={30}/>
           </li>)}</ul>
           <Link className="home-more" href="/trends">Field trends<span aria-hidden="true"> →</span></Link>
+          </section>
         </aside>
       </div>
     </section>

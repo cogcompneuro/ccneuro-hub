@@ -167,9 +167,14 @@ a.chip:hover { border-color: var(--chip-color); background: color-mix(in srgb, v
    Its top padding puts the "CCN Hub" letters on the same line as the first line of every page (49px from the top).
    Collapsing only narrows the sidebar, which clips the rest: nothing moves except Search and Saved, which fold from
    side by side into a column, and labels, which fade. */
-:root { --sidebar-w: 200px; --rail-w: 60px; --sidebar-current: var(--sidebar-w); --sidebar-ease: cubic-bezier(.2,.8,.2,1); --sidebar-speed: .28s; --sidebar-bg: #fff; }
+:root { --sidebar-w: 200px; --rail-w: 60px; --sidebar-current: var(--sidebar-w); --sidebar-ease: cubic-bezier(.2,.8,.2,1); --sidebar-speed: .28s; --sidebar-bg: #282828; }
 html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
-.app-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 65; display: flex; width: var(--sidebar-current); flex-direction: column; overflow: clip; border-right: 1px solid var(--line); padding: 37px 12px 14px; background: var(--sidebar-bg); transition: width var(--sidebar-speed) var(--sidebar-ease), transform var(--sidebar-speed) var(--sidebar-ease), visibility var(--sidebar-speed); }
+.app-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 65; display: flex; width: var(--sidebar-current); flex-direction: column; overflow: clip; padding: 37px 12px 14px; background: var(--sidebar-bg); transition: width var(--sidebar-speed) var(--sidebar-ease), transform var(--sidebar-speed) var(--sidebar-ease), visibility var(--sidebar-speed); }
+/* The sidebar and the narrow top bar wear ccneuro.org's header colours in both themes: warm charcoal, tan text, and its
+   teal button colour for the current page. These tokens only apply inside them. */
+.app-sidebar, .topbar { --ink: #ebdbb2; --ink-soft: #d4be98; --muted: #a89984; --line: rgba(212,190,152,.16); --tint-hover: rgba(212,190,152,.09); --blue: #45707a; --on-blue: #fff; --focus: #7daea3; color: var(--ink-soft); }
+/* A soft edge where the dark sidebar meets the page: a faint tan hairline on the sidebar and a shadow falling onto the page. */
+.app-sidebar { box-shadow: inset -1px 0 0 rgba(212,190,152,.32), 1px 0 0 rgba(40,32,24,.12), 4px 0 10px rgba(40,32,24,.12), 16px 0 40px rgba(40,32,24,.14); }
 .app-frame { min-width: 0; padding-left: var(--sidebar-current); transition: padding-left var(--sidebar-speed) var(--sidebar-ease); }
 .sidebar-icon-button { display: grid; width: 40px; height: 40px; min-height: 0; flex: none; place-items: center; border: 0; border-radius: 10px; padding: 0; color: var(--muted); background: transparent; transition: color .15s ease, background-color .15s ease; }
 .sidebar-icon-button:hover { color: var(--ink); background: var(--tint-hover); }
@@ -177,7 +182,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 /* One header row: the logo and "CCN Hub" on the left, the collapse button on the right, centred on one line. In the
    rail an expand button is laid over the logo, which gives way to its icon on hover or focus. */
 .sidebar-head { position: relative; display: flex; width: calc(var(--sidebar-w) - 25px); height: 40px; flex: none; align-items: center; gap: 8px; margin-bottom: 18px; }
-.sidebar-brand { display: flex; min-width: 0; align-items: center; gap: 10px; border-radius: 10px; padding-left: 4px; color: var(--ink); text-decoration: none; transition: opacity .15s ease; }
+.sidebar-brand { display: flex; min-width: 0; align-items: center; gap: 10px; border-radius: 10px; padding-left: 4px; color: var(--chrome-fg); text-decoration: none; transition: opacity .15s ease; }
 .sidebar-brand:hover { opacity: .8; }
 .sidebar-mark { display: block; width: 28px; height: auto; flex: none; transition: opacity .18s ease; }
 /* "CCN" in CCN's own letterforms, painted in the text colour (so tan in dark mode, as on ccneuro.org's dark header), then
@@ -187,7 +192,6 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .brand-name { display: flex; align-items: baseline; gap: .22em; font-weight: 300; letter-spacing: -.01em; }
 :root .brand-wordmark { position: relative; top: .052em; display: block; width: 2.3em; height: .95em; flex: none; background: currentColor; -webkit-mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; }
 .sidebar-brand .brand-name { font-size: 1.12rem; line-height: 1; transition: opacity .2s ease; }
-:root[data-theme="dark"] .sidebar-brand { color: var(--chrome-fg); }
 .sidebar-collapse { width: 32px; height: 32px; margin-left: auto; transition: color .15s ease, background-color .15s ease, opacity .2s ease .1s, visibility 0s; }
 .sidebar-expand { position: absolute; top: 2px; left: 0; z-index: 1; display: none; width: 36px; height: 36px; min-height: 0; place-items: center; border: 0; border-radius: 10px; padding: 0; color: var(--ink); background: transparent; cursor: pointer; }
 .sidebar-expand:hover { background: transparent; }
@@ -267,8 +271,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   html[data-drawer="open"] .sidebar-scrim { opacity: 1; pointer-events: auto; }
 }
 
-:root[data-theme="dark"] { --sidebar-bg: #242424; }
-:root[data-theme="dark"] .app-sidebar { box-shadow: none; }
+:root[data-theme="dark"] { --sidebar-bg: #161514; }
+:root[data-theme="dark"] .app-sidebar { box-shadow: inset -1px 0 0 rgba(212,190,152,.22), 4px 0 10px rgba(0,0,0,.4), 16px 0 40px rgba(0,0,0,.45); }
 :root[data-theme="dark"] .sidebar-scrim:is(*, :hover, :active, :focus) { background: rgba(0,0,0,.45); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -636,12 +640,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   --glass-card-shadow: 0 1px 2px rgba(40,32,24,.04), 0 8px 24px rgba(40,32,24,.065), inset 0 1px 0 #fff;
   --glass-card-shadow-hover: 0 2px 6px rgba(40,32,24,.06), 0 16px 36px rgba(40,32,24,.1), inset 0 1px 0 #fff;
 }
-/* A faint wash of the CCN logo's three circle colours behind every page gives the glass something to frost. */
-:root body { background:
-  radial-gradient(circle at 12% 8%, rgba(178,198,222,.26), transparent 34%),
-  radial-gradient(circle at 88% 30%, rgba(239,198,191,.22), transparent 36%),
-  radial-gradient(circle at 40% 96%, rgba(173,216,192,.2), transparent 38%),
-  var(--paper) fixed; background-attachment: fixed; }
+/* A flat page: CCN's warm off-white (its dark grey in dark mode), calm beside the white sidebar. */
+:root body { background: var(--paper); }
 :root :is(.paper-card, .topic-card, .person-card, .talk-card, .gac-card) { border-color: var(--glass-card-border); background: var(--glass-card); box-shadow: var(--glass-card-shadow); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
 :root :is(.paper-card, .topic-card, .person-card):hover { border-color: #fff; box-shadow: var(--glass-card-shadow-hover); }
 :root .chip { border-color: color-mix(in srgb, var(--chip-color) 30%, rgba(255,255,255,.9)); background: linear-gradient(180deg, color-mix(in srgb, var(--chip-color) 7%, rgba(255,255,255,.88)), color-mix(in srgb, var(--chip-color) 11%, rgba(255,255,255,.62))); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(40,32,24,.05); }
@@ -726,11 +726,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   --tint-hover: rgba(255,255,255,.07);
   --group-rule: rgba(255,255,255,.1);
 }
-:root[data-theme="dark"] body { background:
-  radial-gradient(circle at 12% 8%, rgba(178,198,222,.09), transparent 36%),
-  radial-gradient(circle at 88% 30%, rgba(239,198,191,.06), transparent 38%),
-  radial-gradient(circle at 40% 96%, rgba(173,216,192,.06), transparent 40%),
-  var(--paper) fixed; background-attachment: fixed; }
+:root[data-theme="dark"] body { background: var(--paper); }
 :root[data-theme="dark"] mark { color: #1d2021; }
 /* Frosted surfaces */
 :root[data-theme="dark"] .glass-panel { border-color: var(--glass-border); background: var(--glass-bg); box-shadow: var(--shadow-glass); }
@@ -893,21 +889,35 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
    Spacing runs on one scale (8 / 16 / 24 / 40 / 64 / 96). */
 /* Below the hero the sections share one grid: content on the left and a fixed right column (Rising, the third person,
    the meeting), so every section's right column starts on the same vertical line, and its columns share a top edge. */
-:root { --home-aside: clamp(320px, 30vw, 420px); --home-gap: 64px; }
-:root .home-hero { display: flex; flex-direction: column; align-items: center; padding: 27px 0 48px; text-align: center; }
+:root { --home-aside: clamp(320px, 30vw, 420px); --home-gap: 24px; }
+/* Each block sits on the same frosted card as the rest of the site, which gives the page depth; cards in a row share a top edge. */
+:root :is(.home-research-papers, .home-field, .home-rising, .home-people > li, .home-community-grid > div) { border: 1px solid var(--glass-card-border); border-radius: 20px; padding: 24px; background: var(--glass-card); box-shadow: var(--glass-card-shadow); }
+:root .home-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding: 42px 0 40px; text-align: center; }
+/* ccneuro.org's dotted net behind the hero, under everything. It spans the page beside the sidebar edge to edge, centred
+   on the text (the hero is centred in the same area). The mask clears an oval around the headline and search and fades
+   the net out just above the first divider, so it frames the text. */
+:root .home-hero > .hero-dots { position: absolute; top: 0; bottom: 0; left: calc(50% - (100vw - var(--sidebar-current)) / 2); z-index: -1; width: calc(100vw - var(--sidebar-current)); max-width: none; height: 100%; pointer-events: none;
+  --dots-ink: 60,56,54; --dots-accent: 69,112,122; --dots-strength: .85;
+  -webkit-mask-image: radial-gradient(ellipse 27% 56% at 50% 46%, transparent 62%, #000 100%), linear-gradient(#000 86%, transparent);
+  -webkit-mask-composite: source-in; mask-image: radial-gradient(ellipse 27% 56% at 50% 46%, transparent 62%, #000 100%), linear-gradient(#000 86%, transparent); mask-composite: intersect; }
+:root[data-theme="dark"] .home-hero > .hero-dots { --dots-ink: 212,190,152; --dots-accent: 125,174,163; --dots-strength: 1; }
+@media (max-width: 1099px) { :root .home-hero > .hero-dots { left: calc(50% - 50vw); width: 100vw; } }
 :root .home-hero > * { max-width: 720px; }
 :root .home-hero .home-search-box { width: min(100%, 640px); text-align: left; }
 
-/* The field as a Venn of CCN's three circles, painted like the logo (the overlap colours are in FieldVenn). */
-:root .field-venn { width: min(100%, 460px); margin: 0 0 28px; }
-:root .field-venn svg { display: block; width: 100%; height: auto; overflow: visible; }
-:root .field-venn-name { fill: var(--ink); font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
-:root .field-venn-discipline { fill: var(--muted); font-size: 12px; font-weight: 500; }
-:root .field-venn-count { fill: var(--ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: default; }
-:root .field-venn-count.is-centre { font-size: 19px; font-weight: 700; }
+/* The field as a Venn of CCN's three circles, painted like the logo (the overlap colours are in FieldVenn). It sits in
+   the right column, so its type is set large in the drawing's own units to stay readable at that size. */
+:root .home-field { margin-bottom: var(--home-gap); }
+:root .field-venn { margin: 0; }
+:root .field-venn svg { display: block; width: 100%; height: auto; }
+:root .field-venn-name { fill: var(--ink); font-size: 23px; font-weight: 650; letter-spacing: -.01em; }
+:root .field-venn-discipline { fill: var(--muted); font-size: 16px; font-weight: 500; }
+:root .field-venn-count { fill: var(--ink); font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: default; }
+:root .field-venn-count.is-centre { font-size: 26px; font-weight: 700; }
 :root[data-theme="dark"] .field-venn-circles { opacity: .3; }
 :root[data-theme="dark"] .field-venn-count { fill: var(--ink); }
 :root .home-headline { margin: 0; color: var(--ink); font-size: clamp(2.4rem, 3.7vw, 3.4rem); font-weight: 650; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
+:root .home-lede strong { color: var(--ink); font-weight: 650; }
 :root .home-lede { margin: 16px 0 0; color: var(--ink-soft); font-size: 1.1rem; line-height: 1.5; }
 
 /* Search: the focal control. */
@@ -955,8 +965,10 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 /* Featured papers drift upward in a loop; pointing at them holds them still. */
 :root .home-research-papers { display: flex; min-width: 0; flex-direction: column; }
 :root .paper-carousel { display: flex; min-height: 0; flex: 1; flex-direction: column; }
-:root .paper-carousel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-:root .paper-carousel-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 0; border: 0; border-radius: 8px; padding: 2px 6px; color: var(--muted); background: transparent; box-shadow: none; font-size: .76rem; font-weight: 600; cursor: pointer; }
+/* The label sits at the top of its row like every section label; the pause button overhangs the row instead of padding it. */
+:root .paper-carousel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+:root .paper-carousel-head .home-kicker { margin: 0; }
+:root .paper-carousel-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 0; border: 0; border-radius: 8px; padding: 2px 6px; color: var(--muted); background: transparent; box-shadow: none; font-size: .76rem; font-weight: 600; cursor: pointer; margin: -6px -6px -6px 0; }
 :root .paper-carousel-toggle:hover { color: var(--ink); background: var(--line); }
 :root .paper-carousel-toggle svg { width: 12px; height: 12px; fill: currentColor; }
 :root .paper-carousel-window { position: relative; min-height: 360px; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
@@ -977,7 +989,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   :root .paper-carousel-track { position: static; animation: none; }
   :root .paper-carousel-list[aria-hidden], :root .paper-carousel-toggle { display: none; }
 }
-:root .home-rising { align-self: start; }
+:root .home-aside { align-self: start; min-width: 0; }
 :root .home-rising ul { display: grid; margin: 0; padding: 0; list-style: none; }
 :root .home-rising li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
 :root .home-rising li:first-child { padding-top: 0; border-top: 0; }
@@ -990,8 +1002,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 
 /* Researchers: a row of people, no boxes. */
 /* Two columns share the content side and the third takes the right column, on the same line as Rising and the meeting. */
-:root .home-people { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--home-aside); gap: 32px var(--home-gap); margin: 0; padding: 0; list-style: none; }
-:root .home-people li { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
+:root .home-people { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--home-aside); gap: var(--home-gap); margin: 0; padding: 0; list-style: none; }
+:root .home-people li { display: flex; align-items: flex-start; gap: 16px; min-width: 0; padding: 18px 20px; }
 :root .home-people .researcher-avatar { width: 56px; height: 56px; flex: none; }
 :root .home-people li > div { display: grid; min-width: 0; gap: 3px; }
 :root .home-people li > div > a { color: var(--ink); font-size: 1rem; font-weight: 650; text-decoration: none; }
@@ -1033,7 +1045,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 @media (max-width: 1100px) {
 }
 @media (max-width: 900px) {
-  :root .home-research { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  :root .home-research { grid-template-columns: minmax(0, 1fr); gap: var(--home-gap); }
   :root .home-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
@@ -1045,8 +1057,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   :root .home-section { padding: 32px 0; }
   :root .home-section-head { margin-bottom: 20px; }
   :root .home-section-note { margin: -16px 0 20px; }
-  :root .home-people { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  :root .home-community-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  :root .home-people { grid-template-columns: minmax(0, 1fr); }
+  :root .home-community-grid { grid-template-columns: minmax(0, 1fr); }
   :root .home-community { padding-bottom: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {

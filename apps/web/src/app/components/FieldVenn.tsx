@@ -32,7 +32,7 @@ export default function FieldVenn() {
     return key.length === 1 ? `${count} papers draw mainly on ${fields[0]}` : `${count} papers draw on ${list(fields)}`;
   };
   return <figure className="field-venn">
-    <svg viewBox="0 0 520 362" role="img" aria-labelledby="field-venn-title">
+    <svg viewBox="-50 0 620 372" role="img" aria-labelledby="field-venn-title">
       <title id="field-venn-title">{`${fieldVenn.placed.toLocaleString()} CCN papers by the fields they draw on: ${Object.keys(SPOT).map(describe).join("; ")}.`}</title>
       <defs>
         <clipPath id="field-venn-c"><circle cx={CIRCLE.c.x} cy={CIRCLE.c.y} r={R}/></clipPath>
