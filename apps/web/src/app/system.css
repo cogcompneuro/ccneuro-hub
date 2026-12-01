@@ -13,6 +13,7 @@
   --chrome: #282828;                /* CCN's dark grey (its header and call-out boxes) */
   --chrome-2: #3c3836;
   --chrome-fg: #d4be98;             /* CCN's tan, for text on --chrome */
+  --on-blue: #fff;                  /* text on a solid --blue fill */
 }
 
 /* ---------- Typography: Inter, as on ccneuro.org; small numbers use its even-width figures, code a system monospace ---------- */
@@ -170,7 +171,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 .sidebar-head { display: flex; min-height: 46px; flex: none; align-items: center; justify-content: space-between; gap: 6px; }
 .sidebar-brand { display: flex; min-width: 0; min-height: 46px; flex: none; align-items: center; gap: 10px; border-radius: 14px; padding: 0 10px 0 8px; color: var(--ink); font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color .15s ease; }
 .sidebar-brand:hover { background: var(--tint-hover); }
-.sidebar-icon-button { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border: 0; border-radius: 12px; padding: 0; color: var(--muted); background: transparent; transition: color .15s ease, background-color .15s ease; }
+.sidebar-icon-button { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border: 0; border-radius: 12px; padding: 0; color: var(--muted); background: transparent; transition: color .15s ease, background-color .15s ease, opacity .16s ease; }
 .sidebar-icon-button:hover { color: var(--ink); background: var(--tint-hover); }
 /* Rail only: the logo, which crossfades into an expand icon on hover or keyboard focus. */
 .sidebar-expand { position: relative; display: none; width: 100%; height: 46px; place-items: center; border: 0; border-radius: 14px; padding: 0; color: var(--ink); background: transparent; transition: background-color .15s ease; }
@@ -669,7 +670,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   color-scheme: dark;
   --paper: #1d1c1b; --paper-light: #262423;
   --ink: #ebe0ca; --ink-soft: #d5c7ae; --muted: #a89984;
-  --blue: #7daea3; --rust: #7daea3; --focus: #8fc0b4;
+  --blue: #7daea3; --rust: #7daea3; --focus: #8fc0b4; --on-blue: #1d2021;
   --line: rgba(235,219,178,.1); --line-dark: rgba(235,219,178,.2); --border-strong: #8a7f72;
   --surface: rgba(40,38,36,.84); --surface-strong: #282624;
   --glass-bg: linear-gradient(160deg, rgba(52,49,47,.74), rgba(30,29,28,.62));
@@ -864,8 +865,12 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .hero-dots { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); z-index: -1; width: 100vw; height: 100%; pointer-events: none; --dots-ink: 60,56,54; --dots-accent: 69,112,122; --dots-strength: .55; }
 :root[data-theme="dark"] .hero-dots { --dots-ink: 212,190,152; --dots-accent: 125,174,163; --dots-strength: .8; }
 :root .home-top-copy { min-width: 0; max-width: 600px; }
-:root .home-masthead { display: flex; align-items: center; gap: 16px; margin: 0 0 32px; color: var(--ink); font-family: var(--font-display); font-size: 1.3rem; font-weight: 650; line-height: 1.3; letter-spacing: .09em; text-transform: uppercase; }
-:root .home-masthead img { width: 60px; height: auto; flex: none; }
+:root .home-masthead { display: grid; justify-items: start; gap: 12px; margin: 0 0 32px; }
+:root .home-masthead p { margin: 0; }
+/* "CCN Hub" set like CCN's own lockup, then the conference's full name in spaced capitals, as in ccneuro.org's hero. */
+:root .home-brand { color: var(--ink); font-size: 2.9rem; line-height: 1; }
+:root .home-conference { color: var(--ink-soft); font-size: .92rem; font-weight: 500; line-height: 1.3; letter-spacing: .2em; text-transform: uppercase; }
+:root[data-theme="dark"] .home-brand { color: var(--chrome-fg); }
 :root .home-headline { margin: 0; color: var(--ink); font-size: clamp(2.4rem, 3.7vw, 3.4rem); font-weight: 650; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
 :root .home-headline span { display: block; color: var(--muted); }
 :root .home-lede { margin: 20px 0 0; color: var(--ink-soft); font-size: 1.1rem; line-height: 1.5; }
@@ -1031,9 +1036,9 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 }
 @media (max-width: 640px) {
   :root .home-hero { padding: 24px 0 48px; }
-  :root .home-masthead { gap: 10px; margin-bottom: 16px; font-size: .8rem; letter-spacing: .04em; white-space: nowrap; }
-  :root .home-masthead img { width: 32px; }
-  :root .home-masthead br { display: none; }
+  :root .home-masthead { gap: 8px; margin-bottom: 18px; }
+  :root .home-brand { font-size: 2.1rem; }
+  :root .home-conference { font-size: .68rem; letter-spacing: .14em; }
   :root .home-headline { font-size: clamp(2.2rem, 10vw, 2.7rem); }
   :root .theme-node text { font-size: 15.5px; stroke-width: 5px; }
   :root .home-search-box { margin-top: 24px; }
@@ -1299,21 +1304,19 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 
 /* ---------- Sidebar: brand, search and saved, the SPARC letter rail, and the next meeting in CCN's dark grey ---------- */
 :root .sidebar-head { min-height: 52px; }
-:root .app-sidebar .sidebar-brand { min-width: 0; min-height: 52px; flex: 1 1 auto; gap: 11px; padding: 4px 8px 4px 6px; white-space: normal; }
-:root .sidebar-mark { width: 38px; }
-/* "CCN" in CCN's own letterforms, painted in the text colour (so tan in dark mode, as on ccneuro.org's dark header), then "Hub" in a lighter weight, like the year in "CCN 2027". */
-:root .brand-name { display: flex; align-items: center; gap: 4px; }
-:root .brand-wordmark { display: block; width: 2.42em; height: 1em; flex: none; background: currentColor; -webkit-mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; }
-:root[data-theme="dark"] .sidebar-brand-text strong { color: var(--chrome-fg); }
-:root .sidebar-brand-text { display: grid; min-width: 0; gap: 2px; }
-:root .sidebar-brand-text strong { color: var(--ink); font-family: var(--font-display); font-size: 1.2rem; font-weight: 350; line-height: 1.1; letter-spacing: -.01em; }
-:root .sidebar-brand-text small { color: var(--muted); font-size: .58rem; font-weight: 500; line-height: 1.35; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+:root .app-sidebar .sidebar-brand { min-height: 52px; flex: none; padding: 6px; }
+:root .sidebar-mark { width: 40px; }
+/* "CCN" in CCN's own letterforms, painted in the text colour (so tan in dark mode, as on ccneuro.org's dark header) and as tall
+   as Inter's capitals, then "Hub" in a light weight, like the year in "CCN 2027". */
+:root .brand-name { display: flex; align-items: center; gap: .2em; font-weight: 300; letter-spacing: -.01em; }
+:root .brand-wordmark { display: block; width: 1.79em; height: .74em; flex: none; background: currentColor; -webkit-mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; }
 
 :root .sidebar-scroll { display: flex; flex-direction: column; gap: 0; }
 :root .sidebar-tools { display: grid; flex: none; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0 18px; }
 :root .sidebar-tool { position: relative; display: flex; min-height: 38px; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 12px; color: var(--ink-soft); background: color-mix(in srgb, var(--blue) 6%, transparent); font-size: .84rem; font-weight: 650; text-decoration: none; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
 :root .sidebar-tool:hover { color: var(--ink); background: color-mix(in srgb, var(--blue) 11%, transparent); }
-:root .sidebar-tool[aria-current] { border-color: color-mix(in srgb, var(--blue) 30%, transparent); color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, transparent); }
+:root .sidebar-tool[aria-current] { border-color: var(--blue); color: var(--on-blue); background: var(--blue); }
+:root .sidebar-tool[aria-current] .nav-count { color: var(--blue); background: var(--on-blue); }
 :root .sidebar-tool:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 :root .sidebar-tool .nav-icon { width: 17px; height: 17px; }
 :root .sidebar-tool .nav-count { min-width: 18px; height: 18px; margin: 0; padding: 0 5px; font-size: .62rem; }
@@ -1326,13 +1329,13 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .sidebar-nav .nav-group > a .nav-icon { width: 18px; height: 18px; color: var(--muted); transition: color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
 :root .sidebar-nav .nav-group > a:hover { color: var(--ink); background: color-mix(in srgb, var(--blue) 5%, transparent); }
 :root .sidebar-nav .nav-group > a:hover .nav-icon { color: var(--ink-soft); transform: translateX(2px); }
-:root .sidebar-nav .nav-group > a[aria-current] { color: var(--ink); background: transparent; font-weight: 650; }
-:root .sidebar-nav .nav-group > a[aria-current] .nav-icon { color: var(--blue); transform: none; }
+/* The current page sits on the solid teal pill; its text turns light as the pill slides in. */
+:root .sidebar-nav .nav-group > a[aria-current] { color: var(--on-blue); background: transparent; font-weight: 650; transition: color .2s ease .16s; }
+:root .sidebar-nav .nav-group > a[aria-current] .nav-icon { color: inherit; transform: none; }
 :root .sidebar-nav .nav-group > a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
-/* The current page: a tinted pill with a short bar on its left edge, sliding between pages. */
-:root .nav-marker { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 10px; background: color-mix(in srgb, var(--blue) 9%, transparent); pointer-events: none; }
-:root .nav-marker::before { position: absolute; top: 9px; bottom: 9px; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--blue); content: ""; }
+/* The current page: a solid teal pill, as on ccneuro.org's section tabs, sliding between pages. */
+:root .nav-marker { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 10px; background: var(--blue); box-shadow: 0 1px 2px rgba(40,32,24,.12), 0 6px 16px color-mix(in srgb, var(--blue) 24%, transparent); pointer-events: none; }
 :root .nav-marker.is-ready { transition: transform .42s cubic-bezier(.2,.8,.2,1), width .3s ease, height .3s ease, opacity .2s ease; }
 
 :root .nav-letter { position: relative; z-index: 1; display: flex; grid-column: 1; flex-direction: column; align-items: center; padding-top: 8px; cursor: default; }
@@ -1347,7 +1350,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .nav-group:not(.is-here):hover .nav-letter::after { background: color-mix(in srgb, var(--blue) 35%, var(--line-dark)); }
 
 /* Next meeting: CCN's dark grey and tan, like the home page and Papers deadline cards; the gradient shifts on hover. */
-:root .sidebar-meeting { position: relative; display: grid; flex: none; gap: 2px; margin-top: auto; border-radius: 14px; padding: 12px 14px; color: var(--chrome-fg); background: linear-gradient(150deg, var(--chrome), var(--chrome-2) 55%, #504945) 0 0 / 180% 180%; box-shadow: 0 3px 8px rgba(60,56,54,.18); text-decoration: none; transition: background-position .6s ease, transform .2s ease, box-shadow .2s ease; }
+:root .sidebar-meeting { position: relative; display: grid; flex: none; gap: 2px; margin-top: auto; border-radius: 14px; padding: 12px 14px; color: var(--chrome-fg); background: linear-gradient(150deg, var(--chrome), var(--chrome-2) 55%, #504945) 0 0 / 180% 180%; box-shadow: 0 3px 8px rgba(60,56,54,.18); text-decoration: none; transition: background-position .6s ease, transform .2s ease, box-shadow .2s ease, opacity .16s ease; }
 :root .sidebar-meeting:hover { background-position: 100% 100%; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(60,56,54,.26); }
 :root .sidebar-meeting:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 :root .sidebar-meeting-kicker { color: rgba(212,190,152,.66); font-family: var(--font-display); font-size: .62rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
@@ -1358,20 +1361,18 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 /* Pinned in the corner rather than given a column, so the brand keeps its width and the subtitle's
    first line ("Cognitive Computational") still fits beside it. */
 :root .sidebar-head { position: relative; align-items: flex-start; }
-:root .app-sidebar .sidebar-head .sidebar-collapse { position: absolute; top: 4px; right: -2px; width: 34px; height: 34px; border-radius: 10px; }
-:root .app-sidebar .sidebar-head .sidebar-brand { padding-right: 36px; }
+:root .app-sidebar .sidebar-head .sidebar-collapse { position: absolute; top: 9px; right: -2px; width: 34px; height: 34px; border-radius: 10px; }
 
 :root[data-theme="dark"] .sidebar-tool { background: rgba(255,255,255,.05); }
 :root[data-theme="dark"] .sidebar-tool:hover { background: rgba(255,255,255,.09); }
-:root[data-theme="dark"] .sidebar-tool[aria-current] { border-color: color-mix(in srgb, var(--blue) 40%, transparent); background: color-mix(in srgb, var(--blue) 16%, transparent); }
-:root[data-theme="dark"] .nav-letter b { border-color: rgba(255,255,255,.16); background: #1a212c; }
+:root[data-theme="dark"] .sidebar-tool[aria-current] { border-color: var(--blue); background: var(--blue); }
+:root[data-theme="dark"] .nav-letter b { border-color: rgba(255,255,255,.16); background: #282624; }
 :root[data-theme="dark"] .nav-letter::after { background: rgba(255,255,255,.12); }
 :root[data-theme="dark"] .nav-group:last-child .nav-letter::after { background: linear-gradient(rgba(255,255,255,.12), transparent); }
 :root[data-theme="dark"] .nav-group.is-here .nav-letter b { border-color: var(--blue); color: #1d2021; background: var(--blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 16%, transparent); }
 :root[data-theme="dark"] .nav-group.is-here .nav-letter::after { background: linear-gradient(var(--blue), rgba(255,255,255,.12)); }
 :root[data-theme="dark"] .nav-group:not(.is-here):hover .nav-letter::after { background: color-mix(in srgb, var(--blue) 40%, rgba(255,255,255,.12)); }
 :root[data-theme="dark"] .sidebar-nav .nav-group > a:hover { background: rgba(255,255,255,.05); }
-:root[data-theme="dark"] .nav-marker { background: color-mix(in srgb, var(--blue) 16%, transparent); }
 :root[data-theme="dark"] .sidebar-meeting { background-image: linear-gradient(150deg, #32302f, #3c3836 55%, #45403d); box-shadow: none; }
 
 /* Shorter windows tighten the rows first; very short ones drop the card (it is also on the home and Papers pages). */
@@ -1392,6 +1393,12 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   html[data-sidebar="collapsed"] .app-sidebar .sidebar-nav .nav-group:last-child { border-bottom: 0; }
   html[data-sidebar="collapsed"] .app-sidebar .sidebar-nav .nav-group > a { grid-column: 1; justify-content: center; padding: 0; }
 }
+/* While the sidebar opens or closes (Navigation sets data-sidebar-moving for the length of the width transition),
+   labels, letters and the current-page pill stay hidden so nothing shows half-squeezed, then fade back in. */
+:root .app-sidebar :is(.nav-label, .nav-letter, .sidebar-foot, .nav-count) { transition: opacity .16s ease; }
+html[data-sidebar-moving] .app-sidebar :is(.nav-label, .nav-letter, .sidebar-foot, .nav-count, .sidebar-collapse, .sidebar-meeting, .nav-marker) { opacity: 0; transition: none; }
+html[data-sidebar-moving] .app-sidebar .sidebar-nav .nav-group > a[aria-current] { color: var(--ink-soft); }
+html[data-sidebar-moving] .app-sidebar .sidebar-nav .nav-group > a[aria-current]:is(*, * .nav-icon) { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   :root :is(.nav-marker, .sidebar-meeting, .nav-letter b, .sidebar-nav .nav-group > a .nav-icon) { transition: none; }
   :root .nav-group.is-here .nav-letter::after { animation: none; }

@@ -97,14 +97,9 @@ function CloseIcon() {
   return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>;
 }
 
-/** CCN's official logo: the three circles, then the CCN letters (drawn from the wordmark file in CSS so they follow the theme) and "Hub". */
+/** CCN's official logo, the three circles; the sidebar and the narrow top bar show it alone, and the home page spells out "CCN Hub". */
 function BrandMark() {
-  return <img className="sidebar-mark" src={ccnLogo.src} alt="" width={38} height={36}/>;
-}
-
-function BrandName() {
-  // The links around it are labelled "CCN Hub home", so the letters themselves can stay a picture.
-  return <strong className="brand-name"><span className="brand-wordmark"/>Hub</strong>;
+  return <img className="sidebar-mark" src={ccnLogo.src} alt="" width={40} height={38}/>;
 }
 
 function ThemeIcon({ dark }: { dark: boolean }) {
@@ -217,9 +212,16 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
     if (drawerOpen) document.documentElement.dataset.drawer = "open"; else delete document.documentElement.dataset.drawer;
   }, [drawerOpen]);
 
+  const moving = useRef<number | undefined>(undefined);
   const setCollapsedState = useCallback((next: boolean) => {
     setCollapsed(next);
-    if (next) document.documentElement.dataset.sidebar = "collapsed"; else delete document.documentElement.dataset.sidebar;
+    // While the width animates, labels and the current-page pill stay hidden (html[data-sidebar-moving] in
+    // system.css), so nothing shows half-squeezed; they fade back once it settles.
+    const root = document.documentElement;
+    root.dataset.sidebarMoving = "";
+    window.clearTimeout(moving.current);
+    moving.current = window.setTimeout(() => { delete root.dataset.sidebarMoving; }, 340);
+    if (next) root.dataset.sidebar = "collapsed"; else delete root.dataset.sidebar;
     try { localStorage.setItem(STORAGE_KEY, next ? "collapsed" : "open"); } catch { /* preference just isn't remembered */ }
   }, []);
   // Move focus to the control that replaces the one just pressed, so keyboard users never lose their place.
@@ -267,15 +269,13 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
       <button ref={menuRef} className="sidebar-icon-button" type="button" onClick={openDrawer} aria-expanded={drawerOpen} aria-controls="app-sidebar" aria-label="Open menu" title="Open menu">
         <MenuIcon/>
       </button>
-      <Link className="sidebar-brand" href="/" aria-label="CCN Hub home"><BrandMark/><span className="sidebar-brand-text"><BrandName/></span></Link>
+      <Link className="sidebar-brand" href="/" aria-label="CCN Hub home"><BrandMark/></Link>
       <Link className="sidebar-icon-button topbar-search" href="/search" aria-label="Search"><NavIcon name="/search"/></Link>
     </div>
     <button className="sidebar-scrim" type="button" tabIndex={-1} aria-hidden="true" onClick={() => setDrawerOpen(false)}/>
     <aside id="app-sidebar" className="app-sidebar" aria-label="Site">
       <div className="sidebar-head">
-        <Link className="sidebar-brand" href="/" aria-label="CCN Hub home" title="Home"><BrandMark/>
-          <span className="sidebar-brand-text"><BrandName/><small>Cognitive<br/>Computational<br/>Neuroscience</small></span>
-        </Link>
+        <Link className="sidebar-brand" href="/" aria-label="CCN Hub home" title="Home"><BrandMark/></Link>
         {/* Collapse (docked) or close (drawer) sits in the top corner, where the rail's expand button also is. */}
         {toggle}
         {/* Icon rail only: the logo, which turns into an expand control on hover or focus. */}
