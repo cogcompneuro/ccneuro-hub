@@ -77,6 +77,7 @@ function NavIcon({ name }: { name: string }) {
     "/saved": <path d="M6.5 3.5h11v17L12 17l-5.5 3.5z"/>,
     "/resources": <><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="m4 8.5 8 4.5 8-4.5M12 13v7"/></>,
     "/careers": <><path d="M8 4.5h12v16H8zM5 7.5H4v13h12v-1"/><path d="M11 9h6m-6 3.5h6m-6 3.5h4"/></>,
+    "/about": <><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></>,
   };
   return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">{paths[name] ?? paths["/trends"]}</svg>;
 }
@@ -141,8 +142,9 @@ function MeetingCard({ meeting }: { meeting: NonNullable<SidebarMeeting> }) {
 
 /**
  * The current-page marker: one pill that slides to whichever link is current. It is measured only
- * when the page or the sidebar's size changes; hovering is a plain tint on the link itself, so the
- * marker never has to chase the pointer.
+ * when the page or the list's size changes; hovering is a plain tint on the link itself, so the
+ * marker never has to chase the pointer. It spans to the list's right edge, which does not move when
+ * the sidebar collapses (the rail narrows it in CSS), so collapsing never needs a new measurement.
  */
 function useCurrentMarker(deps: unknown[]) {
   const list = useRef<HTMLDivElement>(null);
@@ -153,7 +155,8 @@ function useCurrentMarker(deps: unknown[]) {
     const current = container?.querySelector<HTMLElement>("a[aria-current]");
     if (!container || !current) { setBox(null); return; }
     const outer = container.getBoundingClientRect(), inner = current.getBoundingClientRect();
-    setBox({ top: inner.top - outer.top, left: inner.left - outer.left, width: inner.width, height: inner.height });
+    const left = inner.left - outer.left;
+    setBox({ top: inner.top - outer.top, left, width: outer.width - left, height: inner.height });
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(measure, deps);
@@ -167,14 +170,14 @@ function useCurrentMarker(deps: unknown[]) {
   // Appear in place on first paint; slide only between later pages.
   useEffect(() => { if (box && !ready) { const frame = requestAnimationFrame(() => setReady(true)); return () => cancelAnimationFrame(frame); } }, [box, ready]);
   const marker = <span className={`nav-marker${ready ? " is-ready" : ""}`} aria-hidden="true"
-    style={box ? { transform: `translate(${box.left}px, ${box.top}px)`, width: box.width, height: box.height } : { opacity: 0 }}/>;
+    style={box ? { transform: `translate(${box.left}px, ${box.top}px)`, "--marker-w": `${box.width}px`, height: box.height } as React.CSSProperties : { opacity: 0 }}/>;
   return { list, marker };
 }
 
 /**
- * Site navigation. On wide screens a frosted sidebar docks on the left; the panel button
- * beside the logo collapses it to an icon rail (remembered per browser), where the logo
- * turns into an expand button on hover. Below that width it is a drawer opened from the
+ * Site navigation. On wide screens a sidebar is fixed to the left edge; the last row collapses it to
+ * an icon rail (remembered per browser). Every row keeps one layout at the full width and the rail
+ * simply clips it, so the logo and icons never move. Below that width it is a drawer opened from the
  * menu button in a slim top bar. The logo always goes home.
  */
 export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }) {
@@ -183,14 +186,12 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
   const saved = useLibrary().length;
   const router = useRouter();
   const focusSearch = useRef(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const expandRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const [docked, setDocked] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [dark, setDark] = useState(false);
-  const open = docked ? !collapsed : drawerOpen;
 
   useEffect(() => { setDark(document.documentElement.dataset.theme === "dark"); }, []);
   const toggleTheme = () => {
@@ -209,29 +210,21 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
   }, []);
   useEffect(() => { setDrawerOpen(false); }, [pathname]);
   useEffect(() => {
-    if (drawerOpen) document.documentElement.dataset.drawer = "open"; else delete document.documentElement.dataset.drawer;
+    if (!drawerOpen) { delete document.documentElement.dataset.drawer; return; }
+    // Focus moves into the drawer only once it is visible (it is hidden until data-drawer is set).
+    document.documentElement.dataset.drawer = "open";
+    closeRef.current?.focus();
   }, [drawerOpen]);
 
-  const moving = useRef<number | undefined>(undefined);
-  const setCollapsedState = useCallback((next: boolean) => {
+  const toggleCollapsed = () => {
+    const next = !collapsed;
     setCollapsed(next);
-    // While the width animates, labels and the current-page pill stay hidden (html[data-sidebar-moving] in
-    // system.css), so nothing shows half-squeezed; they fade back once it settles.
-    const root = document.documentElement;
-    root.dataset.sidebarMoving = "";
-    window.clearTimeout(moving.current);
-    moving.current = window.setTimeout(() => { delete root.dataset.sidebarMoving; }, 340);
-    if (next) root.dataset.sidebar = "collapsed"; else delete root.dataset.sidebar;
+    if (next) document.documentElement.dataset.sidebar = "collapsed"; else delete document.documentElement.dataset.sidebar;
     try { localStorage.setItem(STORAGE_KEY, next ? "collapsed" : "open"); } catch { /* preference just isn't remembered */ }
-  }, []);
-  // Move focus to the control that replaces the one just pressed, so keyboard users never lose their place.
-  const closeDrawer = useCallback(() => { setDrawerOpen(false); menuRef.current?.focus(); }, []);
-  const collapse = () => {
-    if (docked) { setCollapsedState(true); requestAnimationFrame(() => expandRef.current?.focus()); }
-    else closeDrawer();
   };
-  const expand = () => { setCollapsedState(false); requestAnimationFrame(() => toggleRef.current?.focus()); };
-  const openDrawer = () => { setDrawerOpen(true); requestAnimationFrame(() => toggleRef.current?.focus()); };
+  // Closing returns focus to the menu button, so keyboard users never lose their place.
+  const closeDrawer = useCallback(() => { setDrawerOpen(false); menuRef.current?.focus(); }, []);
+  const openDrawer = () => setDrawerOpen(true);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -254,13 +247,10 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
     requestAnimationFrame(() => pageSearchField()?.focus());
   }, [pathname]);
 
-  const { list, marker } = useCurrentMarker([pathname, collapsed, docked, drawerOpen]);
-  const collapseLabel = docked ? "Collapse sidebar" : "Close menu";
-  const toggle = <button ref={toggleRef} className="sidebar-icon-button sidebar-collapse" type="button" onClick={collapse} aria-expanded={open} aria-controls="app-sidebar" aria-label={collapseLabel} title={collapseLabel}>
-    {docked ? <PanelIcon/> : <CloseIcon/>}
-  </button>;
-  const item = (href: string, text: string, extra?: React.ReactNode, note?: string) =>
-    <Link key={href} href={href} aria-label={note ? `${text} (${note})` : text} aria-current={currentPage(href)} title={text}>
+  const { list, marker } = useCurrentMarker([pathname, docked, drawerOpen]);
+  const collapseLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  const item = (href: string, text: string, extra?: React.ReactNode, label = text) =>
+    <Link key={href} className="nav-row" href={href} aria-label={label} aria-current={currentPage(href)} title={text}>
       <NavIcon name={href}/><span className="nav-label">{text}</span>{extra}
     </Link>;
 
@@ -276,22 +266,13 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
     <aside id="app-sidebar" className="app-sidebar" aria-label="Site">
       <div className="sidebar-head">
         <Link className="sidebar-brand" href="/" aria-label="CCN Hub home" title="Home"><BrandMark/></Link>
-        {/* Collapse (docked) or close (drawer) sits in the top corner, where the rail's expand button also is. */}
-        {toggle}
-        {/* Icon rail only: the logo, which turns into an expand control on hover or focus. */}
-        <button ref={expandRef} className="sidebar-expand" type="button" onClick={expand} aria-expanded={false} aria-controls="app-sidebar" aria-label="Expand sidebar" title="Expand sidebar">
-          <BrandMark/><PanelIcon expand/>
-        </button>
+        {/* Drawer only: closes the menu. */}
+        <button ref={closeRef} className="sidebar-icon-button sidebar-close" type="button" onClick={closeDrawer} aria-label="Close menu" title="Close menu"><CloseIcon/></button>
       </div>
       <nav className="sidebar-scroll" aria-label="Main navigation">
         <div className="sidebar-tools">
-          {/* Two buttons of equal width: they open pages, so neither pretends to be a text field. */}
-          <Link className="sidebar-tool" href="/search" aria-current={currentPage("/search")} title="Search (press /)">
-            <NavIcon name="/search"/><span className="nav-label">Search</span>
-          </Link>
-          <Link className="sidebar-tool" href="/saved" aria-current={currentPage("/saved")} aria-label={saved ? `Saved (${saved})` : "Saved"} title="Saved">
-            <NavIcon name="/saved"/><span className="nav-label">Saved</span>{saved > 0 && <small className="nav-count">{saved}</small>}
-          </Link>
+          {item("/search", "Search")}
+          {item("/saved", "Saved", saved > 0 && <small className="nav-count">{saved}</small>, saved ? `Saved (${saved})` : "Saved")}
         </div>
         <div className="sidebar-nav" ref={list}>
           {marker}
@@ -306,9 +287,13 @@ export default function Sidebar({ meeting = null }: { meeting?: SidebarMeeting }
         {meeting && <MeetingCard meeting={meeting}/>}
       </nav>
       <div className="sidebar-foot">
-        <Link className="sidebar-about" href="/about" aria-current={currentPage("/about")}>About &amp; data methods</Link>
-        <button className="sidebar-icon-button theme-toggle" type="button" onClick={toggleTheme} aria-pressed={dark}
-          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}><ThemeIcon dark={dark}/></button>
+        {item("/about", "About & data methods")}
+        <button className="nav-row" type="button" onClick={toggleTheme} title={dark ? "Switch to light mode" : "Switch to dark mode"}>
+          <ThemeIcon dark={dark}/><span className="nav-label">{dark ? "Light mode" : "Dark mode"}</span>
+        </button>
+        <button className="nav-row sidebar-collapse" type="button" onClick={toggleCollapsed} aria-expanded={!collapsed} aria-controls="app-sidebar" aria-label={collapseLabel} title={collapseLabel}>
+          <PanelIcon expand={collapsed}/><span className="nav-label">Collapse</span>
+        </button>
       </div>
     </aside>
   </>;

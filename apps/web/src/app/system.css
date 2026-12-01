@@ -27,9 +27,8 @@
 :root :is(h1, h2, h3) { letter-spacing: -.026em; }
 :root :is(.page-intro h1, .page-heading h1, .profile-identity h1, .topic-hero h1, .search-hero h1, .detail-main h1, .map-title) { line-height: 1.02; letter-spacing: -.034em; }
 :root .paper-card-title { letter-spacing: -.012em; }
-:root .sidebar-brand { letter-spacing: -.03em; }
 
-:where(kbd, .nav-kbd) { font-family: var(--font-mono); }
+:where(kbd) { font-family: var(--font-mono); }
 :where(.card-kicker, .chip-count, .nav-count, .segmented small, .check small, .map-themes small, .map-list em, .stat-row dd, .discipline-legend b) { font-variant-numeric: tabular-nums; }
 .card-kicker { letter-spacing: .02em; }
 
@@ -162,54 +161,132 @@ a.chip:hover { border-color: var(--chip-color); background: color-mix(in srgb, v
 .discipline-legend i { width: 9px; height: 9px; border-radius: 50%; }
 .discipline-legend b { grid-column: 2; color: var(--ink); font-size: .84rem; font-variant-numeric: tabular-nums; }
 
-/* ---------- Navigation: docked sidebar, icon rail (collapsed) and drawer (narrow) ---------- */
-:root { --sidebar-w: 256px; --rail-w: 80px; --sidebar-current: var(--sidebar-w); --sidebar-ease: cubic-bezier(.2,.8,.2,1); }
-html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
-.app-sidebar, .topbar { border: 1px solid rgba(255,255,255,.82); background: rgba(251,250,247,.55); box-shadow: var(--shadow-glass); -webkit-backdrop-filter: blur(40px) saturate(1.55); backdrop-filter: blur(40px) saturate(1.55); }
-.app-sidebar { position: fixed; top: 12px; bottom: 12px; left: 12px; z-index: 65; display: flex; width: calc(var(--sidebar-current) - 16px); flex-direction: column; gap: 12px; overflow: hidden; border-radius: var(--radius-glass); padding: 12px 10px; transition: width .32s var(--sidebar-ease), transform .32s var(--sidebar-ease), visibility .32s; }
-.app-frame { min-width: 0; padding-left: var(--sidebar-current); transition: padding-left .32s var(--sidebar-ease); }
-.sidebar-head { display: flex; min-height: 46px; flex: none; align-items: center; justify-content: space-between; gap: 6px; }
-.sidebar-brand { display: flex; min-width: 0; min-height: 46px; flex: none; align-items: center; gap: 10px; border-radius: 14px; padding: 0 10px 0 8px; color: var(--ink); font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color .15s ease; }
-.sidebar-brand:hover { background: var(--tint-hover); }
-.sidebar-icon-button { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border: 0; border-radius: 12px; padding: 0; color: var(--muted); background: transparent; transition: color .15s ease, background-color .15s ease, opacity .16s ease; }
-.sidebar-icon-button:hover { color: var(--ink); background: var(--tint-hover); }
-/* Rail only: the logo, which crossfades into an expand icon on hover or keyboard focus. */
-.sidebar-expand { position: relative; display: none; width: 100%; height: 46px; place-items: center; border: 0; border-radius: 14px; padding: 0; color: var(--ink); background: transparent; transition: background-color .15s ease; }
-.sidebar-expand > svg { grid-area: 1 / 1; transition: opacity .18s ease, transform .18s ease; }
-.sidebar-expand .nav-icon { opacity: 0; transform: scale(.85); }
-.sidebar-expand:is(:hover, :focus-visible) { background: var(--tint-hover); }
-.sidebar-expand:is(:hover, :focus-visible) .sidebar-mark { opacity: 0; transform: scale(.85); }
-.sidebar-expand:is(:hover, :focus-visible) .nav-icon { opacity: 1; transform: none; }
-.sidebar-mark { display: block; width: 34px; height: auto; flex: none; }
-.search-field input::placeholder { color: var(--muted); opacity: 1; }
-.sidebar-scroll { display: grid; min-height: 0; flex: 1; align-content: start; gap: 2px; margin: 0 -6px; overflow: hidden auto; padding: 2px 6px; }
-.sidebar-nav { display: grid; gap: 2px; --indicator-radius: 12px; }
-.sidebar-nav a { display: flex; min-height: 42px; align-items: center; gap: 12px; border-radius: 12px; padding: 0 12px; color: var(--ink-soft); font-size: .88rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
-.sidebar-nav a:hover, .sidebar-nav a[aria-current] { color: var(--ink); }
-.nav-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
-.nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.nav-count { display: grid; min-width: 22px; height: 20px; margin-left: auto; place-items: center; border-radius: 999px; padding: 0 6px; color: #fff; background: var(--blue); font-size: .68rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-.sidebar-foot { flex: none; border-top: 1px solid rgba(60,56,54,.1); padding: 10px 12px 2px; }
-.sidebar-about { display: inline-flex; min-height: 32px; align-items: center; color: var(--muted); font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.sidebar-about:hover, .sidebar-about[aria-current] { color: var(--ink); }
-.topbar, .sidebar-scrim { display: none; }
 
-/* Icon rail (wide screens only): labels hide, icons centre, and the logo becomes the way back out. */
+/* ---------- Navigation: a sidebar along the left edge, an icon rail when collapsed, a drawer on narrow screens ----------
+   Every row keeps one layout at the full width, with its icon in the same place. Collapsing only narrows the
+   sidebar, which clips everything right of the icons, so opening and closing is a slide of its right edge:
+   the logo and icons never move and nothing reflows. */
+:root { --sidebar-w: 248px; --rail-w: 80px; --sidebar-current: var(--sidebar-w); --sidebar-ease: cubic-bezier(.2,.8,.2,1); --sidebar-speed: .28s; --sidebar-bg: #f4f1eb; }
+html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
+.app-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 65; display: flex; width: var(--sidebar-current); flex-direction: column; overflow: hidden; border-right: 1px solid var(--line); padding: 14px 12px 12px; background: var(--sidebar-bg); transition: width var(--sidebar-speed) var(--sidebar-ease), transform var(--sidebar-speed) var(--sidebar-ease), visibility var(--sidebar-speed); }
+/* Each part keeps the open sidebar's width; the rail clips it. */
+.app-sidebar > * { width: calc(var(--sidebar-w) - 25px); flex: none; }
+.app-frame { min-width: 0; padding-left: var(--sidebar-current); transition: padding-left var(--sidebar-speed) var(--sidebar-ease); }
+
+/* The logo sits where the rail centres it, open or closed. */
+.sidebar-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-left: 8px; }
+.sidebar-brand { display: block; flex: none; border-radius: 10px; transition: opacity .15s ease; }
+.sidebar-brand:hover { opacity: .85; }
+.sidebar-mark { display: block; width: 40px; height: auto; }
+.sidebar-icon-button { display: grid; width: 42px; height: 42px; min-height: 0; flex: none; place-items: center; border: 0; border-radius: 12px; padding: 0; color: var(--muted); background: transparent; transition: color .15s ease, background-color .15s ease; }
+.sidebar-icon-button:hover { color: var(--ink); background: var(--tint-hover); }
+.sidebar-close { display: none; }
+
+/* Rows: Search and Saved, the SPARC menu, then About, theme and collapse at the foot. A 20px column on the
+   left holds the SPARC letters; the other groups leave it empty so every icon lines up. */
+.sidebar-scroll { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; overflow: hidden auto; scrollbar-width: none; }
+.sidebar-scroll::-webkit-scrollbar { display: none; }
+:is(.sidebar-tools, .sidebar-foot, .sidebar-nav .nav-group) { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 4px; row-gap: 2px; }
+:is(.sidebar-tools, .sidebar-foot, .nav-group) > .nav-row { grid-column: 2; }
+.sidebar-tools { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.sidebar-nav { position: relative; display: grid; margin-bottom: 20px; }
+.sidebar-nav .nav-group { padding-bottom: 8px; }
+.sidebar-nav .nav-group:last-child { padding-bottom: 0; }
+.sidebar-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+.nav-row { position: relative; z-index: 1; display: flex; width: 100%; min-width: 0; min-height: 36px; align-items: center; justify-content: flex-start; gap: 12px; overflow: hidden; border: 0; border-radius: 10px; padding: 0 9px; color: var(--ink-soft); background: transparent; font-family: var(--font-ui); font-size: .87rem; font-weight: 600; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .15s ease, color .15s ease, width var(--sidebar-speed) var(--sidebar-ease); }
+.nav-row:hover { color: var(--ink); background: var(--tint-hover); }
+.nav-row:active { transform: none; }
+.nav-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.nav-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.nav-row .nav-icon { width: 18px; height: 18px; color: var(--muted); transition: color .2s ease; }
+.nav-row:hover .nav-icon { color: var(--ink-soft); }
+.nav-label { min-width: 0; overflow: hidden; transition: opacity .2s ease; }
+.nav-count { display: grid; min-width: 20px; height: 18px; margin-left: auto; place-items: center; border-radius: 999px; padding: 0 6px; color: var(--on-blue); background: var(--blue); font-size: .64rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+/* The current page: a solid teal pill with light text, like ccneuro.org's selected section. Search, Saved and
+   About carry their own; the menu's pill slides between pages (.nav-marker), and its text turns light as it arrives. */
+.nav-row[aria-current] { color: var(--on-blue); font-weight: 650; }
+.nav-row[aria-current] .nav-icon { color: inherit; }
+:is(.sidebar-tools, .sidebar-foot) .nav-row[aria-current] { background: var(--blue); }
+:is(.sidebar-tools, .sidebar-foot) .nav-row[aria-current] .nav-count { color: var(--blue); background: var(--on-blue); }
+.sidebar-nav .nav-row[aria-current] { transition: color .2s ease .12s, width var(--sidebar-speed) var(--sidebar-ease); }
+.nav-marker { position: absolute; top: 0; left: 0; z-index: 0; width: var(--marker-w, 0); border-radius: 10px; background: var(--blue); box-shadow: 0 1px 2px rgba(40,32,24,.12), 0 4px 12px color-mix(in srgb, var(--blue) 22%, transparent); pointer-events: none; }
+.nav-marker.is-ready { transition: transform .42s var(--sidebar-ease), width var(--sidebar-speed) var(--sidebar-ease), height .3s ease, opacity .2s ease; }
+
+/* Each pillar is a letter on a thin rail beside its pages; the rail runs on into the next letter. */
+:root .nav-letter { position: relative; z-index: 1; display: flex; grid-column: 1; flex-direction: column; align-items: center; padding-top: 8px; cursor: default; }
+:root .nav-letter b { display: grid; width: 20px; height: 20px; flex: none; place-items: center; border: 1px solid var(--line-dark); border-radius: 50%; color: var(--muted); background: var(--surface-strong, #fff); font-family: var(--font-display); font-size: .62rem; font-weight: 750; transition: color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
+:root .nav-letter::after { width: 1px; flex: 1; margin: 4px 0 -10px; background: var(--line-dark); content: ""; transform-origin: top; }
+:root .nav-group:last-child .nav-letter::after { margin-bottom: 0; background: linear-gradient(var(--line-dark), transparent); }
+/* The section you are in: its letter fills teal and its stretch of rail draws down in teal. */
+:root .nav-group.is-here .nav-letter b { border-color: var(--blue); color: #fff; background: var(--blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 12%, transparent); }
+:root .nav-group.is-here .nav-letter::after { background: linear-gradient(var(--blue), color-mix(in srgb, var(--blue) 25%, var(--line-dark))); animation: rail-draw .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rail-draw { from { transform: scaleY(0); } }
+:root .nav-group:not(.is-here):hover .nav-letter b { border-color: color-mix(in srgb, var(--blue) 45%, var(--line-dark)); color: var(--blue); transform: scale(1.08); }
+:root .nav-group:not(.is-here):hover .nav-letter::after { background: color-mix(in srgb, var(--blue) 35%, var(--line-dark)); }
+
+/* Next meeting: CCN's dark grey and tan, like the home page and Papers deadline cards; the gradient shifts on hover. */
+:root .sidebar-meeting { position: relative; display: grid; flex: none; gap: 2px; margin-top: auto; border-radius: 14px; padding: 12px 14px; color: var(--chrome-fg); background: linear-gradient(150deg, var(--chrome), var(--chrome-2) 55%, #504945) 0 0 / 180% 180%; box-shadow: 0 3px 8px rgba(60,56,54,.18); text-decoration: none; transition: background-position .6s ease, transform .2s ease, box-shadow .2s ease, opacity .16s ease; }
+:root .sidebar-meeting:hover { background-position: 100% 100%; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(60,56,54,.26); }
+:root .sidebar-meeting:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:root .sidebar-meeting-kicker { color: rgba(212,190,152,.66); font-family: var(--font-display); font-size: .62rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+:root .sidebar-meeting strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+:root .sidebar-meeting > span:not(.sidebar-meeting-kicker):not(.sr-only) { color: rgba(212,190,152,.85); font-size: .76rem; }
+
+/* Shorter windows tighten the rows first; very short ones drop the card (it is also on the home and Papers pages). */
+@media (max-height: 820px) {
+  .nav-row { min-height: 33px; }
+  .sidebar-nav .nav-group { padding-bottom: 6px; }
+  .sidebar-tools { margin-bottom: 10px; padding-bottom: 10px; }
+  .sidebar-nav { margin-bottom: 14px; }
+}
+@media (max-height: 700px) { :root .sidebar-meeting { display: none; } }
+
+/* Icon rail (wide screens): rows shrink to their icon and labels fade; everything else is just clipped. */
 @media (min-width: 1100px) {
-  html[data-sidebar="collapsed"] .app-sidebar :is(.nav-label, .nav-kbd, .preview-badge, .sidebar-brand, .sidebar-collapse, .sidebar-foot) { display: none; }
-  html[data-sidebar="collapsed"] .sidebar-expand { display: grid; }
-  html[data-sidebar="collapsed"] .app-sidebar .sidebar-nav a { justify-content: center; padding: 0; }
-  html[data-sidebar="collapsed"] .app-sidebar .nav-count { position: absolute; top: 4px; right: 6px; min-width: 17px; height: 17px; padding: 0 4px; font-size: .6rem; }
+  html[data-sidebar="collapsed"] .app-sidebar .nav-row { width: 36px; }
+  html[data-sidebar="collapsed"] .app-sidebar .nav-marker { width: 36px; }
+  html[data-sidebar="collapsed"] .app-sidebar .nav-label { opacity: 0; }
+  html[data-sidebar="collapsed"] .app-sidebar .nav-count { position: absolute; top: 2px; right: 1px; min-width: 15px; height: 15px; padding: 0 3px; font-size: .56rem; }
+  html[data-sidebar="collapsed"] .app-sidebar .sidebar-meeting { visibility: hidden; opacity: 0; }
 }
 
+/* Narrow screens: a slim bar across the top, and the sidebar slides in as a drawer. */
+.topbar, .sidebar-scrim { display: none; }
 @media (max-width: 1099px) {
   .app-frame { padding-left: 0; }
-  .topbar { position: sticky; top: 8px; z-index: 60; display: flex; width: calc(100% - 28px); min-height: 58px; align-items: center; gap: 4px; margin: 8px auto 0; border-radius: 19px; padding: 5px 7px; }
+  .topbar { position: sticky; top: 0; z-index: 60; display: flex; min-height: 56px; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); padding: max(6px, env(safe-area-inset-top)) 10px 6px; background: color-mix(in srgb, var(--sidebar-bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .topbar .sidebar-mark { width: 34px; }
   .topbar-search { margin-left: auto; color: var(--ink-soft); }
-  .app-sidebar { top: 10px; bottom: 10px; left: 10px; width: min(300px, calc(100vw - 20px)); background: rgba(248,250,252,.86); transform: translateX(calc(-100% - 24px)); visibility: hidden; }
-  html[data-drawer="open"] .app-sidebar { transform: none; visibility: visible; }
-  .sidebar-scrim { position: fixed; inset: 0; z-index: 64; display: block; border: 0; background: rgba(40,32,24,.22); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+  .app-sidebar { z-index: 80; width: min(var(--sidebar-w), 86vw); padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); box-shadow: 0 0 40px rgba(40,32,24,.18); transform: translateX(-100%); visibility: hidden; }
+  .app-sidebar > * { width: auto; }
+  /* Visible at once when opening (so focus can move in); hidden only after the slide when closing. */
+  html[data-drawer="open"] .app-sidebar { transform: none; visibility: visible; transition: transform var(--sidebar-speed) var(--sidebar-ease), visibility 0s; }
+  .sidebar-close { display: grid; }
+  .sidebar-collapse { display: none; }
+  .sidebar-scroll { overscroll-behavior: contain; }
+  html[data-drawer="open"], html[data-drawer="open"] body { overflow: hidden; }
+  /* The scrim is a <button>: keep it a scrim when generic button hover styles match (sticky hover after a tap). */
+  .sidebar-scrim, .sidebar-scrim:is(:hover, :active, :focus) { position: fixed; inset: 0; z-index: 79; display: block; min-height: 0; border: 0; border-radius: 0; background: rgba(40,32,24,.22); box-shadow: none; opacity: 0; pointer-events: none; transform: none; transition: opacity .25s ease; }
   html[data-drawer="open"] .sidebar-scrim { opacity: 1; pointer-events: auto; }
+}
+
+:root[data-theme="dark"] { --sidebar-bg: #232120; }
+:root[data-theme="dark"] .app-sidebar { box-shadow: none; }
+:root[data-theme="dark"] .sidebar-scrim:is(*, :hover, :active, :focus) { background: rgba(0,0,0,.45); }
+:root[data-theme="dark"] .nav-letter b { border-color: rgba(255,255,255,.16); background: #282624; }
+:root[data-theme="dark"] .nav-letter::after { background: rgba(255,255,255,.12); }
+:root[data-theme="dark"] .nav-group:last-child .nav-letter::after { background: linear-gradient(rgba(255,255,255,.12), transparent); }
+:root[data-theme="dark"] .nav-group.is-here .nav-letter b { border-color: var(--blue); color: #1d2021; background: var(--blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 16%, transparent); }
+:root[data-theme="dark"] .nav-group.is-here .nav-letter::after { background: linear-gradient(var(--blue), rgba(255,255,255,.12)); }
+:root[data-theme="dark"] .nav-group:not(.is-here):hover .nav-letter::after { background: color-mix(in srgb, var(--blue) 40%, rgba(255,255,255,.12)); }
+:root[data-theme="dark"] .sidebar-meeting { background-image: linear-gradient(150deg, #32302f, #3c3836 55%, #45403d); box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar, .app-frame, .nav-row, .nav-label, .nav-marker, .nav-row .nav-icon, :root :is(.sidebar-meeting, .nav-letter b) { transition: none; }
+  :root .nav-group.is-here .nav-letter::after { animation: none; }
+  :root .sidebar-meeting:hover { transform: none; }
 }
 
 /* ---------- Library: save buttons and the saved page ---------- */
@@ -312,12 +389,12 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .paper-card, .chip, .person-chip, .glass-indicator, .app-sidebar, .app-frame, .sidebar-scrim, .sidebar-expand > svg { transition: none; }
+  .paper-card, .chip, .person-chip, .glass-indicator, .app-sidebar, .app-frame, .sidebar-scrim { transition: none; }
   .paper-card:hover { transform: none; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass-panel, .app-sidebar, .topbar { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-panel { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 @media (prefers-contrast: more) {
@@ -608,16 +685,6 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 .gac-team a { color: var(--ink); font-weight: 650; text-decoration: none; }
 .gac-team a:hover { color: var(--blue); text-decoration: underline; }
 
-/* ---------- Narrow screens: the menu drawer ---------- */
-@media (max-width: 1099px) {
-  /* Above the phone tab bar, clear of the notch and home indicator. */
-  .app-sidebar { top: max(10px, env(safe-area-inset-top)); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 80; }
-  /* The scrim is a <button>: keep it a scrim when generic button hover styles match (sticky hover after a tap). */
-  :root .sidebar-scrim, :root .sidebar-scrim:is(:hover, :active, :focus) { z-index: 79; background: rgba(40,32,24,.22); box-shadow: none; transform: none; }
-  .sidebar-scroll { overscroll-behavior: contain; }
-  html[data-drawer="open"], html[data-drawer="open"] body { overflow: hidden; }
-  .topbar { top: max(8px, env(safe-area-inset-top)); }
-}
 
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
@@ -650,16 +717,6 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .app-frame { display: flex; flex: 1 0 auto; flex-direction: column; overflow-x: clip; }
 :root main { flex: 1 0 auto; min-height: 0; }
 
-/* ---------- SPARC menu groups and home pillar cards ----------
-   SPARC organises the menu, but pages lead: each pillar is a small lettered heading above its pages.
-   Pages that are not live yet share one compact row at the bottom. */
-:root .nav-group { display: grid; gap: 1px; }
-:root .nav-group { margin-top: 10px; }
-:root .sidebar-nav .nav-group a { min-height: 34px; }
-@media (min-width: 1100px) {
-  
-  html[data-sidebar="collapsed"] .app-sidebar .nav-group + .nav-group { margin-top: 0; }
-}
 
 /* SPARC initials. Light-mode shades are darkened from the brand hues to stay readable as text (4.5:1 on white). */
 :root { --group-rule: rgba(60,56,54,.1); --sparc-s: #2465c5; --sparc-p: #b3261e; --sparc-a: #8a6600; --sparc-r: #188038; --sparc-c: #5e35b1; }
@@ -692,7 +749,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   var(--paper) fixed; background-attachment: fixed; }
 :root[data-theme="dark"] mark { color: #1d2021; }
 /* Frosted surfaces */
-:root[data-theme="dark"] :is(.glass-panel, .app-sidebar, .topbar) { border-color: var(--glass-border); background: var(--glass-bg); box-shadow: var(--shadow-glass); }
+:root[data-theme="dark"] .glass-panel { border-color: var(--glass-border); background: var(--glass-bg); box-shadow: var(--shadow-glass); }
 :root[data-theme="dark"] :is(.paper-card, .topic-card, .person-card, .talk-card, .gac-card, .home-pillar-card, .growth-measure, .trends-chart, .stat-row, .researcher-card) { border-color: var(--glass-card-border); background: var(--glass-card); box-shadow: var(--glass-card-shadow); }
 :root[data-theme="dark"] :is(.paper-card, .topic-card, .person-card):hover { border-color: rgba(255,255,255,.16); box-shadow: var(--glass-card-shadow-hover); }
 :root[data-theme="dark"] .empty-state { border-color: var(--line); background: rgba(255,255,255,.04); }
@@ -706,7 +763,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 /* Controls */
 :root[data-theme="dark"] :is(.search-field input, .field select, .field textarea, .map-find input, input, select, textarea) { border-color: rgba(255,255,255,.16); color: var(--ink); background: rgba(20,18,16,.5); box-shadow: inset 0 1px 2px rgba(0,0,0,.3); }
 :root[data-theme="dark"] :is(.search-field input, .field select, .field textarea, .map-find input):focus { border-color: var(--blue); background: rgba(20,18,16,.7); }
-:root[data-theme="dark"] :is(.card-actions a, .save-button, .button-secondary, .nav-kbd) { border-color: rgba(255,255,255,.16); color: var(--ink-soft); background: rgba(255,255,255,.06); box-shadow: none; }
+:root[data-theme="dark"] :is(.card-actions a, .save-button, .button-secondary) { border-color: rgba(255,255,255,.16); color: var(--ink-soft); background: rgba(255,255,255,.06); box-shadow: none; }
 :root[data-theme="dark"] :is(.card-actions a, .save-button, .button-secondary):hover { border-color: var(--blue); color: var(--blue); }
 :root[data-theme="dark"] :is(.search-field button, .stacked-form button, .filter-actions button, .button-primary, .gac-call, .talk-actions .talk-watch) { border-color: var(--blue); color: #1d2021; background: var(--blue); }
 :root[data-theme="dark"] :is(.search-field button, .stacked-form button, .filter-actions button, .button-primary):hover { background: #9cc5bb; }
@@ -715,17 +772,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root[data-theme="dark"] a.chip:hover { border-color: color-mix(in srgb, var(--chip-color) 70%, white); background: color-mix(in srgb, var(--chip-color) 36%, rgba(32,30,28,.7)); }
 :root[data-theme="dark"] .chip-dot { background: color-mix(in srgb, var(--chip-color) 60%, white); }
 :root[data-theme="dark"] .chip-inferred { border-color: color-mix(in srgb, var(--chip-color) 45%, rgba(255,255,255,.3)); }
-:root[data-theme="dark"] :is(.preview-badge, .pillar-status, .concept-badge) { color: #fbe2b0; background: rgba(214,150,40,.22); }
+:root[data-theme="dark"] :is(.pillar-status, .concept-badge) { color: #fbe2b0; background: rgba(214,150,40,.22); }
 :root[data-theme="dark"] :is(.topic-meter, .discipline-bar, .growth-bars i) { background-color: rgba(255,255,255,.08); }
-:root[data-theme="dark"] .sidebar-foot { border-color: var(--line); }
-:root[data-theme="dark"] .sidebar-scrim:is(*, :hover, :active, :focus) { background: rgba(0,0,0,.45); }
-
-.sidebar-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.theme-toggle { flex: none; }
-@media (min-width: 1100px) {
-  html[data-sidebar="collapsed"] .app-sidebar .sidebar-foot { display: flex; justify-content: center; border: 0; padding: 0; }
-  html[data-sidebar="collapsed"] .app-sidebar .sidebar-about { display: none; }
-}
 
 /* Cite this: format switch, the citation text, copy and download. */
 .detail-actions { flex-wrap: wrap; align-items: flex-start; }
@@ -860,10 +908,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
    research themes; then real content in different shapes: an editorial paper list, a rising-topics
    column, a row of people and a short community strip. Cards are used only where something is singled out.
    Spacing runs on one scale (8 / 16 / 24 / 40 / 64 / 96). */
-:root .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr); gap: clamp(32px, 3.4vw, 56px); align-items: center; padding: 56px 0 64px; position: relative; isolation: isolate; }
-/* ccneuro.org's dotted net behind the hero, edge to edge (html clips the overflow). Ink and teal on the light page, tan and teal in dark mode. */
-:root .hero-dots { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); z-index: -1; width: 100vw; height: 100%; pointer-events: none; --dots-ink: 60,56,54; --dots-accent: 69,112,122; --dots-strength: .55; }
-:root[data-theme="dark"] .hero-dots { --dots-ink: 212,190,152; --dots-accent: 125,174,163; --dots-strength: .8; }
+:root .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr); gap: clamp(32px, 3.4vw, 56px); align-items: center; padding: 56px 0 64px; }
 :root .home-top-copy { min-width: 0; max-width: 600px; }
 :root .home-masthead { display: grid; justify-items: start; gap: 12px; margin: 0 0 32px; }
 :root .home-masthead p { margin: 0; }
@@ -871,8 +916,11 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .home-brand { color: var(--ink); font-size: 2.9rem; line-height: 1; }
 :root .home-conference { color: var(--ink-soft); font-size: .92rem; font-weight: 500; line-height: 1.3; letter-spacing: .2em; text-transform: uppercase; }
 :root[data-theme="dark"] .home-brand { color: var(--chrome-fg); }
+/* "CCN" in CCN's own letterforms, painted in the text colour (so tan in dark mode, as on ccneuro.org's dark header) and as tall
+   as Inter's capitals, then "Hub" in a light weight, like the year in "CCN 2027". */
+:root .brand-name { display: flex; align-items: center; gap: .2em; font-weight: 300; letter-spacing: -.01em; }
+:root .brand-wordmark { display: block; width: 1.79em; height: .74em; flex: none; background: currentColor; -webkit-mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; }
 :root .home-headline { margin: 0; color: var(--ink); font-size: clamp(2.4rem, 3.7vw, 3.4rem); font-weight: 650; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
-:root .home-headline span { display: block; color: var(--muted); }
 :root .home-lede { margin: 20px 0 0; color: var(--ink-soft); font-size: 1.1rem; line-height: 1.5; }
 
 /* Search: the focal control. */
@@ -1302,108 +1350,6 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
   :root .topic-papers-head { flex-wrap: wrap; }
 }
 
-/* ---------- Sidebar: brand, search and saved, the SPARC letter rail, and the next meeting in CCN's dark grey ---------- */
-:root .sidebar-head { min-height: 52px; }
-:root .app-sidebar .sidebar-brand { min-height: 52px; flex: none; padding: 6px; }
-:root .sidebar-mark { width: 40px; }
-/* "CCN" in CCN's own letterforms, painted in the text colour (so tan in dark mode, as on ccneuro.org's dark header) and as tall
-   as Inter's capitals, then "Hub" in a light weight, like the year in "CCN 2027". */
-:root .brand-name { display: flex; align-items: center; gap: .2em; font-weight: 300; letter-spacing: -.01em; }
-:root .brand-wordmark { display: block; width: 1.79em; height: .74em; flex: none; background: currentColor; -webkit-mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; mask: url("../assets/ccn-wordmark.svg") center / contain no-repeat; }
-
-:root .sidebar-scroll { display: flex; flex-direction: column; gap: 0; }
-:root .sidebar-tools { display: grid; flex: none; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0 18px; }
-:root .sidebar-tool { position: relative; display: flex; min-height: 38px; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 12px; color: var(--ink-soft); background: color-mix(in srgb, var(--blue) 6%, transparent); font-size: .84rem; font-weight: 650; text-decoration: none; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
-:root .sidebar-tool:hover { color: var(--ink); background: color-mix(in srgb, var(--blue) 11%, transparent); }
-:root .sidebar-tool[aria-current] { border-color: var(--blue); color: var(--on-blue); background: var(--blue); }
-:root .sidebar-tool[aria-current] .nav-count { color: var(--blue); background: var(--on-blue); }
-:root .sidebar-tool:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-:root .sidebar-tool .nav-icon { width: 17px; height: 17px; }
-:root .sidebar-tool .nav-count { min-width: 18px; height: 18px; margin: 0; padding: 0 5px; font-size: .62rem; }
-
-/* Each pillar is a letter on a thin rail beside its pages; the rail runs on into the next letter. */
-:root .sidebar-nav { position: relative; display: grid; gap: 0; margin-bottom: 20px; }
-:root .sidebar-nav .nav-group { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 6px; row-gap: 2px; margin: 0; padding-bottom: 8px; }
-:root .sidebar-nav .nav-group:last-child { padding-bottom: 0; }
-:root .sidebar-nav .nav-group > a { position: relative; z-index: 1; display: flex; grid-column: 2; min-height: 36px; align-items: center; gap: 11px; border-radius: 10px; padding: 0 10px; color: var(--ink-soft); font-size: .87rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, color .15s ease; }
-:root .sidebar-nav .nav-group > a .nav-icon { width: 18px; height: 18px; color: var(--muted); transition: color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
-:root .sidebar-nav .nav-group > a:hover { color: var(--ink); background: color-mix(in srgb, var(--blue) 5%, transparent); }
-:root .sidebar-nav .nav-group > a:hover .nav-icon { color: var(--ink-soft); transform: translateX(2px); }
-/* The current page sits on the solid teal pill; its text turns light as the pill slides in. */
-:root .sidebar-nav .nav-group > a[aria-current] { color: var(--on-blue); background: transparent; font-weight: 650; transition: color .2s ease .16s; }
-:root .sidebar-nav .nav-group > a[aria-current] .nav-icon { color: inherit; transform: none; }
-:root .sidebar-nav .nav-group > a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-
-/* The current page: a solid teal pill, as on ccneuro.org's section tabs, sliding between pages. */
-:root .nav-marker { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 10px; background: var(--blue); box-shadow: 0 1px 2px rgba(40,32,24,.12), 0 6px 16px color-mix(in srgb, var(--blue) 24%, transparent); pointer-events: none; }
-:root .nav-marker.is-ready { transition: transform .42s cubic-bezier(.2,.8,.2,1), width .3s ease, height .3s ease, opacity .2s ease; }
-
-:root .nav-letter { position: relative; z-index: 1; display: flex; grid-column: 1; flex-direction: column; align-items: center; padding-top: 8px; cursor: default; }
-:root .nav-letter b { display: grid; width: 20px; height: 20px; flex: none; place-items: center; border: 1px solid var(--line-dark); border-radius: 50%; color: var(--muted); background: var(--surface-strong, #fff); font-family: var(--font-display); font-size: .62rem; font-weight: 750; transition: color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s cubic-bezier(.2,.8,.2,1); }
-:root .nav-letter::after { width: 1px; flex: 1; margin: 4px 0 -10px; background: var(--line-dark); content: ""; transform-origin: top; }
-:root .nav-group:last-child .nav-letter::after { margin-bottom: 0; background: linear-gradient(var(--line-dark), transparent); }
-/* The section you are in: its letter fills teal and its stretch of rail draws down in teal. */
-:root .nav-group.is-here .nav-letter b { border-color: var(--blue); color: #fff; background: var(--blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 12%, transparent); }
-:root .nav-group.is-here .nav-letter::after { background: linear-gradient(var(--blue), color-mix(in srgb, var(--blue) 25%, var(--line-dark))); animation: rail-draw .5s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes rail-draw { from { transform: scaleY(0); } }
-:root .nav-group:not(.is-here):hover .nav-letter b { border-color: color-mix(in srgb, var(--blue) 45%, var(--line-dark)); color: var(--blue); transform: scale(1.08); }
-:root .nav-group:not(.is-here):hover .nav-letter::after { background: color-mix(in srgb, var(--blue) 35%, var(--line-dark)); }
-
-/* Next meeting: CCN's dark grey and tan, like the home page and Papers deadline cards; the gradient shifts on hover. */
-:root .sidebar-meeting { position: relative; display: grid; flex: none; gap: 2px; margin-top: auto; border-radius: 14px; padding: 12px 14px; color: var(--chrome-fg); background: linear-gradient(150deg, var(--chrome), var(--chrome-2) 55%, #504945) 0 0 / 180% 180%; box-shadow: 0 3px 8px rgba(60,56,54,.18); text-decoration: none; transition: background-position .6s ease, transform .2s ease, box-shadow .2s ease, opacity .16s ease; }
-:root .sidebar-meeting:hover { background-position: 100% 100%; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(60,56,54,.26); }
-:root .sidebar-meeting:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-:root .sidebar-meeting-kicker { color: rgba(212,190,152,.66); font-family: var(--font-display); font-size: .62rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
-:root .sidebar-meeting strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
-:root .sidebar-meeting > span:not(.sidebar-meeting-kicker):not(.sr-only) { color: rgba(212,190,152,.85); font-size: .76rem; }
-:root .sidebar-foot { margin-top: 0; gap: 2px; }
-:root .sidebar-foot .sidebar-about { margin-right: auto; }
-/* Pinned in the corner rather than given a column, so the brand keeps its width and the subtitle's
-   first line ("Cognitive Computational") still fits beside it. */
-:root .sidebar-head { position: relative; align-items: flex-start; }
-:root .app-sidebar .sidebar-head .sidebar-collapse { position: absolute; top: 9px; right: -2px; width: 34px; height: 34px; border-radius: 10px; }
-
-:root[data-theme="dark"] .sidebar-tool { background: rgba(255,255,255,.05); }
-:root[data-theme="dark"] .sidebar-tool:hover { background: rgba(255,255,255,.09); }
-:root[data-theme="dark"] .sidebar-tool[aria-current] { border-color: var(--blue); background: var(--blue); }
-:root[data-theme="dark"] .nav-letter b { border-color: rgba(255,255,255,.16); background: #282624; }
-:root[data-theme="dark"] .nav-letter::after { background: rgba(255,255,255,.12); }
-:root[data-theme="dark"] .nav-group:last-child .nav-letter::after { background: linear-gradient(rgba(255,255,255,.12), transparent); }
-:root[data-theme="dark"] .nav-group.is-here .nav-letter b { border-color: var(--blue); color: #1d2021; background: var(--blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 16%, transparent); }
-:root[data-theme="dark"] .nav-group.is-here .nav-letter::after { background: linear-gradient(var(--blue), rgba(255,255,255,.12)); }
-:root[data-theme="dark"] .nav-group:not(.is-here):hover .nav-letter::after { background: color-mix(in srgb, var(--blue) 40%, rgba(255,255,255,.12)); }
-:root[data-theme="dark"] .sidebar-nav .nav-group > a:hover { background: rgba(255,255,255,.05); }
-:root[data-theme="dark"] .sidebar-meeting { background-image: linear-gradient(150deg, #32302f, #3c3836 55%, #45403d); box-shadow: none; }
-
-/* Shorter windows tighten the rows first; very short ones drop the card (it is also on the home and Papers pages). */
-@media (max-height: 820px) {
-  :root .sidebar-nav .nav-group > a { min-height: 33px; }
-  :root .sidebar-nav .nav-group { padding-bottom: 6px; }
-  :root .sidebar-tools { margin-bottom: 14px; }
-  :root .sidebar-nav { margin-bottom: 14px; }
-}
-@media (max-height: 700px) { :root .sidebar-meeting { display: none; } }
-
-/* Icon rail: the letters and the card step aside; pillars are separated by hairlines instead. */
-@media (min-width: 1100px) {
-  html[data-sidebar="collapsed"] .app-sidebar :is(.nav-letter, .sidebar-meeting) { display: none; }
-  html[data-sidebar="collapsed"] .app-sidebar .sidebar-tools { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
-  html[data-sidebar="collapsed"] .app-sidebar .sidebar-tool .nav-count { position: absolute; top: -5px; right: -5px; }
-  html[data-sidebar="collapsed"] .app-sidebar .sidebar-nav .nav-group { grid-template-columns: minmax(0, 1fr); margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--group-rule); }
-  html[data-sidebar="collapsed"] .app-sidebar .sidebar-nav .nav-group:last-child { border-bottom: 0; }
-  html[data-sidebar="collapsed"] .app-sidebar .sidebar-nav .nav-group > a { grid-column: 1; justify-content: center; padding: 0; }
-}
-/* While the sidebar opens or closes (Navigation sets data-sidebar-moving for the length of the width transition),
-   labels, letters and the current-page pill stay hidden so nothing shows half-squeezed, then fade back in. */
-:root .app-sidebar :is(.nav-label, .nav-letter, .sidebar-foot, .nav-count) { transition: opacity .16s ease; }
-html[data-sidebar-moving] .app-sidebar :is(.nav-label, .nav-letter, .sidebar-foot, .nav-count, .sidebar-collapse, .sidebar-meeting, .nav-marker) { opacity: 0; transition: none; }
-html[data-sidebar-moving] .app-sidebar .sidebar-nav .nav-group > a[aria-current] { color: var(--ink-soft); }
-html[data-sidebar-moving] .app-sidebar .sidebar-nav .nav-group > a[aria-current]:is(*, * .nav-icon) { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  :root :is(.nav-marker, .sidebar-meeting, .nav-letter b, .sidebar-nav .nav-group > a .nav-icon) { transition: none; }
-  :root .nav-group.is-here .nav-letter::after { animation: none; }
-  :root .sidebar-meeting:hover, :root .sidebar-nav .nav-group > a:hover .nav-icon { transform: none; }
-}
 
 /* ---------- Search: the home search box, then results in the same rows as Papers, People and Topics ---------- */
 :root .search-intro { margin-bottom: 24px; }
