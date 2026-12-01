@@ -124,7 +124,7 @@ a.chip:hover { border-color: var(--chip-color); background: color-mix(in srgb, v
 .search-field input, .field select, .field textarea { min-width: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-control); color: var(--ink); background: var(--surface); }
 .search-field input { height: 46px; flex: 1; padding: 0 14px; font-size: .95rem; }
 .search-field button, .button-primary { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--blue); border-radius: var(--radius-control); padding: 0 18px; color: #fff; background: var(--blue); font-size: .9rem; font-weight: 700; text-decoration: none; }
-.search-field button:hover, .button-primary:hover { background: #14244a; }
+.search-field button:hover, .button-primary:hover { background: #3f6670; }
 .button-primary { width: 100%; margin-top: 16px; }
 .button-secondary { display: inline-flex; min-height: 42px; align-items: center; border: 1px solid var(--blue); border-radius: var(--radius-control); padding: 0 16px; color: var(--blue); background: rgba(255,255,255,.8); font-size: .86rem; font-weight: 700; text-decoration: none; }
 .button-secondary:hover { background: #e9f1ef; }
@@ -164,11 +164,12 @@ a.chip:hover { border-color: var(--chip-color); background: color-mix(in srgb, v
 
 /* ---------- Navigation: a sidebar along the left edge, an icon rail when collapsed, a drawer on narrow screens ----------
    The logo and every icon sit on one vertical line, 30px from the left edge, and the rail is 60px wide, centred on it.
+   Its top padding puts the "CCN Hub" letters on the same line as the first line of every page (49px from the top).
    Collapsing only narrows the sidebar, which clips the rest: nothing moves except Search and Saved, which fold from
    side by side into a column, and labels, which fade. */
-:root { --sidebar-w: 248px; --rail-w: 60px; --sidebar-current: var(--sidebar-w); --sidebar-ease: cubic-bezier(.2,.8,.2,1); --sidebar-speed: .28s; --sidebar-bg: #fff; }
+:root { --sidebar-w: 216px; --rail-w: 60px; --sidebar-current: var(--sidebar-w); --sidebar-ease: cubic-bezier(.2,.8,.2,1); --sidebar-speed: .28s; --sidebar-bg: #fff; }
 html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
-.app-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 65; display: flex; width: var(--sidebar-current); flex-direction: column; overflow: clip; border-right: 1px solid var(--line); padding: 16px 12px 14px; background: var(--sidebar-bg); transition: width var(--sidebar-speed) var(--sidebar-ease), transform var(--sidebar-speed) var(--sidebar-ease), visibility var(--sidebar-speed); }
+.app-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 65; display: flex; width: var(--sidebar-current); flex-direction: column; overflow: clip; border-right: 1px solid var(--line); padding: 37px 12px 14px; background: var(--sidebar-bg); transition: width var(--sidebar-speed) var(--sidebar-ease), transform var(--sidebar-speed) var(--sidebar-ease), visibility var(--sidebar-speed); }
 .app-frame { min-width: 0; padding-left: var(--sidebar-current); transition: padding-left var(--sidebar-speed) var(--sidebar-ease); }
 .sidebar-icon-button { display: grid; width: 40px; height: 40px; min-height: 0; flex: none; place-items: center; border: 0; border-radius: 10px; padding: 0; color: var(--muted); background: transparent; transition: color .15s ease, background-color .15s ease; }
 .sidebar-icon-button:hover { color: var(--ink); background: var(--tint-hover); }
@@ -902,7 +903,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 /* The home page shares one grid: content on the left and a fixed right column (the theme network, Rising, the meeting),
    so every section's right column starts on the same vertical line, and each section's columns share a top edge. */
 :root { --home-aside: clamp(320px, 30vw, 420px); --home-gap: 64px; }
-:root .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) var(--home-aside); gap: var(--home-gap); align-items: start; padding: 40px 0; }
+:root .home-hero { display: grid; grid-template-columns: minmax(0, 1fr) var(--home-aside); gap: var(--home-gap); align-items: start; padding: 46px 0 40px; }
 :root .home-top-copy { min-width: 0; max-width: 600px; }
 :root .home-masthead { display: grid; justify-items: start; gap: 12px; margin: 0 0 32px; }
 :root .home-masthead p { margin: 0; }
@@ -1193,7 +1194,9 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .detail-affiliations { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 6px 0 0; padding: 0; color: var(--muted); font-size: .84rem; list-style: none; }
 :root .detail-affiliations sup { margin: 0 3px 0 0; }
 :root .detail-main .detail-actions { margin: 24px 0 32px; }
-:root .detail-actions .button-primary { width: auto; min-height: 38px; flex: none; margin: 0; padding: 0 16px; font-size: .86rem; }
+/* Every action beside a title shares one size: Full text, the source page, Save and Cite. */
+:root .detail-actions .button-primary { width: auto; flex: none; margin: 0; }
+:root .detail-actions :is(.button-primary, .button-secondary, .save-button) { min-height: 38px; gap: 6px; border-radius: 10px; padding: 0 14px; font-size: .86rem; }
 :root .detail-main .detail-deck { font-size: 1.06rem; line-height: 1.65; }
 @media (max-width: 640px) { :root .detail-main .detail-deck { font-size: .98rem; line-height: 1.6; } }
 :root .detail-main .section-head { margin-bottom: 12px; }
@@ -1639,4 +1642,3 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .paper-row-meta .paper-row-fulltext { position: relative; z-index: 1; color: var(--blue); font-weight: 650; text-decoration: none; }
 :root .paper-row-meta .paper-row-fulltext:hover { text-decoration: underline; text-underline-offset: 2px; }
 :root[data-theme="dark"] .proceedings-tag { color: #1d2021; }
-:root .detail-actions .button-secondary { min-height: 46px; gap: 6px; }
