@@ -63,7 +63,10 @@ export default function HomeSearch({ hints = [], defaultQuery = "", scope, place
   const box = useRef<HTMLFormElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const ghost = useTypedHint(hints, !query);
+  // Hints type out only while the field waits untouched; focusing it leaves one caret and the plain placeholder.
+  const [focused, setFocused] = useState(false);
+  const ghost = useTypedHint(hints, !query && !focused);
+  const showGhost = ready && ghost && !query && !focused;
 
   // The index loads the first time the box is used; until the abstracts arrive, papers match on everything else.
   const [used, setUsed] = useState(false);
@@ -104,11 +107,11 @@ export default function HomeSearch({ hints = [], defaultQuery = "", scope, place
     <div className="home-search-field">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
       <span className="home-search-input">
-        <input id={`${id}-input`} type="search" name="q" value={query} placeholder={ready && ghost ? "" : placeholder} autoComplete="off"
+        <input id={`${id}-input`} type="search" name="q" value={query} placeholder={showGhost ? "" : placeholder} autoComplete="off"
           role="combobox" aria-expanded={expanded} aria-controls={`${id}-list`} aria-autocomplete="list"
           aria-activedescendant={expanded && active >= 0 ? optionId(active) : undefined}
-          onChange={(event) => { setQuery(event.target.value); setOpen(true); setUsed(true); }} onFocus={() => { setOpen(true); setUsed(true); }} onKeyDown={onKeyDown}/>
-        {ready && ghost && !query && <span className="home-search-ghost" aria-hidden="true">
+          onChange={(event) => { setQuery(event.target.value); setOpen(true); setUsed(true); }} onFocus={() => { setOpen(true); setUsed(true); setFocused(true); }} onBlur={() => setFocused(false)} onKeyDown={onKeyDown}/>
+        {showGhost && <span className="home-search-ghost" aria-hidden="true">
           {ghost.text && <small>{ghost.kind}</small>}<span>{ghost.text}</span><i/>
         </span>}
       </span>

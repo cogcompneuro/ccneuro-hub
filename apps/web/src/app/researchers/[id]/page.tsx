@@ -11,7 +11,6 @@ import ResearcherChip from "@/app/components/ResearcherChip";
 import SaveButton from "@/app/components/SaveButton";
 import TagChip from "@/app/components/TagChip";
 import {kindLabel} from "@/app/components/TalkCardView";
-import {joiningPage} from "@/lib/resources";
 
 const MAX_AUTHORS = 6;
 
@@ -37,7 +36,6 @@ export default async function Researcher({params}:{params:Promise<{id:string}>})
   const timeline=Array.from({length:meetingYearsAll[meetingYearsAll.length-1]-meetingYearsAll[0]+1},(_,i)=>meetingYearsAll[0]+i);
   const busiest=Math.max(1,...perYear.values());
   const onResearchMap=isOnSeniorMap(researcher), onPapers=researcher.papers.some(paper=>onPaperMap(paper.id));
-  const joining=joiningPage(researcher.id);
   // Author line with this person in bold, trimmed around them on long author lists.
   const authorLine=(paper:Paper)=>{
     const names=paper.authors.map(author=>({name:author.name, self:researcherForCredit(author)?.id===researcher.id}));
@@ -52,12 +50,9 @@ export default async function Researcher({params}:{params:Promise<{id:string}>})
       <div className="profile-identity">
         <h1>{researcher.name}</h1>
         {latestAffiliation && <p className="profile-affiliation">{latestAffiliation.affiliation}</p>}
-        {(onResearchMap||onPapers||joining) && <nav className="profile-map-links" aria-label="Elsewhere">
-          {onResearchMap && <Link href={`/map?focus=${researcher.id}`} title="Their place among senior authors"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="7" r="1.6"/><circle cx="17" cy="19" r="1.6"/><path d="m7 7 3 3m4-1 3.5-1.5M14 14l2 3.5"/></svg>Research map</Link>}
-          {onPapers && <Link href={`/map?view=papers&author=${researcher.id}`} title="All their papers lit up on the paper map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="17" cy="10" r="1.6"/><circle cx="8" cy="14" r="1.6"/><circle cx="15" cy="17" r="1.6"/><circle cx="5" cy="19" r="1.6"/></svg>Paper map</Link>}
-          {/* The lab's own page about joining, from a curated student list; it says nothing about current openings. */}
-          {joining && <a href={joining.url} target="_blank" rel="noreferrer" title={`Their lab's page about joining (${joining.university})`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6.5H6.5v11h11V14"/><path d="M13 4.5h6.5V11M19.5 4.5 11 13"/></svg>Joining the lab<span className="sr-only"> (new tab)</span></a>}
-        </nav>}
+        {(onResearchMap||onPapers) && <nav className="profile-map-links" aria-label="Elsewhere">
+          {onResearchMap && <Link href={`/map?view=people&focus=${researcher.id}`} title="Their place among senior authors"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="7" r="1.6"/><circle cx="17" cy="19" r="1.6"/><path d="m7 7 3 3m4-1 3.5-1.5M14 14l2 3.5"/></svg>Research map</Link>}
+          {onPapers && <Link href={`/map?view=papers&author=${researcher.id}`} title="All their papers lit up on the paper map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="17" cy="10" r="1.6"/><circle cx="8" cy="14" r="1.6"/><circle cx="15" cy="17" r="1.6"/><circle cx="5" cy="19" r="1.6"/></svg>Paper map</Link>}        </nav>}
       </div>
       <div className="profile-hero-actions"><SaveButton kind="researcher" id={researcher.id} title={researcher.name}/></div>
       <div className="profile-hero-foot">
@@ -122,7 +117,7 @@ export default async function Researcher({params}:{params:Promise<{id:string}>})
       <div className="details-grid">
         <div>
           <h3 className="panel-title">Status</h3>
-          <p className="panel-text">Unclaimed and unverified. Claiming comes later.</p>
+          <p className="panel-text">Unverified. Grouped from published author names.</p>
           <h3 className="panel-subtitle">Published names</h3>
           <ul className="plain-list">{researcher.nameVariants.map(name=><li key={name}>{name}</li>)}</ul>
           {researcher.affiliations.length > 0 && <><h3 className="panel-subtitle">Affiliations as published</h3><ul className="plain-list">{researcher.affiliations.map(item=><li key={item.affiliation}>{item.affiliation}<small>{item.years.join(", ")}</small></li>)}</ul></>}

@@ -231,6 +231,28 @@ export const meetingGrowth = years.map((year) => {
   };
 });
 
+/** Which landmark the home page draws for a meeting's city (CityIcon); "online" for meetings that were not held in person. */
+export type MeetingIcon = "new-york" | "philadelphia" | "berlin" | "online" | "san-francisco" | "oxford" | "boston" | "amsterdam";
+
+/**
+ * Every past CCN meeting and its official site, newest first, from ccneuro.org/archive and each year's home page
+ * (checked 2026-12-02). Add the year here once a meeting has ended.
+ */
+export const pastMeetings: { year: number; city: string; detail: string; icon: MeetingIcon; url: string }[] = [
+  { year: 2026, city: "New York", detail: "New York University", icon: "new-york", url: "https://2026.ccneuro.org/" },
+  { year: 2025, city: "Amsterdam", detail: "University of Amsterdam", icon: "amsterdam", url: "https://2025.ccneuro.org/" },
+  { year: 2024, city: "Boston", detail: "MIT", icon: "boston", url: "https://2024.ccneuro.org/" },
+  { year: 2023, city: "Oxford", detail: "Examination Schools", icon: "oxford", url: "https://2023.ccneuro.org/" },
+  { year: 2022, city: "San Francisco", detail: "Hyatt Regency", icon: "san-francisco", url: "https://2022.ccneuro.org/" },
+  { year: 2021, city: "Online", detail: "virtual meeting", icon: "online", url: "https://2021.ccneuro.org/" },
+  { year: 2020, city: "Online GACs", detail: "postponed; only the GAC series ran", icon: "online", url: "https://2020.ccneuro.org/" },
+  { year: 2019, city: "Berlin", detail: "TU Berlin", icon: "berlin", url: "https://2019.ccneuro.org/" },
+  { year: 2018, city: "Philadelphia", detail: "Center City", icon: "philadelphia", url: "https://2018.ccneuro.org/" },
+  { year: 2017, city: "New York", detail: "Columbia University", icon: "new-york", url: "https://2017.ccneuro.org/" },
+];
+/** ccneuro.org's own list of past meeting sites. */
+export const pastMeetingsArchiveUrl = "https://www.ccneuro.org/archive/";
+
 type Deadline = { date: string; label: string; kind: "paper" | "gac" };
 
 /** The next meeting and its deadlines, as announced on ccneuro.org (checked 2026-11-06). Hidden once it has ended. */

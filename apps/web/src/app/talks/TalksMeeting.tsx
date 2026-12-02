@@ -42,12 +42,14 @@ export function TalksMeeting({ year }: { year: number }) {
   </div>;
 
   return <div className="shell page-section talks-page">
-    <header className="page-intro"><h1>Talks</h1></header>
-    <GlassTrack as="nav" className="segmented talks-years" label="Meeting">
-      {meetings.map((option) => <Link key={option} href={`/talks/${option}`} aria-current={option === year ? "page" : undefined}>
-        {option}<small>{talks.filter((talk) => talk.year === option).length}</small>
-      </Link>)}
-    </GlassTrack>
+    <div className="page-head">
+      <header className="page-intro"><h1>Talks</h1></header>
+      <GlassTrack as="nav" className="segmented page-tabs" label="Meeting">
+        {meetings.map((option) => <Link key={option} href={`/talks/${option}`} aria-current={option === year ? "page" : undefined}>
+          {option}<small>{talks.filter((talk) => talk.year === option).length}</small>
+        </Link>)}
+      </GlassTrack>
+    </div>
 
     {plenary.length > 0 && <section className="talks-section" aria-labelledby="plenary-heading">
       <div className="section-head"><h2 id="plenary-heading">Keynotes &amp; tutorials</h2><span>{plenary.length}</span></div>

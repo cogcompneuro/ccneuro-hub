@@ -12,14 +12,20 @@ export function queryHref(path: string, values: Record<string, string | undefine
 
 /**
  * A GET form that navigates within the site: its fields become the URL's query, empty ones
- * dropped. Without JavaScript the browser submits it to the same page.
+ * dropped. Typing in a SearchInput updates the URL in place (no history entry per keystroke, no
+ * jump to the top); choosing from a select is a step the back button returns to. Without
+ * JavaScript the browser submits it to the same page.
  */
 export default function QueryForm({ path, className, role, children }: { path: string; className?: string; role?: string; children: ReactNode }) {
   const router = useRouter();
   return <form className={className} role={role} action={withBase(path)} onSubmit={(event) => {
     event.preventDefault();
+    const form = event.currentTarget;
     const values: Record<string, string> = {};
-    new FormData(event.currentTarget).forEach((value, key) => { if (typeof value === "string" && value.trim()) values[key] = value.trim(); });
-    router.push(queryHref(path, values));
+    new FormData(form).forEach((value, key) => { if (typeof value === "string" && value.trim()) values[key] = value.trim(); });
+    const typing = form.dataset.typing === "true";
+    delete form.dataset.typing;
+    if (typing) router.replace(queryHref(path, values), { scroll: false });
+    else router.push(queryHref(path, values));
   }}>{children}</form>;
 }

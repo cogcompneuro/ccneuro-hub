@@ -1,8 +1,7 @@
 import GacCard from "@/app/components/GacCard";
 import ParamTabs from "@/app/components/ParamTabs";
-import { gacs, openDeadlines, upcomingMeeting } from "@/lib/data";
-
-const dayMonth = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+import SubmissionDeadlines from "@/app/components/SubmissionDeadlines";
+import { gacs } from "@/lib/data";
 
 const STEPS = [
   { title: "Propose", text: "Researchers who disagree on an open question form a team and propose a GAC." },
@@ -12,7 +11,6 @@ const STEPS = [
 
 export default function Gacs() {
   const allYears = [...new Set(gacs.map((gac) => gac.year))].sort((a, b) => b - a);
-  const call = openDeadlines("gac")[0];
 
   if (!gacs.length) return <div className="shell page-section gacs-page">
     <header className="page-intro"><h1>GACs</h1></header>
@@ -20,16 +18,12 @@ export default function Gacs() {
   </div>;
 
   return <div className="shell page-section gacs-page">
-    <div className="papers-head">
+    <div className="page-head">
       <header className="page-intro">
         <h1>GACs</h1>
         <p>Generative Adversarial Collaborations</p>
       </header>
-      {call && upcomingMeeting && <a className="deadline-card gac-call-card" href={upcomingMeeting.gacCallUrl} target="_blank" rel="noreferrer">
-        <span className="deadline-card-head">Propose a GAC for {upcomingMeeting.name}<span aria-hidden="true"> ↗</span><span className="sr-only"> (call for proposals, new tab)</span></span>
-        <strong>{dayMonth(call.date)}</strong>
-        <small>Proposals due, end of day anywhere on Earth</small>
-      </a>}
+      <SubmissionDeadlines kind="gac"/>
     </div>
 
     {/* What a GAC is, before the list: three steps every GAC goes through. */}
@@ -40,7 +34,7 @@ export default function Gacs() {
       </li>)}</ol>
     </section>
 
-    <ParamTabs param="year" path="/gacs" label="Year" className="segmented papers-years"
+    <ParamTabs param="year" path="/gacs" label="Year" className="segmented page-tabs"
       tabs={[{ value: "", label: "All", count: gacs.length }, ...allYears.map((option) => ({ value: String(option), label: String(option), count: gacs.filter((gac) => gac.year === option).length }))]}
       sections={allYears.map((option) => {
         const items = gacs.filter((gac) => gac.year === option);

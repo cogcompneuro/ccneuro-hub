@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Pagination from "@/app/components/Pagination";
 import PersonRow from "@/app/components/PersonRow";
 import QueryForm, { queryHref } from "@/app/components/QueryForm";
+import SearchInput from "@/app/components/SearchInput";
 import { directoryView, topicColorIn, type DirectoryView, type TopicEntry } from "@/lib/search";
 import { useSearchIndex } from "@/lib/use-index";
 
@@ -14,16 +15,17 @@ type View = DirectoryView;
 function Body({ view, topics, status }: { view: View; topics: TopicEntry[]; status: "ready" | "loading" | "failed" }) {
   const { q } = view;
   return <>
-    <header className="page-intro">
-      <h1>People</h1>
-      <p>{status === "loading" ? "Finding people…" : status === "failed" ? "People could not be loaded. Check your connection and reload."
-        : `${view.matched.toLocaleString()} ${q ? "matching researchers" : "researchers from CCN papers"}.`}</p>
-    </header>
-    <QueryForm key={q} className="search-field people-filter" role="search" path="/researchers">
-      <label className="sr-only" htmlFor="directory-filter">Filter people by name, institution or theme</label>
-      <input id="directory-filter" type="search" name="q" defaultValue={q} placeholder="Name, institution or theme"/>
-      <button type="submit">Filter</button>
-    </QueryForm>
+    <div className="page-head">
+      <header className="page-intro">
+        <h1>People</h1>
+        <p>{status === "loading" ? "Finding people…" : status === "failed" ? "People could not be loaded. Check your connection and reload."
+          : `${view.matched.toLocaleString()} ${q ? "matching researchers" : "researchers from CCN papers"}.`}</p>
+      </header>
+      <QueryForm className="search-field page-search" role="search" path="/researchers">
+        <SearchInput id="directory-filter" value={q} label="Filter people by name, institution or theme" placeholder="Name, institution or theme"/>
+        <noscript><button type="submit">Filter</button></noscript>
+      </QueryForm>
+    </div>
     {/* One row per person: who, where, and what they mostly work on. */}
     {status === "ready" && <ul className="people-grid" aria-label="Researcher directory">{view.people.map((person) =>
       <PersonRow key={person.id} person={person} color={topicColorIn(topics, person.themes[0]?.[0] || "")} detail={`${person.papers.length} ${person.papers.length === 1 ? "paper" : "papers"}`}/>)}</ul>}

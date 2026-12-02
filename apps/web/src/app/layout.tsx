@@ -5,8 +5,6 @@ import { Inter } from "next/font/google";
 import Sidebar from "./components/Navigation";
 import { NavigationDepth } from "./components/BackLink";
 import { bootScript } from "@/lib/boot";
-import "./globals.css";
-import "./interface.css";
 import "./system.css";
 
 export const metadata: Metadata = {title: "CCN Hub", description: "Papers, talks, GACs and researchers from Cognitive Computational Neuroscience (CCN), endorsed by CCN"};
@@ -25,7 +23,7 @@ export default function Layout({children}:{children:React.ReactNode}) {
     <Sidebar/>
     <div className="app-frame">
       <main id="main-content">{children}</main>
-      <footer><div className="shell footer-inner"><span>Created by Tanish Mendki and Pinyuan Feng | Kriegeskorte Lab, Columbia University</span><div className="footer-links"><Link href="/about">Data methods</Link><a href={correctionsUrl}>Corrections</a><a href="https://ccneuro.org" target="_blank" rel="noreferrer">ccneuro.org</a></div></div></footer>
+      <footer><div className="shell footer-inner"><span>Created by <a href="https://tmendki.github.io" target="_blank" rel="noreferrer">Tanish Mendki<span className="sr-only"> (personal website, new tab)</span></a> and Pinyuan Feng | Kriegeskorte Lab, Columbia University</span><div className="footer-links"><Link href="/about">About</Link><a href={correctionsUrl}>Corrections</a><a href="https://ccneuro.org" target="_blank" rel="noreferrer">ccneuro.org</a></div></div></footer>
     </div>
   </body></html>;
 }

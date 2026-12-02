@@ -279,7 +279,7 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
     if (next.focus) params.set("focus", next.focus); else if (next.author) params.set("author", next.author);
     if (next.theme) params.set("theme", next.theme);
     if (next.year) params.set("year", String(next.year));
-    if (kind === "papers") params.set("view", kind);
+    if (kind === "people") params.set("view", kind);
     window.history.replaceState(null, "", withBase(`/map${params.size ? `?${params}` : ""}`));
   }, [kind]);
   const selectPerson = useCallback((id: string, addToTrail = true) => {
@@ -660,8 +660,8 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
         </div>
         <div className="map-controls">
           <GlassTrack as="nav" className="segmented segmented-small map-switch" label="Map type">
-            <Link href={`/map${yearQuery ? `?${yearQuery}` : ""}`} aria-current={kind === "people" ? "page" : undefined}>Researchers</Link>
-            <Link href={`/map?view=papers${yearQuery ? `&${yearQuery}` : ""}`} aria-current={kind === "papers" ? "page" : undefined}>Papers</Link>
+            <Link href={`/map${yearQuery ? `?${yearQuery}` : ""}`} aria-current={kind === "papers" ? "page" : undefined}>Papers</Link>
+            <Link href={`/map?view=people${yearQuery ? `&${yearQuery}` : ""}`} aria-current={kind === "people" ? "page" : undefined}>Researchers</Link>
           </GlassTrack>
           <label className="map-year">
             <span className="sr-only">Meeting year</span>

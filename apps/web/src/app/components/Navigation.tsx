@@ -8,16 +8,19 @@ import { useLibrary } from "@/lib/library";
 import ccnLogo from "@/assets/ccn-logo.svg";
 import BrandName from "./BrandName";
 
-const navItems = [
-  { href: "/researchers", label: "People" },
-  { href: "/map", label: "Research map" },
-  { href: "/papers", label: "Papers" },
-  { href: "/topics", label: "Topics" },
-  { href: "/trends", label: "Field trends" },
-  { href: "/talks", label: "Talks" },
-  { href: "/gacs", label: "GACs" },
-  { href: "/resources", label: "Resources" },
-  { href: "/careers", label: "Careers" },
+/** The site in two parts: CCN's own record, then ways to explore it. */
+const navGroups = [
+  { id: "archive", label: "Archive", items: [
+    { href: "/papers", label: "Papers" },
+    { href: "/researchers", label: "People" },
+    { href: "/talks", label: "Talks" },
+    { href: "/gacs", label: "GACs" },
+  ] },
+  { id: "explore", label: "Explore", items: [
+    { href: "/map", label: "Research map" },
+    { href: "/trends", label: "Field trends" },
+    { href: "/topics", label: "Topics" },
+  ] },
 ];
 /** Docked sidebar on wide screens; below this it is a drawer opened from the menu button. */
 const DOCK_QUERY = "(min-width: 1100px)";
@@ -35,6 +38,7 @@ function NavIcon({ name }: { name: string }) {
     "/saved": <path d="M6.5 3.5h11v17L12 17l-5.5 3.5z"/>,
     "/resources": <><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="m4 8.5 8 4.5 8-4.5M12 13v7"/></>,
     "/careers": <><path d="M8 4.5h12v16H8zM5 7.5H4v13h12v-1"/><path d="M11 9h6m-6 3.5h6m-6 3.5h4"/></>,
+    "/about": <><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.9" r=".5" fill="currentColor"/></>,
   };
   return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">{paths[name] ?? paths["/trends"]}</svg>;
 }
@@ -57,7 +61,7 @@ function CloseIcon() {
 
 /** CCN's official logo, the three circles, beside "CCN Hub" in CCN's letters. */
 function BrandMark() {
-  return <img className="sidebar-mark" src={ccnLogo.src} alt="" width={28} height={27}/>;
+  return <img className="sidebar-mark" src={ccnLogo.src} alt="" width={36} height={35}/>;
 }
 
 function ThemeIcon({ dark }: { dark: boolean }) {
@@ -221,14 +225,21 @@ export default function Sidebar() {
             {item("/search", "Search", <kbd className="nav-key" aria-hidden="true">/</kbd>, "Search", "Search (press /)")}
             {item("/saved", "Saved", saved > 0 && <small className="nav-count">{saved}</small>, saved ? `Saved (${saved})` : "Saved")}
             <span className="nav-divider" aria-hidden="true"/>
-            {navItems.map(({ href, label }) => item(href, label))}
+            {/* Each group is labelled in the open sidebar; in the rail the label becomes a short rule. */}
+            {navGroups.map((group) => <div key={group.id} className="nav-section" role="group" aria-labelledby={`nav-group-${group.id}`}>
+              <p className="nav-group" id={`nav-group-${group.id}`}><span>{group.label}</span></p>
+              {group.items.map(({ href, label }) => item(href, label))}
+            </div>)}
           </div>
         </div>
       </nav>
+      {/* The theme switch and About: full rows like the menu's, icons alone in the rail. */}
       <div className="sidebar-foot">
-        <Link className="sidebar-about" href="/about" aria-current={currentPage("/about")} title="About & data methods">About</Link>
-        <button className="sidebar-icon-button theme-toggle" type="button" onClick={toggleTheme}
-          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}><ThemeIcon dark={dark}/></button>
+        <button className="nav-row theme-toggle" type="button" onClick={toggleTheme}
+          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}>
+          <ThemeIcon dark={dark}/><span className="nav-label">{dark ? "Light mode" : "Dark mode"}</span>
+        </button>
+        {item("/about", "About", undefined, "About and data methods", "About & data methods")}
       </div>
     </aside>
   </>;

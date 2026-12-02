@@ -37,15 +37,18 @@ export default function TopicIndex({ themes, children }: { themes: IndexTheme[];
   const years = themes[0]?.trend.length ? [themes[0].trend[0].year, themes[0].trend.at(-1)!.year] : null;
 
   return <>
-    <div className="topics-head">
+    <div className="page-head">
       {children}
-      <div className="search-field topics-filter" role="search">
-        <label className="sr-only" htmlFor="topics-filter">Find a topic</label>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
-        <input id="topics-filter" type="search" value={query} placeholder="Find a topic" autoComplete="off" onChange={(event) => setQuery(event.target.value)}/>
+      {/* The same field as People and Papers; topics are few, so it filters this page directly. */}
+      <div className="search-field page-search" role="search">
+        <span className="search-input">
+          <label className="sr-only" htmlFor="topics-filter">Find a topic</label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+          <input id="topics-filter" type="search" value={query} placeholder="Find a topic" autoComplete="off" onChange={(event) => setQuery(event.target.value)}/>
+        </span>
       </div>
+      {terms.length > 0 && <p className="page-head-note" aria-live="polite">{shown.length} of {themes.length} themes match “{query.trim()}”</p>}
     </div>
-    {terms.length > 0 && <p className="topics-filter-count" aria-live="polite">{shown.length} of {themes.length} themes match “{query.trim()}”</p>}
     {shown.length > 0 ? <ul className="topic-tiles">{shown.map((theme) => {
       const picked = [...theme.subtopics].sort((a, b) => Number(matches(b.label)) - Number(matches(a.label))).slice(0, SHOWN_SUBTOPICS);
       const more = theme.subtopics.length - picked.length;

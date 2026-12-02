@@ -27,7 +27,7 @@ const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0)
  */
 export default function TrendExplorer({ series, years, span, gapNote }: { series: TrendSeries[]; years: number[]; span: number; gapNote?: string }) {
   const [selected, setSelected] = useState(series[0]?.slug || "");
-  const [metric, setMetric] = useState<Metric>("share");
+  const [metric, setMetric] = useState<Metric>("count");
   const [hoverYear, setHoverYear] = useState<number | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 760, height: 340 });
@@ -96,12 +96,12 @@ export default function TrendExplorer({ series, years, span, gapNote }: { series
       </div>
       <dl className="trends-figures">
         <div><dt>{shown ? `CCN ${shown.year}` : `Latest · ${latest.year}`}</dt><dd>{format(value(shown || latest))}</dd></div>
-        <div><dt>Change vs {since}</dt><dd className={delta >= 0 ? "is-up" : "is-down"}>{delta >= 0 ? "+" : "−"}{format(Math.abs(delta)).replace("%", metric === "share" ? " pts" : "")}</dd></div>
+        <div><dt>Change vs {since}</dt><dd>{delta >= 0 ? "+" : "−"}{format(Math.abs(delta)).replace("%", metric === "share" ? " pts" : "")}</dd></div>
         <div><dt>Peak</dt><dd>{format(value(peak))}<small>{peak.year}</small></dd></div>
       </dl>
       <GlassTrack className="segmented segmented-small" label="Measure">
-        <button type="button" className={metric === "share" ? "active" : ""} aria-pressed={metric === "share"} onClick={() => setMetric("share")}>Share of meeting</button>
         <button type="button" className={metric === "count" ? "active" : ""} aria-pressed={metric === "count"} onClick={() => setMetric("count")}>Papers</button>
+        <button type="button" className={metric === "share" ? "active" : ""} aria-pressed={metric === "share"} onClick={() => setMetric("share")}>Share of meeting</button>
       </GlassTrack>
     </div>
 

@@ -7,7 +7,7 @@ export default function SavedPage() {
   return <div className="shell page-section saved-page">
     <header className="page-intro">
       <h1>Saved</h1>
-      <p>Papers, talks and people you saved. Your library is kept in this browser only; once sign-in exists it will move to your account.</p>
+      <p>Papers, talks and people you saved. Your library is kept in this browser only.</p>
     </header>
     <SavedLibrary/>
   </div>;

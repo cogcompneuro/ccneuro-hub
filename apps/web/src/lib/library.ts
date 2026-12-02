@@ -2,8 +2,7 @@ import { useSyncExternalStore } from "react";
 
 /**
  * The reader's library: papers, talks and people they saved. It lives in this browser
- * (localStorage) until accounts exist; the versioned shape is what a signed-in account
- * will import, so nothing saved now is lost later.
+ * (localStorage); the stored shape is versioned so it can change without losing saved items.
  */
 export type SavedKind = "paper" | "talk" | "researcher";
 export type SavedItem = { kind: SavedKind; id: string; savedAt: string };

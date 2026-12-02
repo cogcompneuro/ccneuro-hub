@@ -4,18 +4,19 @@ import Link from "@/app/components/SiteLink";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import GlassTrack from "@/app/components/GlassTrack";
 import Chip from "@/app/components/Chip";
-import PaperCardView, { type CardTheme, type PaperSummary } from "@/app/components/PaperCardView";
+import type { CardTheme } from "@/app/components/PaperCardView";
+import PaperRow from "@/app/components/PaperRow";
 import ResearcherChip from "@/app/components/ResearcherChip";
 import SaveButton from "@/app/components/SaveButton";
 import TalkCardView from "@/app/components/TalkCardView";
 import type { Talk } from "@/lib/data";
-import { topicColorIn, topicHrefIn, type SearchIndex, type TalkSpeaker } from "@/lib/search";
+import { paperItem, topicColorIn, topicHrefIn, type PaperItem, type SearchIndex, type TalkSpeaker } from "@/lib/search";
 import { useSearchIndex } from "@/lib/use-index";
 import { restoreSaved, toggleSaved, useLibrary, type SavedItem, type SavedKind } from "@/lib/library";
 
 type SavedPerson = { id: string; name: string; affiliation: string | null; papers: number; topics: CardTheme[] };
 type Resolved =
-  | { kind: "paper"; data: PaperSummary }
+  | { kind: "paper"; data: PaperItem }
   | { kind: "talk"; data: { talk: Talk; speakers: TalkSpeaker[] } }
   | { kind: "researcher"; data: SavedPerson }
   | { kind: "missing" };
@@ -26,18 +27,12 @@ const sections: { kind: SavedKind; label: string }[] = [
 const keyOf = (item: Pick<SavedItem, "kind" | "id">) => `${item.kind}:${item.id}`;
 const noop = () => () => {};
 
-const CARD_AUTHORS = 5;
-
 function resolve(index: SearchIndex, item: SavedItem): Resolved {
   const theme = (label: string, inferred: boolean): CardTheme => ({ label, color: topicColorIn(index.topics, label), href: topicHrefIn(index.topics, label), inferred });
   if (item.kind === "paper") {
+    // The same row as every other paper list.
     const entry = index.papers.find((paper) => paper.id === item.id);
-    return entry ? { kind: "paper", data: {
-      id: entry.id, title: entry.title, year: entry.year, poster_number: entry.poster,
-      authors: entry.authors.slice(0, CARD_AUTHORS).map(([name]) => name), authorCount: entry.authors.length,
-      themes: entry.themes.filter((label) => label !== "Unclassified").slice(0, 3).map((label) => theme(label, !entry.official?.includes(label))),
-      snippet: null, source: entry.source || null,
-    } } : { kind: "missing" };
+    return entry ? { kind: "paper", data: paperItem(index, entry) } : { kind: "missing" };
   }
   if (item.kind === "talk") {
     const found = index.talks?.find(({ talk }) => talk.id === item.id);
@@ -116,9 +111,12 @@ export default function SavedLibrary() {
       const entries = shown.filter((item) => item.kind === kind);
       return <section key={kind} className="saved-section" aria-labelledby={`saved-${kind}`}>
         <div className="section-head"><h2 id={`saved-${kind}`}>{label}</h2><span>{entries.length}</span></div>
-        <div className={kind === "talk" ? "talk-grid" : kind === "researcher" ? "saved-people" : "card-list"}>
-          {entries.map((item) => <SavedEntry key={keyOf(item)} entry={resolved.get(keyOf(item))}/>)}
-        </div>
+        {kind === "paper"
+          ? <ul className="paper-rows">{entries.map((item) => { const entry = resolved.get(keyOf(item));
+              return entry?.kind === "paper" ? <PaperRow key={keyOf(item)} paper={entry.data} showYear/> : <li key={keyOf(item)} className="saved-placeholder" aria-hidden="true"/>; })}</ul>
+          : <div className={kind === "talk" ? "talk-grid" : "saved-people"}>
+              {entries.map((item) => <SavedEntry key={keyOf(item)} entry={resolved.get(keyOf(item))}/>)}
+            </div>}
       </section>;
     })}
     <UndoBar undo={undo} onUndo={() => { if (undo) restoreSaved(undo.item); setUndo(null); }}/>
@@ -127,8 +125,7 @@ export default function SavedLibrary() {
 
 function SavedEntry({ entry }: { entry: Resolved | undefined }) {
   if (!entry) return <div className="saved-placeholder" aria-hidden="true"/>;
-  if (entry.kind === "missing") return null;
-  if (entry.kind === "paper") return <PaperCardView paper={entry.data} actions/>;
+  if (entry.kind === "missing" || entry.kind === "paper") return null;
   if (entry.kind === "talk") return <TalkCardView talk={entry.data.talk} speakers={entry.data.speakers} showYear/>;
   const person = entry.data;
   return <div className="saved-person">

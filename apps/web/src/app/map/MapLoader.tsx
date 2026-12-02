@@ -25,7 +25,8 @@ function Placeholder({ message }: { message: string }) {
 
 function Live({ themes }: { themes: MapTheme[] }) {
   const params = useSearchParams();
-  const kind: MapKind = params.get("view") === "papers" ? "papers" : "people";
+  // The paper map is the default; ?view=people opens the researcher map.
+  const kind: MapKind = params.get("view") === "people" ? "people" : "papers";
   const [state, setState] = useState<{ kind: MapKind; data: MapData } | "failed" | null>(null);
   useEffect(() => {
     let live = true;

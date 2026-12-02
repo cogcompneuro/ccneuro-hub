@@ -30,11 +30,13 @@ Every change goes through a pull request. Merging it into `main` publishes the s
 
 ### T1 · The next meeting or its deadlines are announced
 
-The home page's meeting card, the sidebar card and the deadline card on the Papers page all read the `nextMeeting` block in `apps/web/src/lib/data.ts`.
+The home page's meeting card and the next-deadline line at the top of the Papers and GACs pages both read the `nextMeeting` block in `apps/web/src/lib/data.ts`.
 
 1. From ccneuro.org, note the meeting name, city, venue, start and end dates, each submission deadline with its label, and the link to the GAC call.
 2. Edit `nextMeeting`. Dates are written as `2027-07-26`, and each deadline is marked `"paper"` or `"gac"`.
 3. Open a pull request, check the preview build passes, merge.
+
+Once a meeting has ended, also add it to `pastMeetings` in the same file (year, city, a short detail, its official site and a landmark icon from `MeetingIcon`), so it appears under "Past meetings" on the home page. A new city needs a new icon in `apps/web/src/app/components/CityIcon.tsx`.
 
 If this is forgotten, nothing breaks. Passed deadlines hide themselves at the end of the day, anywhere on Earth, and the meeting card disappears after the meeting ends. The daily deploy keeps this current.
 
@@ -117,7 +119,7 @@ Themes come from CCN's official topic areas where they exist (2025 and 2026). Ot
 
 ### T10 · A resource is suggested or a resource link breaks
 
-The Resources page and labs' joining pages come from BCOM's public list, copied into `apps/web/src/data/bcom-resources.json`.
+The Resources page and labs' joining pages come from BCOM's public list, copied into `apps/web/src/data/bcom-resources.json`. Both pages are currently off the site, parked in `apps/web/src/app/_parked/`; this applies once they return.
 
 1. Add, fix or remove the entry in that file.
 2. Open the link to confirm it works, then open a pull request.

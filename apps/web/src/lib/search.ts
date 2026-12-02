@@ -10,7 +10,8 @@ import { UNCLASSIFIED_COLOR, themeByLabel } from "./taxonomy";
 /** A paper as the indexes carry it: what its row shows and what search reads, minus the abstract. */
 export type PaperEntry = {
   id: string; title: string; year: number; poster: string | null;
-  proceedings?: boolean; fullText?: string; source?: string;
+  /** CCN's own label, from 2025 on: an 8-page proceedings paper or a 2-page extended abstract. */
+  proceedings?: boolean; extendedAbstract?: boolean; fullText?: string; source?: string;
   /** [published name, researcher page id or null], in author order. */
   authors: [string, string | null][];
   /** Theme labels in tag order (primary first); `official` are those set by a CCN topic area. */
@@ -90,7 +91,12 @@ function paperIndex(index: SearchIndex) {
   return rows;
 }
 
-export type PaperFilters = { year?: string; themes?: string[]; topic?: string };
+/** `format` is "proceedings" or "abstract" (an extended abstract), as CCN labels them from 2025 on. */
+export type PaperFilters = { year?: string; themes?: string[]; topic?: string; format?: string };
+export const PAPER_FORMATS = [
+  { value: "proceedings", label: "Proceedings" },
+  { value: "abstract", label: "Extended abstracts" },
+] as const;
 export type ScoredPaper = { entry: PaperEntry; score: number };
 
 /** Every term must match somewhere; titles, tags and authors outrank abstracts. Themes are slugs; `topic` is one topic's label. */
@@ -104,6 +110,8 @@ export function searchPapers(index: SearchIndex, query: string, filters: PaperFi
     const { entry } = row;
     if (filters.year && String(entry.year) !== filters.year) continue;
     if (labels.length && !labels.some((label) => entry.themes.includes(label) || entry.subtopics.includes(label))) continue;
+    if (filters.format === "proceedings" && !entry.proceedings) continue;
+    if (filters.format === "abstract" && !entry.extendedAbstract) continue;
     let score = 0;
     let matchedAll = true;
     for (const term of terms) {
@@ -143,11 +151,12 @@ export function paperItem(index: SearchIndex, entry: PaperEntry, terms: string[]
 /* ---------- The Papers page ---------- */
 
 export const PAPERS_PAGE_SIZE = 20;
-export type PapersQuery = { q: string; year: string; theme: string; sort: string; page: string };
+export type PapersQuery = { q: string; year: string; theme: string; format: string; sort: string; page: string };
 export type PapersView = {
-  q: string; year: string; theme: string; sortParam: string; sort: "newest" | "poster"; hasPosters: boolean;
+  q: string; year: string; theme: string; format: string; sortParam: string; sort: "newest" | "poster"; hasPosters: boolean;
   rows: PaperItem[]; terms: string[]; total: number; matched: number; current: number; pages: number;
   years: { year: number; count: number }[]; allCount: number; themes: { slug: string; label: string; count: number }[];
+  formats: { value: string; label: string; count: number }[];
 };
 
 /** Everything the Papers page shows for one URL: the page of rows, the counts on each control and pagination. */
@@ -157,28 +166,30 @@ export function papersView(index: SearchIndex, query: Partial<PapersQuery>): Pap
   const year = years.map(String).includes(query.year || "") ? query.year! : "";
   const themes = themeTopicsIn(index.topics);
   const theme = themes.find((topic) => topic.slug === query.theme);
+  const format = PAPER_FORMATS.some((item) => item.value === query.format) ? query.format! : "";
   const hasPosters = Boolean(year) && index.papers.some((entry) => String(entry.year) === year && entry.poster);
   // Within one meeting, poster order matches the printed programme; across meetings, newest first.
   const sort = hasPosters && query.sort !== "newest" ? "poster" : "newest";
 
-  const results = searchPapers(index, q, { year, themes: theme ? [theme.slug] : [] }, q && sort === "newest" ? "relevance" : "newest").map(({ entry }) => entry);
+  const results = searchPapers(index, q, { year, themes: theme ? [theme.slug] : [], format }, q && sort === "newest" ? "relevance" : "newest").map(({ entry }) => entry);
   if (sort === "poster") results.sort(byPoster);
   // A search keeps its best-match order.
   if (!q || sort === "poster") results.sort(proceedingsFirst);
 
   // Counts on each control reflect the other active filters.
   const yearCounts = new Map<number, number>();
-  for (const { entry } of searchPapers(index, q, { themes: theme ? [theme.slug] : [] })) yearCounts.set(entry.year, (yearCounts.get(entry.year) || 0) + 1);
+  for (const { entry } of searchPapers(index, q, { themes: theme ? [theme.slug] : [], format })) yearCounts.set(entry.year, (yearCounts.get(entry.year) || 0) + 1);
   const pages = Math.max(1, Math.ceil(results.length / PAPERS_PAGE_SIZE));
   const current = Math.min(Math.max(1, Number.parseInt(query.page || "", 10) || 1), pages);
   const terms = searchTerms(q);
   return {
-    q, year, theme: theme?.slug || "", sortParam: query.sort === "newest" ? "newest" : "", sort, hasPosters,
+    q, year, theme: theme?.slug || "", format, sortParam: query.sort === "newest" ? "newest" : "", sort, hasPosters,
     rows: results.slice((current - 1) * PAPERS_PAGE_SIZE, current * PAPERS_PAGE_SIZE).map((entry) => paperItem(index, entry, terms)),
     terms, total: index.papers.length, matched: results.length, current, pages,
     years: years.map((option) => ({ year: option, count: yearCounts.get(option) || 0 })),
     allCount: [...yearCounts.values()].reduce((sum, count) => sum + count, 0),
-    themes: themes.map((topic) => ({ slug: topic.slug, label: topic.label, count: searchPapers(index, q, { year, themes: [topic.slug] }).length })),
+    themes: themes.map((topic) => ({ slug: topic.slug, label: topic.label, count: searchPapers(index, q, { year, themes: [topic.slug], format }).length })),
+    formats: PAPER_FORMATS.map((item) => ({ ...item, count: searchPapers(index, q, { year, themes: theme ? [theme.slug] : [], format: item.value }).length })),
   };
 }
 

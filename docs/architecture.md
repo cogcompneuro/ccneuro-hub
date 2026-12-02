@@ -26,7 +26,7 @@ Nothing runs on a server. The site is plain HTML, CSS, JavaScript and JSON, so a
 | `paper-map.json` | `pipeline.paper_map` | The paper map: every paper placed with t-SNE, with shared-author and similar-paper links |
 | `gacs.json` | `pipeline.gacs` | GACs from the official GAC site: teams, summaries, proposals, recordings, papers |
 | `talks.json` | `pipeline.talks` | Keynotes, tutorials and contributed talks, their recordings, and the paper each contributed talk presents |
-| `bcom-resources.json` | Edited by hand | The Resources page and labs' joining pages, copied from BCOM's public list |
+| `bcom-resources.json` | Edited by hand | Courses, guides and labs' joining pages copied from BCOM's public list, for the Resources and Careers pages (parked in `src/app/_parked/`, not on the site) |
 
 How the main steps work:
 
@@ -51,7 +51,7 @@ The site is a Next.js app exported as static files (`output: "export"` in `apps/
 - `src/lib/search-index.ts` builds compact index files, published as `/data/papers.json`, `people.json`, `topics.json`, `talks.json` and `abstracts.json` by the route handlers in `src/app/data/`. The maps are published the same way as `map-people.json` and `map-papers.json`.
 - `src/lib/use-index.ts` fetches those files the first time a page needs them, and only the parts it needs. For example, abstracts load only when there is text to search.
 
-Pages that read the query string (`?q=`, `?year=`, `?theme=`, `?page=`) render their default view at build time, then recompute in the browser when the URL asks for something else. Each URL still shows the same thing it would have on a server, so links stay shareable. Tabs whose content is already on the page (GACs by year, Resources by kind) just show or hide sections (`src/app/components/ParamTabs.tsx`). Each meeting's talks have their own page (`/talks/2025/`).
+Pages that read the query string (`?q=`, `?year=`, `?theme=`, `?format=`, `?page=`) render their default view at build time, then recompute in the browser when the URL asks for something else. Each URL still shows the same thing it would have on a server, so links stay shareable. Search fields filter as the reader types (`src/app/components/SearchInput.tsx`), updating the URL in place. Tabs whose content is already on the page (GACs by year) just show or hide sections (`src/app/components/ParamTabs.tsx`). Each meeting's talks have their own page (`/talks/2025/`).
 
 **Saved items** are stored in the reader's browser (`src/lib/library.ts`, under `localStorage`), as a list of ids. The Saved page turns them into cards using the published index.
 
@@ -59,8 +59,9 @@ Pages that read the query string (`?q=`, `?year=`, `?theme=`, `?page=`) render t
 
 **Look and branding** follow ccneuro.org:
 - **Logo:** `src/assets/ccn-logo.svg` is CCN's official mark, which also serves as the browser-tab icon (`src/app/icon.svg`). `src/assets/ccn-wordmark.svg` holds the "CCN" letters from CCN's official lockup.
+- **One stylesheet:** `src/app/system.css` holds every style. Its first block defines the tokens the rest uses: the page column every page sits in (`--page-width`), a type scale (`--text-3xs` to `--text-display`), letter-spacing (`--tracking-*`), section spacing (`--space-section`), radii (`--radius-control` for buttons and inputs, `--radius-content` for cards and panels), control heights (`--control` for buttons and tabs, `--control-field` for inputs) and card surfaces (`--card-border`, `--shadow-card`). New styles should use these rather than new values.
 - **Fonts:** Inter, self-hosted at build time.
-- **Colours:** CCN's warm off-white, near-black and teal. They are set as variables in `src/app/interface.css` and at the top of `src/app/system.css`. `system.css` also sets the dark theme from CCN's dark grey and tan.
+- **Colours:** CCN's warm off-white, near-black and teal, set as variables at the top of `system.css`. Cards and panels are solid white with a hairline border on the off-white page. `system.css` also sets the dark theme from CCN's dark grey and tan.
 - **Dotted net:** the home page's dotted net (`src/app/components/HeroDots.tsx`) follows the one on CCN's home page.
 
 The 16 theme colours in `src/lib/taxonomy.ts` are separate and carry meaning on charts and maps, so they don't follow the brand.

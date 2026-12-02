@@ -35,10 +35,12 @@ export default function Trends() {
   const gapNote = gapYears.map((year) => `${year}: ${meetingsWithoutPapers[year]}.`).join(" ");
 
   return <div className="shell page-section trends-page">
-    <header className="page-intro">
-      <h1>Field trends</h1>
-      <p>How CCN and its themes have changed across {years.length} meetings.</p>
-    </header>
+    <div className="page-head">
+      <header className="page-intro">
+        <h1>Field trends</h1>
+        <p>How CCN and its themes have changed across {years.length} meetings.</p>
+      </header>
+    </div>
 
     <section className="glass-panel growth-panel" aria-labelledby="growth-heading">
       <div className="panel-head"><h2 className="panel-title" id="growth-heading">CCN over the years</h2><span className="growth-range">{years[0]}–{years.at(-1)}</span></div>

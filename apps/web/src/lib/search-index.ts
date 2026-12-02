@@ -13,6 +13,7 @@ export function paperEntry(paper: Paper): PaperEntry {
   return {
     id: paper.id, title: paper.title, year: paper.year, poster: paper.poster_number || null,
     ...(paper.paper_format === "proceedings" ? { proceedings: true } : {}),
+    ...(paper.paper_format === "extended_abstract" ? { extendedAbstract: true } : {}),
     ...(paper.full_text_url ? { fullText: paper.full_text_url } : {}),
     ...(source ? { source } : {}),
     authors: paper.authors.map((author) => [author.name, researcherForCredit(author)?.id ?? null]),

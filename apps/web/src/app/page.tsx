@@ -1,6 +1,7 @@
 import Link from "@/app/components/SiteLink";
-import { openDeadlines, papers, researchers, upcomingMeeting, years } from "@/lib/data";
+import { openDeadlines, papers, pastMeetings, pastMeetingsArchiveUrl, researchers, upcomingMeeting, years } from "@/lib/data";
 import { featuredPapers, featuredPeople, homeYear, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme } from "@/lib/home";
+import CityIcon from "./components/CityIcon";
 import FieldVenn from "./components/FieldVenn";
 import HeroDots from "./components/HeroDots";
 import HomeSearch from "./components/HomeSearch";
@@ -26,7 +27,8 @@ function authorLine(names: string[]) {
 const chip = (color: string) => ({ "--chip-color": color }) as React.CSSProperties;
 
 export default function Home() {
-  const nextDeadline = [...openDeadlines("paper"), ...openDeadlines("gac")].sort((a, b) => a.date.localeCompare(b.date))[0];
+  // Every open deadline of the next meeting, papers and GACs together, soonest first.
+  const deadlines = [...openDeadlines("paper"), ...openDeadlines("gac")].sort((a, b) => a.date.localeCompare(b.date));
   return <>
     <section className="home-hero shell">
       {/* One compact centred column: the promise and the search, over ccneuro.org's dotted net. */}
@@ -70,23 +72,6 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="home-section home-reveal shell" aria-labelledby="people-heading">
-      <header className="home-section-head">
-        <h2 id="people-heading">Discover researchers</h2>
-        <Link href="/map">Open the research map<span aria-hidden="true"> →</span></Link>
-      </header>
-      <p className="home-section-note">Most papers in each leading theme, CCN {peopleSpan}.</p>
-      <ul className="home-people">{featuredPeople.map(({ researcher, theme, count }) => <li key={researcher.id}>
-        <ResearcherAvatar name={researcher.name}/>
-        <div>
-          <Link href={`/researchers/${researcher.id}`}>{researcher.name}</Link>
-          {researcher.affiliations[0] && <small>{researcher.affiliations[0].affiliation}</small>}
-          <p><i className="chip-dot" style={chip(theme.color)} aria-hidden="true"/>{count} in {shortTheme(theme.label)}</p>
-        </div>
-      </li>)}</ul>
-      <Link className="home-more" href="/researchers">All {researchers.length.toLocaleString()} researchers<span aria-hidden="true"> →</span></Link>
-    </section>
-
     <section className="home-section home-community home-reveal shell" aria-labelledby="community-heading">
       <header className="home-section-head"><h2 id="community-heading">Meeting &amp; talks</h2></header>
       <div className="home-community-grid">
@@ -102,10 +87,44 @@ export default function Home() {
           <span className="home-kicker">Next meeting</span>
           <strong>{upcomingMeeting.name}</strong>
           <span>{upcomingMeeting.place} · {meetingDays(upcomingMeeting.start, upcomingMeeting.end)}</span>
-          {nextDeadline && <small>Next deadline: {nextDeadline.label}, {shortDate.format(date(nextDeadline.date))}</small>}
+          {deadlines.length > 0 && <ol className="home-meeting-deadlines" aria-label="Deadlines, end of day anywhere on Earth">{deadlines.map((item) => <li key={`${item.date}-${item.label}`}>
+            <time dateTime={item.date}>{shortDate.format(date(item.date))}</time><span>{item.label}</span>
+          </li>)}</ol>}
           <span className="home-meeting-link">ccneuro.org<span aria-hidden="true"> ↗</span><span className="sr-only"> (new tab)</span></span>
         </a>}
       </div>
+    </section>
+
+    <section className="home-section home-reveal shell" aria-labelledby="people-heading">
+      <header className="home-section-head">
+        <h2 id="people-heading">Discover researchers</h2>
+        <Link href="/map?view=people">Open the research map<span aria-hidden="true"> →</span></Link>
+      </header>
+      <p className="home-section-note">Most papers in each leading theme, CCN {peopleSpan}.</p>
+      <ul className="home-people">{featuredPeople.map(({ researcher, theme, count }) => <li key={researcher.id}>
+        <ResearcherAvatar name={researcher.name}/>
+        <div>
+          <Link href={`/researchers/${researcher.id}`}>{researcher.name}</Link>
+          {researcher.affiliations[0] && <small>{researcher.affiliations[0].affiliation}</small>}
+          <p><i className="chip-dot" style={chip(theme.color)} aria-hidden="true"/>{count} in {shortTheme(theme.label)}</p>
+        </div>
+      </li>)}</ul>
+      <Link className="home-more" href="/researchers">All {researchers.length.toLocaleString()} researchers<span aria-hidden="true"> →</span></Link>
+    </section>
+
+    {/* Every past meeting's own site, newest first, each with a landmark of its city. */}
+    <section className="home-section home-past home-reveal shell" aria-labelledby="past-heading">
+      <header className="home-section-head">
+        <h2 id="past-heading">Past meetings</h2>
+        <a href={pastMeetingsArchiveUrl} target="_blank" rel="noreferrer">All past CCN sites<span aria-hidden="true"> ↗</span><span className="sr-only"> (ccneuro.org, new tab)</span></a>
+      </header>
+      <ul className="home-past-list">{pastMeetings.map((meeting) => <li key={meeting.year}>
+        <a href={meeting.url} target="_blank" rel="noreferrer" title={`CCN ${meeting.year}: ${meeting.city === "Online" ? "" : `${meeting.city}, `}${meeting.detail}`}>
+          <CityIcon icon={meeting.icon}/>
+          <strong>CCN {meeting.year}</strong><small>{meeting.city}</small>
+          <span className="sr-only">, {meeting.detail} (meeting website, new tab)</span>
+        </a>
+      </li>)}</ul>
     </section>
   </>;
 }

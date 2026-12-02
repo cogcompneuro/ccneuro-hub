@@ -43,6 +43,13 @@ test("a meeting's papers list proceedings first, then in poster order", () => {
   assert.equal(view.allCount, 4);
 });
 
+test("papers filter by CCN's format labels", () => {
+  const view = papersView({ ...index, papers: [...index.papers, paper("p5", "A short abstract", 2025, { extendedAbstract: true })] }, { format: "abstract" });
+  assert.deepEqual(view.rows.map((row) => row.id), ["p5"]);
+  assert.deepEqual(view.formats.map((item) => [item.value, item.count]), [["proceedings", 1], ["abstract", 1]]);
+  assert.deepEqual(searchPapers(index, "", { format: "proceedings" }).map(({ entry }) => entry.id), ["p2"]);
+});
+
 test("people: name matches first, then by matching papers", () => {
   assert.deepEqual(searchPeople(index, "lovelace").map(({ person, reason }) => [person.id, reason]), [["ada", "Name match"]]);
   assert.deepEqual(searchPeople(index, "visual cortex").map(({ person }) => person.id), ["grace"]);

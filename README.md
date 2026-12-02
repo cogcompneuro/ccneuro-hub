@@ -10,14 +10,12 @@ Everything on the site comes from CCN's own published pages: the yearly paper ar
 |---|---|
 | **Home** | Search across everything, a Venn of how papers draw on cognitive science, neuroscience and AI, a slowly scrolling selection of papers from across the themes, and the next meeting. |
 | **People** | A profile for each of 5,912 researchers, grouped from published author names: their papers, themes, talks, GACs, coauthors and similar researchers. |
-| **Research map** | Researchers (or papers) placed so that similar work sits close together. Every dot is the same colour; choosing a theme shades each dot by how closely it aligns with that theme. |
-| **Papers** | All 2,916 papers, by meeting, theme or text, with citations in APA, BibTeX and RIS. From 2025, CCN's 8-page proceedings papers are labelled, listed first and linked to their full text. |
+| **Research map** | Papers (or researchers) placed so that similar work sits close together. Every dot is the same colour; choosing a theme shades each dot by how closely it aligns with that theme. |
+| **Papers** | All 2,916 papers, by meeting, theme, format or text, with citations in APA, BibTeX and RIS. From 2025, CCN labels each paper as an 8-page proceedings paper or a 2-page extended abstract; proceedings papers are listed first and linked to their full text. |
 | **Topics** | 16 research themes and their finer topics, each with its papers, most active researchers and trend over time. |
 | **Field trends** | How CCN and its themes have grown and shifted since 2017. |
 | **Talks** | Each meeting's keynotes, tutorials and contributed talks, with the recordings CCN published. Contributed talks link to the paper they present. |
 | **GACs** | All 23 GACs from 2020 on, with an explanation of what a GAC is, full teams, proposals, recordings and position papers. |
-| **Resources** | Courses, books and graduate-school application guides, gathered from BCOM. |
-| **Careers** | Find researchers by research interest, and labs' own pages about joining. |
 | **Saved** | A personal reading list of papers, talks and people, kept in the reader's browser. |
 
 Search finds papers, people, topics and talks from one box, with suggestions as you type.
@@ -29,7 +27,6 @@ Search finds papers, people, topics and talks from one box, with suggestions as 
 | Papers, authors, affiliations, abstracts | Official CCN paper archives (`20XX.ccneuro.org`) | 2017–2019, 2022–2026 |
 | Talks and recordings | Official meeting sites; recordings only where CCN published them | 2017–2019, 2021–2026 |
 | GACs | Official CCN GAC site (`gac.ccneuro.org`) | 2020–2026 |
-| Resources and lab joining pages | BCOM's public resource list | — |
 
 CCN 2020 was postponed and CCN 2021 ran online without a paper track, so those years have talks and GACs but no papers.
 
@@ -86,7 +83,7 @@ pip install -e './pipeline[discovery,scrape]'
 
 ```text
 apps/web/            The website (Next.js, exported as static files)
-  src/app/           Pages and components
+  src/app/           Pages and components (src/app/_parked/ holds pages kept off the site)
   src/lib/           Data loading, search, citations, taxonomy
   src/data/          The data files the site is built from (written by the pipeline)
 pipeline/            Python collectors, tagging, researcher grouping and maps
