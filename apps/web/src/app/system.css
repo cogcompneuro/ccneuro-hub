@@ -402,6 +402,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 .profile-hero-actions { align-self: start; }
 .saved-library { display: grid; gap: 16px; }
 .saved-section { margin-top: 16px; }
+/* The library is a grid with its own gaps, so its page head needs less space under it than elsewhere. */
+:root .saved-library > .page-head { margin-bottom: 8px; }
 .saved-filter button { display: inline-flex; min-height: var(--control); align-items: center; gap: 6px; border: 0; border-radius: var(--radius-control); padding: 0 12px; color: var(--ink-soft); background: transparent; font-size: var(--text-sm); font-weight: 500; }
 .saved-filter button:hover, .saved-filter button.active { color: var(--ink); }
 .saved-filter button:disabled { color: #a39a8f; cursor: default; }
@@ -1302,10 +1304,11 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 
 
 /* ---------- Search: the home search box, then results in the same rows as Papers, People and Topics ---------- */
-:root .search-intro { margin-bottom: 20px; }
-:root .search-box { max-width: 860px; margin-bottom: 16px; }
 :root .search-box .home-search-box { margin-top: 0; }
-:root .search-scopes { display: inline-flex; margin: 0 0 24px; }
+/* In the page head the search field is the column's width and a little slimmer than the home page's. */
+:root .search-box .home-search-field { padding: 4px 4px 4px 14px; box-shadow: var(--shadow-card); }
+:root .search-box .home-search-field input { height: 38px; font-size: var(--text-base); }
+:root .search-box .home-search-field button { min-height: var(--control); }
 :root .search-page .search-section + .search-section { margin-top: 40px; }
 :root .search-page .section-head { margin-bottom: 12px; }
 :root .search-label { margin: 32px 0 12px; color: var(--muted); font-family: var(--font-display); font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
@@ -1324,8 +1327,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .search-topics a:hover { border-color: var(--blue); color: var(--blue); }
 :root .search-topics small { color: var(--muted); font-size: var(--text-2xs); font-weight: 500; font-variant-numeric: tabular-nums; }
 
-:root .search-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 12px; }
-:root .search-filter .segmented-small { margin-left: auto; }
+:root .search-filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 16px; }
 :root .search-count { margin: 0 0 12px; color: var(--muted); font-size: var(--text-sm); }
 :root .search-count a { color: var(--blue); font-weight: 600; }
 
@@ -1340,10 +1342,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root[data-theme="dark"] .search-entries a:hover { border-color: rgba(255,255,255,.16); box-shadow: var(--shadow-card-hover); }
 @media (max-width: 1000px) { :root .search-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-  :root .search-scopes { display: flex; overflow-x: auto; margin-bottom: 24px; }
   :root .search-entries { gap: 10px; }
   :root .search-entries a { padding: 16px; }
-  :root .search-filter .segmented-small { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { :root .search-entries a, :root .search-entries a:hover { transform: none; transition: none; } }
 
@@ -1718,6 +1718,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .about-copy h2 { margin: 0 0 12px; font-size: var(--text-xl); }
 :root .about-copy p { margin: 0; color: var(--ink-soft); font-size: var(--text-md); line-height: 1.65; }
 :root .about-copy p + p { margin-top: 12px; }
+:root .about-copy .about-note { color: var(--muted); font-size: var(--text-sm); }
 :root .about-copy a { color: var(--blue); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--blue) 35%, transparent); text-underline-offset: 3px; }
 :root .about-copy a:hover { text-decoration-color: currentColor; }
 /* The archive in numbers, as cards like the rest of the site. */

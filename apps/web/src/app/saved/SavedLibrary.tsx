@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/app/components/SiteLink";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import GlassTrack from "@/app/components/GlassTrack";
 import Chip from "@/app/components/Chip";
 import type { CardTheme } from "@/app/components/PaperCardView";
@@ -52,7 +52,8 @@ function titleOf(entry: Resolved | undefined) {
   return entry.data.name;
 }
 
-export default function SavedLibrary() {
+/** The saved page below its title: `intro` heads it, with the type tabs under it once something is saved. */
+export default function SavedLibrary({ intro }: { intro: ReactNode }) {
   const items = useLibrary();
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const [filter, setFilter] = useState<SavedKind | "all">("all");
@@ -82,8 +83,9 @@ export default function SavedLibrary() {
   const shown = useMemo(() => items.filter((item) => resolved.get(keyOf(item))?.kind !== "missing"), [items, resolved]);
   const counts = useMemo(() => Object.fromEntries(sections.map(({ kind }) => [kind, shown.filter((item) => item.kind === kind).length])) as Record<SavedKind, number>, [shown]);
 
-  if (!hydrated) return <div className="saved-loading" aria-busy="true"/>;
+  if (!hydrated) return <><div className="page-head">{intro}</div><div className="saved-loading" aria-busy="true"/></>;
   if (!items.length) return <>
+    <div className="page-head">{intro}</div>
     <div className="empty-state saved-empty">
       <h2>Nothing saved yet</h2>
       <p>Use <strong>Save</strong> on any paper, talk or researcher profile to keep it here.</p>
@@ -93,8 +95,9 @@ export default function SavedLibrary() {
   </>;
 
   return <div className="saved-library">
-    <div className="saved-toolbar">
-      <GlassTrack className="segmented saved-filter" label="Show">
+    <div className="page-head">
+      {intro}
+      <GlassTrack className="segmented page-tabs saved-filter" label="Show">
         <button type="button" className={filter === "all" ? "active" : undefined} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All <small>{shown.length}</small></button>
         {sections.map(({ kind, label }) => <button key={kind} type="button" className={filter === kind ? "active" : undefined} aria-pressed={filter === kind}
           disabled={!counts[kind]} onClick={() => setFilter(kind)}>{label} <small>{counts[kind]}</small></button>)}

@@ -66,14 +66,14 @@ function Results({ index, params, hints }: { index: SearchIndex; params: Params;
   const themeCount = (slug: string) => searchPapers(index, q, { year, themes: [slug] }).length;
   const personRow = ({ person, reason }: (typeof people)[number]) => <PersonRow key={person.id} person={person} color={topicColorIn(index.topics, person.themes[0]?.[0] || "")} detail={reason}/>;
 
-  return <Page q={q} scope={scope === "all" ? undefined : scope} hints={hints} summary={total ? `${[["paper", counts.papers], ["person", counts.people], ["topic", counts.topics], ["talk", counts.talks]]
-      .filter(([, count]) => count).map(([noun, count]) => `${count!.toLocaleString()} ${count === 1 ? noun : noun === "person" ? "people" : `${noun}s`}`).join(" · ")} for “${q}”` : `Nothing matches “${q}”.`}>
+  const tabs = <GlassTrack as="nav" className="segmented page-tabs search-scopes" label="Result type">
+    {scopes.map(({ value, label }) => <Link key={value} href={href({ type: value === "all" ? undefined : value, page: undefined })} aria-current={scope === value ? "page" : undefined}>
+      {label}{counts[value] !== null && <small>{counts[value]!.toLocaleString()}</small>}
+    </Link>)}
+  </GlassTrack>;
 
-    <GlassTrack as="nav" className="segmented search-scopes" label="Result type">
-      {scopes.map(({ value, label }) => <Link key={value} href={href({ type: value === "all" ? undefined : value, page: undefined })} aria-current={scope === value ? "page" : undefined}>
-        {label}{counts[value] !== null && <small>{counts[value]!.toLocaleString()}</small>}
-      </Link>)}
-    </GlassTrack>
+  return <Page q={q} scope={scope === "all" ? undefined : scope} hints={hints} tabs={tabs} summary={total ? `${[["paper", counts.papers], ["person", counts.people], ["topic", counts.topics], ["talk", counts.talks]]
+      .filter(([, count]) => count).map(([noun, count]) => `${count!.toLocaleString()} ${count === 1 ? noun : noun === "person" ? "people" : `${noun}s`}`).join(" · ")} for “${q}”` : `Nothing matches “${q}”.`}>
 
     {scope === "all" && (total ? <div className="search-all">
       {topicResults.length > 0 && <section className="search-section" aria-labelledby="topics-heading">
@@ -97,7 +97,7 @@ function Results({ index, params, hints }: { index: SearchIndex; params: Params;
     {scope === "papers" && (() => {
       const { current, pages, start } = page(PAGE_SIZE.papers, paperResults.length);
       return <>
-        <QueryForm key={`${year}|${theme?.slug}`} className="search-filter" path="/search">
+        <QueryForm key={`${year}|${theme?.slug}`} className="page-search search-filter" path="/search">
           <input type="hidden" name="q" value={q}/><input type="hidden" name="type" value="papers"/>
           {sort === "newest" && <input type="hidden" name="sort" value="newest"/>}
           <AutoSubmitSelect name="year" label="Meeting" value={year} options={[
@@ -145,11 +145,15 @@ type Props = { hints: Hint[]; idle: ReactNode };
 
 const IDLE = "Papers, people, topics and talks from every CCN meeting.";
 
-function Page({ q, scope, hints, summary, children }: { q: string; scope?: string; hints: Hint[]; summary: string; children?: ReactNode }) {
+/** The page head as on every list page (title, line, the search field, then result types), then the results. */
+function Page({ q, scope, hints, summary, tabs, children }: { q: string; scope?: string; hints: Hint[]; summary: string; tabs?: ReactNode; children?: ReactNode }) {
   return <>
-    <header className="page-intro search-intro"><h1>Search</h1><p>{summary}</p></header>
-    <div className="search-box">
-      <HomeSearch key={q} defaultQuery={q} scope={scope} hints={q ? [] : hints}/>
+    <div className="page-head">
+      <header className="page-intro"><h1>Search</h1><p>{summary}</p></header>
+      <div className="search-box">
+        <HomeSearch key={q} defaultQuery={q} scope={scope} hints={q ? [] : hints}/>
+      </div>
+      {tabs}
     </div>
     {children}
   </>;
