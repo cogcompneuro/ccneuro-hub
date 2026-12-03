@@ -1,7 +1,11 @@
-"""Keynotes, tutorials and talks from official CCN meeting pages.
+"""Keynotes, tutorials, events and talks from official CCN meeting pages.
 
 Every meeting site uses a different template, so each format has a small
-parser. Recording links are only taken from what the official CCN pages
+parser. Each talk keeps the name CCN gave its format that year (`format`:
+"Keynote & Fireside Chat", "Challenges and Controversies", "Community Event"),
+taken from the page that is authoritative for that year: the videos pages
+(2017-2019), the technical programme (2021-2023) or the schedule of events
+(2024-2026). Recording links are only taken from what the official CCN pages
 publish (per-talk YouTube embeds, Panopto links, per-session video pages, or a
 meeting playlist). Contributed talks come from each meeting's own session
 pages, which name the paper behind every talk.
@@ -25,7 +29,7 @@ from ..models import Author, Talk
 from ..normalize import clean, stable_id
 from .ccn_direct import split_legacy_authors
 
-PARSER_VERSION = "ccn-talks/v2"
+PARSER_VERSION = "ccn-talks/v3"
 YOUTUBE_ID = re.compile(r"(?:youtube\.com/(?:watch\?v=|embed/)|youtu\.be/)([\w-]{11})")
 PLAYLIST = re.compile(r"https?://(?:www\.)?youtube\.com/playlist\?list=([\w-]+)")
 KEYNOTE_PAGE = re.compile(r"/keynote-(?!lectures|tutorial|s-tutorials|and-tutorials)[a-z-]+/?$")
@@ -45,8 +49,14 @@ def _text(node) -> str:
     return clean(node.get_text(" ", strip=True)) if node else ""
 
 
+# The section each kind of talk sits in on a meeting's page, in order.
+KIND_ORDER = ["keynote", "tutorial", "event", "contributed", "talk"]
+DEFAULT_FORMAT = {"keynote": "Keynote", "tutorial": "Tutorial"}
+
+
 def _talk(year: int, kind: str, title: str | None, speakers: list[Author], source_url: str, retrieved_at: str, **extra) -> Talk:
     key = re.sub(r"\s+", "-", fold(title or " ".join(author.name for author in speakers) or kind).strip())[:80]
+    extra.setdefault("format", DEFAULT_FORMAT.get(kind))
     return Talk(id=stable_id("ccn_talk", f"{year}:{kind}:{key}"), year=year, kind=kind,
                 title=clean(title) or None, speakers=speakers, source_url=source_url, retrieved_at=retrieved_at, **extra)
 
@@ -73,6 +83,11 @@ def _authors_line(node) -> list[str]:
     text = re.sub(r"\([^)]*@[^)]*\)|\([^)]*\[at\][^)]*\)", "", _text(node))
     text = re.sub(r"^Talk \d+,\s*[\d:]+\s*[ap]m\s*[–-]\s*", "", text.split(";")[0], flags=re.I)
     return [clean(name) for name in text.split(",") if clean(name)]
+
+
+def _names(text: str) -> list[Author]:
+    """"Sam Gershman and Anne Collins", "Hyo Gweon, Dan Yamins, Jack Gallant", "Jorge Mejias & Francisco Pascoa"."""
+    return [Author(clean(name)) for name in re.split(r",\s*|\s+(?:and|&)\s+", text) if clean(name)]
 
 
 def contributed_session_links(raw: bytes, base_url: str) -> list[str]:
@@ -188,13 +203,20 @@ def parse_videos_page(raw: bytes, year: int, url: str, stamp: str = "") -> list[
         title = re.sub(rf"^CCN\s*{year}\s*:?\s*", "", heading)
         keynote = re.match(r"^Keynote\s*:\s*(.+)$", title, re.I)
         tutorial = re.match(r"^T-\w+\s*[:-]\s*(.*?)(?:\s+-\s+(.+))?$", title)
+        # Special events: "SE-CC: Challenges and Controversies - Hyo Gweon, Dan Yamins" (2018), "Challenges and Controversies: The Free Energy Principle" (2019).
+        special = re.match(r"^SE-\w+\s*:\s*(.+?)(?:\s+-\s+(.+))?$", title) or re.match(r"^(Challenges and Controversies)\b", title)
         quoted = re.match(r'^([A-Z][^"“:]+?)\s+["“](.+?)["”]?$', title)  # 2019: Speaker "Talk title"
+        fmt = None
         if keynote:
             speakers, title = [Author(clean(keynote.group(1)))], None
         elif tutorial:
             kind = "tutorial"
-            speakers = [Author(clean(tutorial.group(2)))] if tutorial.group(2) else []
+            speakers = _names(tutorial.group(2)) if tutorial.group(2) else []
             title = f"Tutorial: {clean(tutorial.group(1))}"
+        elif special:
+            kind, fmt = "event", clean(special.group(1))
+            speakers = _names(special.group(2)) if special.re.groups > 1 and special.group(2) else []
+            title = fmt if special.re.groups > 1 else title
         elif quoted and kind == "talk" and _looks_like_name(quoted.group(1)):
             kind, speakers, title = "keynote", [Author(clean(quoted.group(1)))], clean(quoted.group(2))
         else:
@@ -202,12 +224,16 @@ def parse_videos_page(raw: bytes, year: int, url: str, stamp: str = "") -> list[
             byline = item.select_one(".media-body p")
             speakers = split_legacy_authors(_text(byline)) if byline else []
         talks.append(_talk(year, kind, title, speakers, url, stamp, recording_url=_youtube(match.group(1)),
-                           recording_host="youtube", recording_source="ccn_site"))
+                           recording_host="youtube", recording_source="ccn_site", **({"format": fmt} if fmt else {})))
     return talks
 
 
 def parse_speaker_list(raw: bytes, year: int, url: str, stamp: str = "") -> list[Talk]:
-    """2018/2019 'Confirmed speakers': section headings, then name (h3) + affiliation (h4)."""
+    """2018/2019 'Confirmed speakers': section headings, then name (h3) + affiliation (h4).
+
+    Only the keynote section becomes talks. "Tutorial and Special Event Speakers" mixes tutorial speakers with the
+    panel of a special event and does not say who did which, so those names only lend their affiliations
+    (speaker_affiliations) to the recorded tutorials and events on the videos page."""
     talks, section = [], None
     headings = _soup(raw).find_all(["h2", "h3", "h4"])
     for index, heading in enumerate(headings):
@@ -217,8 +243,8 @@ def parse_speaker_list(raw: bytes, year: int, url: str, stamp: str = "") -> list
         if not is_name:
             if re.search(r"keynote", text, re.I):
                 section = "keynote"
-            elif re.search(r"tutorial", text, re.I):
-                section = "tutorial"
+            elif re.search(r"tutorial|special event", text, re.I):
+                section = None
             elif heading.name in {"h2", "h3"} and section and not re.search(r"\d{4}", text):
                 section = None if re.search(r"breakout|organi[sz]er|committee|panel", text, re.I) else section
             continue
@@ -227,19 +253,168 @@ def parse_speaker_list(raw: bytes, year: int, url: str, stamp: str = "") -> list
     return talks
 
 
-def parse_2017_program(raw: bytes, url: str, stamp: str = "") -> list[Talk]:
-    """2017 program: keynotes and tutorials appear as schedule lines."""
-    text = _text(_soup(raw))
-    talks = []
-    session = re.search(r"Keynote Session(.+?)Panel Discussion", text)
-    for discipline, name in re.findall(r"(Cognitive Science|Computational Neuroscience|Artificial Intelligence):\s*([A-Z][^0-9:]+?)\s+\d{1,2}:\d{2}", session.group(1) if session else ""):
-        talks.append(_talk(2017, "keynote", None, [Author(clean(name))], url, stamp, session=f"Keynote session: {discipline}", page_url=url))
-    for name in re.findall(r"Keynote \d+:\s*([A-Z][^0-9:]+?)\s+\d{1,2}:\d{2}", text):
-        talks.append(_talk(2017, "keynote", None, [Author(clean(name))], url, stamp, page_url=url))
-    tutorial = re.search(r"Tutorial Talks(.+?)Lunch", text)
-    for discipline, name in re.findall(r"(Cognitive Science|Computational Neuroscience|Artificial Intelligence):\s*([A-Z][^0-9:]+?)\s+\d{1,2}:\d{2}", tutorial.group(1) if tutorial else ""):
-        talks.append(_talk(2017, "tutorial", None, [Author(clean(name))], url, stamp, session=f"Tutorial: {discipline}", page_url=url))
+def speaker_affiliations(raw: bytes) -> dict[str, str]:
+    """Every name (h3) and affiliation (h4) on a 'Confirmed speakers' page, by folded name."""
+    headings = _soup(raw).find_all(["h3", "h4"])
+    return {fold(_text(name)).strip(): _text(place) for name, place in zip(headings, headings[1:])
+            if name.name == "h3" and place.name == "h4" and _text(place)}
+
+
+def _people(line: str) -> list[Author]:
+    """"Josh Tenenbaum, Massachusetts Institute of Technology" or "Matthew Ricci & Junkyung Kim, Brown University"."""
+    line = re.sub(r"^Moderator:\s*", "", line).strip()
+    names, _, affiliation = line.partition(",")
+    return [Author(clean(name), affiliation=clean(affiliation) or None) for name in re.split(r"\s+&\s+", names) if clean(name)]
+
+
+def parse_2017_videos(raw: bytes, url: str, stamp: str = "") -> list[Talk]:
+    """2017 'CCN 2017 Videos' page: the whole programme in order. Section lines ("Keynote 3", "Tutorial talks",
+    "Contributed Talks: Sensation & Perception", "Closing Keynote Debate: ..."), an optional italic part
+    ("Cognitive Science:", "Panel Discussion:"), a video link, then "Title<br>Name, Affiliation" (a panel lists
+    only people). Talks without a video (Nicole Rust, Yael Niv, Birte Forstmann) are kept without a recording."""
+    soup = _soup(raw)
+    start = next((node for node in soup.find_all("p") if re.match(r"Wednesday, September 6", _text(node))), None)
+    section = part = video = None
+    talks: list[Talk] = []
+    for node in start.find_all_next("p") if start else []:
+        if re.match(r"(Mon|Tues|Wednes|Thurs|Fri)day,", _text(node)) or "Dreambox" in _text(node):
+            continue
+        heading = node if "style3" in (node.get("class") or []) else node.find("strong") or node.find("span", class_="style3")
+        if heading and not node.find("a", href=YOUTUBE_ID) and _text(heading) == _text(node):
+            section, part = _text(heading).rstrip(": "), None
+            continue
+        emphasis = node.find("em")
+        if emphasis:
+            part = _text(emphasis).rstrip(": ")
+            emphasis.extract()
+        link = node.find("a", href=YOUTUBE_ID)
+        if link:
+            video = _recording(link["href"])[0]
+            link.extract()
+        lines = [clean(line) for line in node.get_text("\n").split("\n") if clean(line)]
+        if not lines or not section or re.match(r"^(Welcome|Closing)$", section):
+            continue
+        panel = part == "Panel Discussion"
+        title, people = (None, lines) if panel or len(lines) == 1 else (lines[0], lines[1:])
+        speakers = [author for line in people for author in _people(line)]
+        extra: dict = {"page_url": url}
+        if video:
+            extra.update(recording_url=video, recording_host="youtube", recording_source="ccn_site", recording_scope="talk")
+        if section.startswith("Contributed Talks"):
+            talk = _talk(2017, "contributed", title, speakers, url, stamp, session=section.split(":", 1)[-1].strip(), **extra)
+        elif section.startswith("Closing Keynote Debate"):
+            question = section.split(":", 1)[-1].strip()
+            talk = _talk(2017, "event", title or f"Panel discussion: {question}", speakers, url, stamp, format="Closing Keynote Debate",
+                         session=part if not panel else None, **extra)
+        elif section.startswith("Kavli Opening Keynote Session"):
+            theme = section.split(":", 1)[-1].strip()
+            talk = (_talk(2017, "event", f"Panel discussion: {theme}", speakers, url, stamp, format="Panel Discussion", **extra) if panel
+                    else _talk(2017, "keynote", title, speakers, url, stamp, session=f"Kavli Opening Keynote Session: {part}" if part else None, **extra))
+        elif section.startswith("Keynote"):
+            talk = _talk(2017, "keynote", title, speakers, url, stamp, **extra)
+        elif section.lower().startswith("tutorial"):
+            talk = _talk(2017, "tutorial", title, speakers, url, stamp, session=f"Tutorial: {part}" if part else None, **extra)
+        else:
+            continue
+        talks.append(talk)
+        video = None
     return talks
+
+
+# 2021 programme badges, and the formats they stand for (the programme's own key: "K&T consist of a keynote
+# lecture, followed by an interactive tutorial"). GACs are listed on the GACs page.
+PROGRAMME_2021 = {"K&T": ("tutorial", "Keynote & Tutorial"), "ALG": ("event", "Algonauts")}
+
+
+def parse_2021_programme(raw: bytes, url: str, stamp: str = "") -> list[Talk]:
+    """2021 technical programme: per event a format badge, a Watch link, the title and its speakers."""
+    talks = []
+    for cell in _soup(raw).select(".eventcell"):
+        badge, title = cell.find("div", class_="badge"), cell.find("strong")
+        kind, fmt = PROGRAMME_2021.get(_text(badge), (None, None))
+        if not kind or not title:
+            continue
+        watch = next((a["href"] for a in cell.find_all("a", href=True) if YOUTUBE_ID.search(a["href"])), None)
+        names = cell.select_one(".event-speakers .name")
+        page = title.find_parent("a", href=True)
+        talk = _talk(2021, kind, _text(title), _names(_text(names)) if names else [], url, stamp, format=fmt,
+                     page_url=urljoin(url, page["href"]) if page else url)
+        # Ids as when these came from the videos page as plain "talk"s, so saved talks keep working.
+        talk.id = _talk(2021, "talk", talk.title, [], url, stamp).id
+        if watch:
+            talk.recording_url, talk.recording_host, talk.recording_source, talk.recording_scope = _recording(watch)[0], "youtube", "ccn_site", "talk"
+        talks.append(talk)
+    return talks
+
+
+def parse_2023_programme(raw: bytes, url: str) -> list[dict]:
+    """2023 programme rows: {badge ("Keynote", "Tutorial" or ""), title, page (url or None), recording (url or None)}."""
+    rows = []
+    for cell in _soup(raw).select(".eventrow .eventcell"):
+        title = cell.find("strong")
+        if not title:
+            continue
+        badge = cell.find("div", class_="badge")
+        link = title.find_parent("a", href=True)
+        watch = next((a["href"] for a in cell.find_all("a", href=True) if YOUTUBE_ID.search(a["href"])), None)
+        rows.append({"badge": _text(badge), "title": _text(title), "page": urljoin(url, link["href"]) if link else None, "recording": watch})
+    return rows
+
+
+# Schedule categories (2024-2026) kept here; keynotes, GACs and contributed talks come from their own pages, and
+# socials (2026's "Panel" is the Back2NY social) are not talks.
+SCHEDULE_FORMATS = {"K&T Keynote": "tutorial", "K&T Tutorial": "tutorial", "Community Event": "event"}
+
+
+def parse_schedule(raw: bytes, year: int, url: str, stamp: str = "") -> list[Talk]:
+    """2024-2026 'Schedule of Events' table: one row per event with its title (and 'View Recording'), CCN's own
+    category for it, and the room."""
+    talks = []
+    for row in _soup(raw).find_all("tr"):
+        cells = row.find_all("td")
+        if len(cells) < 3 or _text(cells[2]) not in SCHEDULE_FORMATS:
+            continue
+        fmt, line = _text(cells[2]), cells[1].find("p", class_="schedule_event")
+        links = line.find_all("a", href=True) if line else []
+        recording = next((a["href"] for a in links if "recording" in _text(a).lower()), None)
+        page = next((a["href"] for a in links if "recording" not in _text(a).lower()), None)
+        title = re.sub(r"\s*View Recording\s*$", "", _text(line)) if line else ""
+        if not title:
+            continue
+        talk = _talk(year, SCHEDULE_FORMATS[fmt], title, [], url, stamp, format=fmt, page_url=urljoin(url, page) if page else url)
+        if recording:
+            talk.recording_url, talk.recording_host = _recording(recording)
+            talk.recording_url = talk.recording_url or recording
+            talk.recording_source, talk.recording_scope = "ccn_site", "talk"
+        talks.append(talk)
+    return talks
+
+
+def listing_entries(raw: bytes, base_url: str) -> dict[str, tuple[str | None, list[Author]]]:
+    """'Keynotes & Tutorials' and 'Community Events' pages: each h3 title linking to the event's own page, then a line
+    'Organizers: A, B & C'. {title key: (event page, organizers)}."""
+    found = {}
+    for heading in _soup(raw).find_all("h3"):
+        link = heading.find("a", href=True)
+        organizers = []
+        for node in heading.find_all_next(string=re.compile(r"Organizers:")):
+            if node.find_previous("h3") is heading:
+                organizers = _names(clean(str(node).split("Organizers:", 1)[1]))
+            break
+        found[_title_key(_text(heading))] = (urljoin(base_url, link["href"]) if link else None, organizers)
+    return found
+
+
+def event_page_recording(raw: bytes) -> tuple[str | None, str | None]:
+    """The recording a 2025-2026 event page shows ("Play YouTube Recording", "View Recording") as (url, host)."""
+    for link in _soup(raw).find_all("a", href=True):
+        if "recording" in _text(link).lower() and _recording(link["href"])[0]:
+            return _recording(link["href"])
+    return None, None
+
+
+def _title_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", fold(title)).strip()[:40]
 
 
 def parse_2022_keynotes(raw: bytes, url: str, stamp: str = "") -> list[Talk]:
@@ -250,7 +425,7 @@ def parse_2022_keynotes(raw: bytes, url: str, stamp: str = "") -> list[Talk]:
         title = _text(heading)
         if not title or re.search(r"\d{4}|^Keynotes? & Tutorials$", title):
             continue
-        speakers, kind = [], "keynote"
+        speakers, kind = [], "keynote"  # the "Keynotes & Fireside Chat" sessions
         for sibling in heading.find_next_siblings():
             if sibling.name in {"h3", "h4"}:
                 break
@@ -263,7 +438,8 @@ def parse_2022_keynotes(raw: bytes, url: str, stamp: str = "") -> list[Talk]:
                 kind = "tutorial"
         if speakers:
             link = heading.find("a")
-            talks.append(_talk(2022, kind, title, speakers, url, stamp, page_url=urljoin(url, link["href"]) if link and link.get("href") else url))
+            talks.append(_talk(2022, kind, title, speakers, url, stamp, format="Keynote & Fireside Chat" if kind == "keynote" else None,
+                               page_url=urljoin(url, link["href"]) if link and link.get("href") else url))
     # "Keynotes & Tutorials": each column has a bold italic title, then name (p.mb-0) + affiliation paragraphs.
     section = next((h for h in soup.find_all("h3") if re.search(r"Keynotes? & Tutorials", _text(h))), None)
     for column in section.parent.select(".row > div") if section else []:
@@ -271,7 +447,8 @@ def parse_2022_keynotes(raw: bytes, url: str, stamp: str = "") -> list[Talk]:
         speakers = [Author(_text(name), affiliation=_text(name.find_next_sibling("p")) or None) for name in column.select("p.mb-0") if _text(name)]
         if heading and speakers:
             link = heading.find("a")
-            talks.append(_talk(2022, "keynote", _text(heading), speakers, url, stamp, session="Keynote & tutorial",
+            # The programme calls these "Tutorial Keynote" (TK-1, TK-2); their tutorials follow as "Tutorial" (T-1, T-2).
+            talks.append(_talk(2022, "keynote", _text(heading), speakers, url, stamp, format="Tutorial Keynote",
                                page_url=urljoin(url, link["href"]) if link and link.get("href") else url))
     return talks
 
@@ -356,7 +533,7 @@ def _merge(talks: list[Talk]) -> list[Talk]:
     merged: list[Talk] = []
     for talk in talks:
         # Contributed talks are one entry each already; a presenter with two talks keeps both.
-        match = next((item for item in merged if item.year == talk.year and item.kind == talk.kind and talk.speakers and talk.kind != "contributed"
+        match = next((item for item in merged if item.year == talk.year and item.kind == talk.kind and item.format == talk.format and talk.speakers and talk.kind != "contributed"
                       and len(item.speakers) == len(talk.speakers)
                       and all(any(same_person(a.name, b.name) for b in item.speakers) for a in talk.speakers)), None)
         if not match:
@@ -392,12 +569,51 @@ def _videos(year: int, url: str):
 def _speakers_and_videos(year: int, speakers_url: str, videos_url: str):
     def collect(client):
         speakers, videos = _get(client, speakers_url), _get(client, videos_url)
-        return (parse_speaker_list(speakers.content, year, speakers_url, speakers.retrieved_at)
-                + parse_videos_page(videos.content, year, videos_url, videos.retrieved_at))
+        recorded = parse_videos_page(videos.content, year, videos_url, videos.retrieved_at)
+        places = speaker_affiliations(speakers.content)
+        for talk in recorded:
+            for author in talk.speakers:
+                author.affiliation = author.affiliation or places.get(fold(author.name).strip())
+        return parse_speaker_list(speakers.content, year, speakers_url, speakers.retrieved_at) + recorded
     return collect
 
 
-def _wordpress(year: int, home_url: str, lectures_url: str | None):
+def _same_title(left: str, right: str) -> bool:
+    """The same event named on two pages ("The Algonauts 2025 Project Challenge" / "The Algonauts Project 2025 Challenge")."""
+    a, b = (set(re.findall(r"[a-z0-9]+", fold(title))) for title in (left, right))
+    return bool(a and b) and len(a & b) >= .8 * min(len(a), len(b))
+
+
+def _schedule_events(client, year: int, home_url: str, listings: tuple[str, ...]) -> list[Talk]:
+    """K&Ts and community events from the schedule, with their own pages and organizers from the K&T and community event
+    pages. Where that page holds the recording, the recording link is the page: CCN shows the video with the session's
+    details, so the hub sends people there rather than straight to YouTube or Panopto."""
+    schedule_url = urljoin(home_url, "schedule-of-events/")
+    schedule = _get(client, schedule_url)
+    events = parse_schedule(schedule.content, year, schedule_url, schedule.retrieved_at)
+    entries: dict[str, tuple[str | None, list[Author]]] = {}
+    for path in listings:
+        listing_url = urljoin(home_url, path)
+        entries.update(listing_entries(_get(client, listing_url).content, listing_url))
+    listing_pages = {urljoin(home_url, path).rstrip("/") for path in listings}
+    host = urlparse(home_url).netloc
+    for event in events:
+        key = _title_key(event.title or "")
+        page, found = entries.get(key) or next((entry for title, entry in entries.items() if _same_title(event.title or "", title)), (None, []))
+        event.speakers = [Author(author.name) for author in found]
+        # The schedule links 2026's "K&T Keynotes" to the K&T listing itself; the listing links its own page.
+        if page and (not event.page_url or event.page_url.rstrip("/") in listing_pages):
+            event.page_url = page
+        if event.page_url and urlparse(event.page_url).netloc == host and event.page_url.rstrip("/") not in listing_pages:
+            video, _ = event_page_recording(_get(client, event.page_url).content)
+            if video:
+                # 2025 K&T pages show the keynote's and the tutorial's recordings; the schedule row names this one's.
+                event.video_url = event.recording_url or video
+                event.recording_url, event.recording_host, event.recording_source, event.recording_scope = event.page_url, "ccn", "ccn_site", "talk"
+    return events
+
+
+def _wordpress(year: int, home_url: str, lectures_url: str | None, listings: tuple[str, ...] = ()):
     def collect(client):
         home = _get(client, home_url)
         lectures = _get(client, lectures_url) if lectures_url else None
@@ -420,7 +636,10 @@ def _wordpress(year: int, home_url: str, lectures_url: str | None):
                 talk.recording_url, talk.recording_host, talk.recording_source = recording, host, "ccn_site"
             talk.playlist_url = playlist or playlist_link(page.content)
             talks.append(talk)
-        return talks + _wordpress_contributed(client, year, home_url, playlist)
+        events = _schedule_events(client, year, home_url, listings)
+        for event in events:
+            event.playlist_url = None if event.recording_url else playlist
+        return talks + events + _wordpress_contributed(client, year, home_url, playlist)
     return collect
 
 
@@ -450,17 +669,24 @@ def _legacy_programme(year: int, home_url: str):
             if not recording:
                 continue
             # "KF-1 Continued Discussion" rows have no title of their own; only "CODE-n: Title" rows match.
-            parts = re.match(r"^(CT|KF|TK)-\d+:\s*(.+)$", label)
+            parts = re.match(r"^(CT|KF|TK|T)-\d+:\s*(.+)$", label)
             if not parts:
                 continue
             code, name = parts.group(1), clean(parts.group(2)).strip('"“” ')
             if code == "CT":
                 matches = [talk for talk in contributed if talk.session and fold(talk.session) == fold(name)]
                 scope = "session"
+            elif code == "T":
+                # "T-1: Varieties of human-like AI": the tutorial after its tutorial keynote, led by the same people.
+                keynote = next((talk for talk in talks if talk.format == "Tutorial Keynote" and talk.title and fold(talk.title).startswith(fold(name)[:30])), None)
+                tutorial = _talk(year, "tutorial", name, [Author(a.name, affiliation=a.affiliation) for a in keynote.speakers] if keynote else [],
+                                 programme_url, programme.retrieved_at, page_url=keynote.page_url if keynote else programme_url)
+                talks.append(tutorial)
+                matches, scope = [tutorial], "talk"
             else:
                 # "TK-1: \"Varieties of human-like AI\" - Ida Momennejad": the keynote with that title.
                 topic = fold(re.split(r'["”]?\s+-\s+', name)[0])
-                matches = [talk for talk in talks if talk.kind == "keynote" and talk.title and fold(talk.title).startswith(topic[:40])]
+                matches = [talk for talk in talks if talk.kind in ("keynote", "tutorial") and talk.title and fold(talk.title).startswith(topic[:40])]
                 scope = "talk"
             for talk in matches:
                 talk.recording_url, talk.recording_host, talk.recording_source, talk.recording_scope = recording, host, "ccn_site", scope
@@ -478,26 +704,16 @@ def _with_playlist(collect, *playlist_pages: str):
     return wrapped
 
 
-def parse_2021_program_kinds(raw: bytes) -> set[str]:
-    """Titles the 2021 technical programme lists as "K&T" (keynote and tutorial) sessions."""
-    text = re.sub(r"\s+", " ", _soup(raw).get_text(" "))
-    return {fold(match.group(1))[:40] for match in re.finditer(r"K&T Watch (.{10,200}?) Event ended", text)}
-
-
 def _2021(client):
-    talks = _videos(2021, "https://2021.ccneuro.org/videos.html")(client)
-    programme = _get(client, "https://2021.ccneuro.org/technical_program.html")
-    tutorials = parse_2021_program_kinds(programme.content)
-    for talk in talks:
-        if talk.title and fold(talk.title)[:40] in tutorials:
-            talk.kind = "tutorial"
-    return talks
+    url = "https://2021.ccneuro.org/technical_program.html"
+    result = _get(client, url)
+    return parse_2021_programme(result.content, url, result.retrieved_at)
 
 
 def _2017(client):
-    url = "https://2017.ccneuro.org/program-information/index.html"
+    url = "https://2017.ccneuro.org/index.html%40p%3d602.html"  # "CCN 2017 Videos", linked from the 2017 menu
     result = _get(client, url)
-    return parse_2017_program(result.content, url, result.retrieved_at)
+    return parse_2017_videos(result.content, url, result.retrieved_at)
 
 
 def _2022(client):
@@ -509,7 +725,23 @@ def _2022(client):
 def _2023(client):
     speakers_url, talks_url = "https://2023.ccneuro.org/confirmed_speakers.html", "https://2023.ccneuro.org/keynote_talks.html"
     speakers, talks = _get(client, speakers_url), _get(client, talks_url)
-    return _legacy_programme(2023, "https://2023.ccneuro.org/")(client, parse_2023_keynotes(speakers.content, talks.content, speakers_url, talks_url, talks.retrieved_at))
+    keynotes = parse_2023_keynotes(speakers.content, talks.content, speakers_url, talks_url, talks.retrieved_at)
+    # The programme's "Watch Recording" links: keynote rows name the speaker; K&T rows (kt1-3.html) and Algonauts their session.
+    programme_url = "https://2023.ccneuro.org/program.html"
+    programme = _get(client, programme_url)
+    extra = []
+    for row in parse_2023_programme(programme.content, programme_url):
+        recording = dict(recording_url=_recording(row["recording"])[0], recording_host="youtube", recording_source="ccn_site", recording_scope="talk") if row["recording"] else {}
+        if row["badge"] == "Keynote" and re.search(r"/kt\d+\.html", row["page"] or ""):
+            extra.append(_talk(2023, "tutorial", row["title"], [], programme_url, programme.retrieved_at, format="Keynote & Tutorial", page_url=row["page"], **recording))
+        elif row["badge"] == "Keynote":
+            for keynote in keynotes:
+                if recording and keynote.speakers and same_person(keynote.speakers[0].name, row["title"]):
+                    for field, value in recording.items():
+                        setattr(keynote, field, value)
+        elif row["title"] == "Algonauts":
+            extra.append(_talk(2023, "event", "Algonauts", [], programme_url, programme.retrieved_at, format="Algonauts", page_url=row["page"], **recording))
+    return _legacy_programme(2023, "https://2023.ccneuro.org/")(client, keynotes + extra)
 
 
 TALK_SOURCES = {
@@ -520,8 +752,8 @@ TALK_SOURCES = {
     2022: _with_playlist(_2022, "https://2022.ccneuro.org/"),
     2023: _with_playlist(_2023, "https://2023.ccneuro.org/"),
     2024: _wordpress(2024, "https://2024.ccneuro.org/", None),  # no keynote list page; keynotes are linked from the home page
-    2025: _wordpress(2025, "https://2025.ccneuro.org/", "https://2025.ccneuro.org/keynote-lectures/"),
-    2026: _wordpress(2026, "https://2026.ccneuro.org/", "https://2026.ccneuro.org/keynote-lectures/"),
+    2025: _wordpress(2025, "https://2025.ccneuro.org/", "https://2025.ccneuro.org/keynote-lectures/", ("keynote-tutorial/", "community-events/")),
+    2026: _wordpress(2026, "https://2026.ccneuro.org/", "https://2026.ccneuro.org/keynote-lectures/", ("keynotes-tutorials/", "community-events/")),
 }
 
 
@@ -572,8 +804,13 @@ def scrape_talks(years: list[int], client: CachedHttpClient, *, youtube_api_key:
                 warnings.append(f"{playlist_id}: matched {matched} talks to playlist videos")
             except Exception as exc:  # noqa: BLE001
                 warnings.append(f"{playlist_id}: YouTube API failed: {exc}")
+    seen: set[str] = set()
     for talk in talks:
         talk.speakers = [author for author in talk.speakers if author.name]
-    # Contributed talks keep programme order (session by session, slot by slot); the rest sort by title.
-    return sorted(talks, key=lambda talk: (-talk.year, ["keynote", "tutorial", "panel", "contributed", "talk", "other"].index(talk.kind),
-                                           "" if talk.kind == "contributed" else talk.title or "")), warnings
+        # A K&T's keynote and its tutorial share a title: the second gets an id of its own, from its format.
+        if talk.id in seen:
+            talk.id = stable_id("ccn_talk", f"{talk.id}:{fold(talk.format or talk.kind)}")
+        seen.add(talk.id)
+    # Each meeting: keynotes, then tutorials and K&Ts, then other events, then contributed talks; each in the order
+    # the meeting's own pages list them (programme order).
+    return sorted(talks, key=lambda talk: (-talk.year, KIND_ORDER.index(talk.kind) if talk.kind in KIND_ORDER else len(KIND_ORDER))), warnings

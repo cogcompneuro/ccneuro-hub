@@ -64,10 +64,12 @@ researcher output lists `name_variants` and `grouping_evidence` per person.
 ## Talks (`talks.json`)
 
 `python -m pipeline.talks --output <talks.json> --papers <papers.json> --gacs <gacs.json>` collects
-keynotes, tutorials and talks from each official CCN meeting site (2017-2019,
+keynotes, tutorials, events and talks from each official CCN meeting site (2017-2019,
 2021-2026; `pipeline/sources/ccn_talks.py`). Each talk has `year`, `kind`
-(keynote, tutorial, contributed, panel, talk, other), optional `title` and
-`session`, ordered `speakers` (with `provisional_researcher_id` when the
+(keynote, tutorial, event, contributed; the section it sits in), `format` (the
+name CCN gave the format that year, such as "Keynote & Fireside Chat",
+"Challenges and Controversies", "K&T Tutorial" or "Community Event"), optional
+`title` and `session`, ordered `speakers` (with `provisional_researcher_id` when the
 published name exactly matches a paper author), `page_url`, and recording
 fields:
 
@@ -76,13 +78,25 @@ fields:
   left out
 - `recording_scope`: `talk`, or `session` when one video covers a whole
   contributed-talk session
-- `recording_url` / `recording_host` (youtube, panopto): a recording the
-  official site links for that talk (`recording_source: ccn_site`), or a video
+- `recording_url` / `recording_host` (youtube, panopto, ccn): a recording the
+  official site links for that talk (`recording_source: ccn_site`); for K&Ts and
+  community events whose own CCN page shows the recording (2025-2026), the link
+  is that page (`ccn`), so people see the video with the session's details, and
+  `video_url` keeps the video it shows (for its thumbnail only); or a video
   matched inside the official meeting playlist through the YouTube Data API
   (`recording_source: youtube_api`, only when `YOUTUBE_API_KEY` is set and the
   speaker's surname matches exactly one video)
 - `playlist_url`: the meeting's official recordings playlist, when the site
   publishes one instead of per-talk links (2022-2024)
+
+Each year's formats come from the page that is authoritative for that year: the
+videos pages (2017-2019), the technical programme (2021-2023), or the schedule of
+events with organizers from the Keynotes & Tutorials and Community Events pages
+(2024-2026); each K&T and community event takes its own page from those listings.
+Socials on the schedule (2026's Back2NY, filed as "Panel") are not collected. The 2018-2019 "Tutorial and Special Event Speakers" lists do not say
+who did which, so they only lend affiliations. A meeting whose site links no
+playlist gets its CCN YouTube channel playlist on the Talks & Events page
+(`CHANNEL_PLAYLISTS` in `apps/web/src/app/talks/TalksMeeting.tsx`).
 
 YouTube pages are never scraped; the API key is never written to the HTTP cache.
 

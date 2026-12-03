@@ -20,9 +20,13 @@ export type Paper = {
 };
 
 export type Talk = {
-  id: string; year: number; kind: "keynote" | "tutorial" | "contributed" | "panel" | "talk" | "other"; title: string | null;
-  speakers: Author[]; session?: string | null; page_url?: string | null;
+  id: string; year: number; kind: "keynote" | "tutorial" | "event" | "contributed" | "panel" | "talk" | "other"; title: string | null;
+  speakers: Author[];
+  /** The format's name as CCN gave it that year: "Keynote & Fireside Chat", "K&T Tutorial", "Community Event". */
+  format?: string | null; session?: string | null; page_url?: string | null;
   recording_url?: string | null; recording_host?: string | null; recording_source?: string | null; playlist_url?: string | null;
+  /** The video a CCN event page shows, where `recording_url` is that page ("ccn" host): used for its thumbnail only. */
+  video_url?: string | null;
   /** "session" when the recording covers a whole contributed-talk session rather than this talk alone. */
   recording_scope?: "talk" | "session" | null;
   /** The paper a contributed talk presents. */
@@ -83,9 +87,11 @@ export function loadPaperMap() {
 let paperMapIds: Set<string> | undefined;
 export function onPaperMap(id: string) { return (paperMapIds ??= new Set(loadPaperMap()?.papers.map((item) => item.id))).has(id); }
 // Talks come from official CCN meeting pages (python -m pipeline.talks).
+// Each meeting's keynotes, then tutorials and K&Ts, then other events, then contributed talks; within each, the
+// order the meeting's own pages list them in (as collected).
+const TALK_ORDER: Talk["kind"][] = ["keynote", "tutorial", "event", "panel", "talk", "other", "contributed"];
 export const talks: Talk[] = readData<Talk[]>("talks.json")
-  // Contributed talks keep programme order (session by session, as collected); the rest sort by title.
-  .sort((a, b) => b.year - a.year || a.kind.localeCompare(b.kind) || (a.kind === "contributed" ? 0 : (a.title || "").localeCompare(b.title || "")));
+  .sort((a, b) => b.year - a.year || TALK_ORDER.indexOf(a.kind) - TALK_ORDER.indexOf(b.kind));
 // GACs come from the official CCN GAC site (python -m pipeline.gacs).
 export const gacs: Gac[] = readData<Gac[]>("gacs.json")
   .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));

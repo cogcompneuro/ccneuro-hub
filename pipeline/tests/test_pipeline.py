@@ -177,6 +177,48 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(["Ada Lovelace", "Grace Hopper"], [a.name for a in talks[3].speakers])
         self.assertEqual("https://www.youtube.com/watch?v=BBBBBBBBBBB", talks[1].recording_url)
 
+    def test_talk_formats_keep_ccns_own_names(self):
+        from pipeline.sources.ccn_talks import (event_page_recording, listing_entries, parse_2017_videos, parse_2021_programme, parse_schedule,
+                                                parse_speaker_list, parse_videos_page)
+        # 2018: a special event and a shared tutorial on the videos page; the mixed speaker list adds keynotes only.
+        item = lambda src, heading: f'<li class="media"><iframe src="https://www.youtube.com/embed/{src}"></iframe><h4 class="media-heading">{heading}</h4></li>'
+        videos = parse_videos_page(("<ul>" + item("AAAAAAAAAAA", "CCN 2018 SE-CC: Challenges and Controversies - Hyo Gweon, Dan Yamins")
+                                    + item("BBBBBBBBBBB", "CCN 2018 T-B: Cognitive Science - Sam Gershman and Anne Collins") + "</ul>").encode(), 2018, "u")
+        self.assertEqual([("event", "Challenges and Controversies", ["Hyo Gweon", "Dan Yamins"]), ("tutorial", "Tutorial", ["Sam Gershman", "Anne Collins"])],
+                         [(t.kind, t.format, [a.name for a in t.speakers]) for t in videos])
+        listed = parse_speaker_list(b"<h2>Keynote Speakers</h2><h3>Ryan Adams</h3><h4>Princeton</h4><h2>Tutorial and Special Event Speakers</h2><h3>Hyo Gweon</h3><h4>Stanford</h4>", 2018, "u")
+        self.assertEqual(["Ryan Adams"], [t.speakers[0].name for t in listed])
+        # 2017: sections, an italic part, a video and "Title<br>Name, Affiliation"; a panel lists only people.
+        page = ("<p>Wednesday, September 6, 2017</p><p class='style3'>Keynote 1</p><p><a href='https://youtu.be/QHxKrGQFMQE'><img/></a></p>"
+                "<p>I have not decided yet<br/>Michael N. Shadlen, Columbia University</p>"
+                "<p><strong>Closing Keynote Debate: What is the best level?</strong></p><p><em>Panel Discussion:</em></p>"
+                "<p><a href='https://youtu.be/ETZjaej_Pwo'><img/></a></p><p>Tom Griffiths, UC-Berkeley<br/>Moderator:<br/>Jonathan Cohen, Princeton</p>")
+        keynote, panel = parse_2017_videos(page.encode(), "u")
+        self.assertEqual(("keynote", "I have not decided yet", "Columbia University", "https://www.youtube.com/watch?v=QHxKrGQFMQE"),
+                         (keynote.kind, keynote.title, keynote.speakers[0].affiliation, keynote.recording_url))
+        self.assertEqual(("Closing Keynote Debate", ["Tom Griffiths", "Jonathan Cohen"]), (panel.format, [a.name for a in panel.speakers]))
+        # 2021: programme badges; GACs stay on the GACs page.
+        cell = lambda badge, title: (f'<div class="eventcell"><div class="badge">{badge}</div><a href="https://www.youtube.com/watch?v=jobQmEJpbhY">Watch</a>'
+                                     f'<a href="event.html"><strong>{title}</strong></a><div class="event-speakers"><span class="name">Fatma Deniz, Jack Gallant</span></div></div>')
+        programme = parse_2021_programme((cell("K&T", "Voxelwise Modeling") + cell("GAC", "A debate")).encode(), "https://2021.ccneuro.org/technical_program.html")
+        self.assertEqual([("Keynote & Tutorial", ["Fatma Deniz", "Jack Gallant"])], [(t.format, [a.name for a in t.speakers]) for t in programme])
+        # 2024-2026: the schedule's own categories, with organizers from the listing pages.
+        row = lambda title, category: (f"<tr><td>10:00</td><td><p class='schedule_event'><a href='/ce/'>{title}</a>&emsp;<a href='https://x.panopto.eu/Panopto/Pages/Viewer.aspx?id=1'>View&nbsp;Recording</a></p></td>"
+                                       f"<td><p class='schedule_event'>{category}</p></td><td>Room</td></tr>")
+        events = parse_schedule(("<table>" + row("The Algonauts 2025 Project Challenge", "Community Event") + row("Contributed Talks I", "Contributed Talk")
+                                 + row("Back2NY Event", "Panel") + "</table>").encode(), 2025, "https://2025.ccneuro.org/schedule-of-events/")
+        self.assertEqual([("event", "Community Event", "The Algonauts 2025 Project Challenge", "panopto", "https://2025.ccneuro.org/ce/")],
+                         [(t.kind, t.format, t.title, t.recording_host, t.page_url) for t in events])
+        entries = listing_entries(b"<h3><a href='/k-and-t-keynotes/'>K&amp;T Keynotes</a></h3><p>Monday</p>"
+                                  b"<h3><a>The Algonauts Project 2025 Challenge</a></h3><p><em><i>Wednesday</i></em>Organizers: Ada Lovelace &amp; Grace Hopper</p>",
+                                  "https://2026.ccneuro.org/keynotes-tutorials/")
+        self.assertEqual([("https://2026.ccneuro.org/k-and-t-keynotes/", []), (None, ["Ada Lovelace", "Grace Hopper"])],
+                         [(page, [a.name for a in names]) for page, names in entries.values()])
+        # An event page that shows its recording, and one that does not yet.
+        self.assertEqual(("https://www.youtube.com/watch?v=LR1RigGJoXE", "youtube"),
+                         event_page_recording(b"<a href='https://youtu.be/LR1RigGJoXE?si=x'>Play YouTube Recording</a>"))
+        self.assertEqual((None, None), event_page_recording(b"<a href='https://framing-the-problem.github.io/'>More information</a>"))
+
     def test_talk_lecture_list_titles_and_recordings(self):
         from pipeline.sources.ccn_talks import lecture_list, parse_keynote_page
         listing = (b'<div class="fl-rich-text"><h3><a href="/keynote-anna-schapiro/">Anna Schapiro - Learning over time</a></h3>'

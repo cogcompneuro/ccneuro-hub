@@ -13,7 +13,7 @@ const navGroups = [
   { id: "archive", label: "Archive", items: [
     { href: "/papers", label: "Papers" },
     { href: "/researchers", label: "People" },
-    { href: "/talks", label: "Talks" },
+    { href: "/talks", label: "Talks & Events" },
     { href: "/gacs", label: "GACs" },
   ] },
   { id: "explore", label: "Explore", items: [

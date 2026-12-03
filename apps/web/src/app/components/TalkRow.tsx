@@ -2,11 +2,11 @@ import Link from "@/app/components/SiteLink";
 import type { TalkItem } from "@/lib/search";
 import Highlight from "./Highlight";
 import SaveButton from "./SaveButton";
-import TalkCardView, { kindLabel, WatchLink } from "./TalkCardView";
+import TalkCardView, { talkLabel, WatchLink } from "./TalkCardView";
 
 /** A keynote or tutorial as a video card, with speakers linked to their profiles. */
-export function TalkCard({ item, terms = [], showYear = false }: { item: TalkItem; terms?: string[]; showYear?: boolean }) {
-  return <TalkCardView talk={item.talk} speakers={item.speakers} terms={terms} showYear={showYear}/>;
+export function TalkCard({ item, terms = [], showYear = false, showFormat = true }: { item: TalkItem; terms?: string[]; showYear?: boolean; showFormat?: boolean }) {
+  return <TalkCardView talk={item.talk} speakers={item.speakers} terms={terms} showYear={showYear} showFormat={showFormat}/>;
 }
 
 /**
@@ -17,8 +17,8 @@ export default function TalkRow({ item, terms = [], showYear = false, showSessio
   item: TalkItem; terms?: string[]; showYear?: boolean; showSession?: boolean; showWatch?: boolean;
 }) {
   const { talk, speakers, paper } = item;
-  const title = talk.title || `${kindLabel[talk.kind]} lecture`;
-  const meta = [talk.kind === "contributed" ? null : kindLabel[talk.kind], showSession ? talk.session : null, showYear ? `CCN ${talk.year}` : null].filter(Boolean);
+  const title = talk.title || `${talkLabel(talk)} lecture`;
+  const meta = [talk.kind === "contributed" ? null : talkLabel(talk), showSession ? talk.session : null, showYear ? `CCN ${talk.year}` : null].filter(Boolean);
   return <li className="talk-row">
     <div className="talk-row-text">
       {(meta.length > 0 || paper?.proceedings) && <p className="talk-row-meta">

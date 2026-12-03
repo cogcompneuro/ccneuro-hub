@@ -56,7 +56,7 @@ This is the largest recurring task. The work depends mainly on whether the new y
 
 Each meeting site lays out its programme differently, so each year has its own small parser. Recording links are only taken from what CCN publishes.
 
-1. Find the year's keynote and contributed-talk pages, and add the year to `TALK_SOURCES` in `pipeline/sources/ccn_talks.py`, reusing the closest previous year's parser.
+1. Find the year's keynote, contributed-talk and schedule pages, and add the year to `TALK_SOURCES` in `pipeline/sources/ccn_talks.py`, reusing the closest previous year's parser. Check the schedule's category list: a new format name is kept as CCN wrote it, but `SCHEDULE_FORMATS` decides which categories are collected (talks and events only, not socials).
 2. If CCN posts one YouTube playlist rather than a link per talk, make sure the `YOUTUBE_API_KEY` secret is set ([deploying.md](deploying.md)). Locally, set it in your shell; never write it into a file.
 3. Run the talks step (the last two lines of `scripts/update-data.sh`). Check titles, speakers, sessions and recording links against the official pages, and that contributed talks found their papers.
 4. Open a pull request.

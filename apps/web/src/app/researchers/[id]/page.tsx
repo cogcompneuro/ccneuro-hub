@@ -12,7 +12,7 @@ import SaveButton from "@/app/components/SaveButton";
 import TagChip from "@/app/components/TagChip";
 import NearbyMap from "@/app/components/NearbyMap";
 import {personNeighbourhood} from "@/lib/map-data";
-import {kindLabel} from "@/app/components/TalkCardView";
+import {talkLabel} from "@/app/components/TalkCardView";
 
 const MAX_AUTHORS = 6;
 
@@ -100,9 +100,9 @@ export default async function Researcher({params}:{params:Promise<{id:string}>})
         {/* Talks and GACs are the standout moments, so they sit beside the papers rather than under them. */}
         {(talks.length > 0 || gacs.length > 0) && <GlassPanel title="Talks & GACs" level={2}>
           <ul className="profile-moments">
-            {talks.map(talk=>{const href=talk.recording_url||talk.page_url;const title=talk.title||`${kindLabel[talk.kind]} lecture`;return <li key={talk.id}>
+            {talks.map(talk=>{const href=talk.recording_url||talk.page_url;const title=talk.title||`${talkLabel(talk)} lecture`;return <li key={talk.id}>
               {href?<a href={href} target="_blank" rel="noreferrer">{title}<span className="sr-only"> (new tab)</span></a>:<Link href={`/talks#ccn-${talk.year}`}>{title}</Link>}
-              <small>{kindLabel[talk.kind]} · CCN {talk.year}{talk.recording_url?" · recorded":""}</small>
+              <small>{talkLabel(talk)} · CCN {talk.year}{talk.recording_url?" · recorded":""}</small>
             </li>;})}
             {gacs.map(gac=><li key={gac.id}>
               {gac.page_url?<a href={gac.page_url} target="_blank" rel="noreferrer">{gac.title}<span className="sr-only"> (new tab)</span></a>:<Link href={`/gacs#gac-${gac.year}`}>{gac.title}</Link>}

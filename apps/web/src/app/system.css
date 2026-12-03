@@ -1361,16 +1361,20 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .talk-card:hover { border-color: var(--line-dark); box-shadow: var(--shadow-card-hover); }
 :root .talk-card .talk-thumb { border-radius: 0; }
 /* A widened card (filling the last row), and every card on phones, lays out side by side so its image stays small. */
-:root .talk-cards > li.is-wide .talk-card { flex-direction: row; }
-:root .talk-cards > li.is-wide .talk-thumb { width: 44%; flex: none; align-self: center; aspect-ratio: 16 / 9; margin-left: 14px; border-radius: 12px; }
+:root .talk-cards > li.is-wide .talk-card { flex-direction: row; align-items: center; }
+/* Text sits beside the thumbnail, centred on it, with its actions right under the speakers rather than pushed to the foot. */
+:root .talk-cards > li.is-wide .talk-card-body { justify-content: center; padding: 14px 20px; }
+:root .talk-cards > li.is-wide .talk-card-actions { margin-top: 6px; }
+:root .talk-cards > li.is-wide .talk-thumb { width: min(44%, 340px); flex: none; align-self: center; aspect-ratio: 16 / 9; margin: 14px 0 14px 14px; border-radius: 12px; }
 :root .talk-card-body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 12px 14px; }
 :root .talk-card-meta { margin: 0; color: var(--muted); font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
 :root .talk-card h3 { margin: 0; font-size: var(--text-base); font-weight: 600; line-height: 1.32; letter-spacing: var(--tracking-snug); }
 :root .talk-card h3 a { color: var(--ink); text-decoration: none; }
 :root .talk-card h3 a:hover { color: var(--blue); }
 :root .talk-card-speakers { margin: 0; color: var(--ink-soft); font-size: var(--text-sm); }
-:root .talk-card-speakers a { color: var(--ink-soft); font-weight: 600; text-decoration: none; }
-:root .talk-card-speakers a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+:root .talk-card-speakers a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+:root .talk-card-session { margin: 0; color: var(--muted); font-size: var(--text-xs); line-height: 1.35; }
+:root .talk-card-speakers a:hover { color: var(--blue); text-decoration-color: currentColor; }
 :root .talk-card-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }
 :root .talk-card-actions .save-button { margin-left: auto; }
 
@@ -1382,7 +1386,7 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .talk-thumb > i svg { width: 38px; height: 38px; border-radius: 50%; padding: 11px 10px 11px 12px; fill: var(--blue); background: rgba(255,255,255,.92); box-shadow: 0 4px 14px rgba(40,32,24,.25); transition: transform .2s ease; }
 :root .talk-card:hover .talk-thumb > i svg { transform: scale(1.08); }
 :root .talk-thumb-title { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 14px 16px; color: #fff; background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.12), transparent 60%); }
-:root .talk-thumb-title strong { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; line-height: 1.1; letter-spacing: var(--tracking-tight); }
+:root .talk-thumb-title strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; line-height: 1.1; letter-spacing: var(--tracking-tight); }
 :root .talk-thumb-title small { color: rgba(255,255,255,.7); font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
 /* With a title card the play badge sits in the corner, clear of the name. */
 :root .talk-thumb.is-title > i { inset: 14px 14px auto auto; }
@@ -1411,8 +1415,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .talk-row h3 a { color: var(--ink); text-decoration: none; }
 :root .talk-row h3 a:hover { color: var(--blue); }
 :root .talk-row-speakers { margin: 0; color: var(--ink-soft); font-size: var(--text-sm); }
-:root .talk-row-speakers a { color: var(--ink-soft); font-weight: 600; text-decoration: none; }
-:root .talk-row-speakers a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+:root .talk-row-speakers a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+:root .talk-row-speakers a:hover { color: var(--blue); text-decoration-color: currentColor; }
 :root .talk-row-actions { display: flex; align-items: center; gap: 6px; }
 
 :root :is(.talk-watch, .talk-playlist, .talk-paper) { display: inline-flex; min-height: var(--control); align-items: center; gap: 6px; border-radius: var(--radius-control); padding: 0 12px; font-size: var(--text-sm); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
@@ -1437,11 +1441,11 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root[data-theme="dark"] .talk-card:hover { border-color: rgba(255,255,255,.16); box-shadow: var(--shadow-card-hover); }
 @media (max-width: 1100px) { :root .talk-sessions { grid-template-columns: minmax(0, 1fr); } :root .talk-cards > li { grid-column: span 4; } }
 @media (max-width: 860px) { :root .talk-cards > li { grid-column: span 6; } }
-@media (max-width: 1100px) { :root .talk-cards > li.is-wide .talk-card { flex-direction: column; } :root .talk-cards > li.is-wide .talk-thumb { width: 100%; aspect-ratio: 16 / 9; min-height: 0; } }
+@media (max-width: 1100px) { :root .talk-cards > li.is-wide .talk-card { flex-direction: column; align-items: stretch; } :root .talk-cards > li.is-wide .talk-thumb { width: 100%; aspect-ratio: 16 / 9; min-height: 0; margin: 0; border-radius: 0; } :root .talk-cards > li.is-wide .talk-card-body { justify-content: flex-start; padding: 12px 14px; } :root .talk-cards > li.is-wide .talk-card-actions { margin-top: auto; } }
 @media (max-width: 520px) {
   :root .talk-cards > li { grid-column: span 12; }
   :root .talk-cards > li .talk-card, :root .talk-cards > li.is-wide .talk-card { flex-direction: row; }
-  :root .talk-cards > li .talk-thumb, :root .talk-cards > li.is-wide .talk-thumb { width: 120px; flex: none; align-self: stretch; aspect-ratio: auto; min-height: 96px; }
+  :root .talk-cards > li .talk-thumb, :root .talk-cards > li.is-wide .talk-thumb { width: 120px; flex: none; align-self: stretch; aspect-ratio: auto; min-height: 96px; margin: 0; border-radius: 0; }
   :root .talk-cards .talk-thumb-title { padding: 10px; }
   :root .talk-cards .talk-thumb-title strong { font-size: var(--text-sm); }
   :root .talk-cards .talk-thumb-title small { font-size: var(--text-3xs); }

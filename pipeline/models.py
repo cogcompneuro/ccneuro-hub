@@ -81,13 +81,15 @@ class Talk:
     """A keynote, tutorial or talk from an official CCN meeting page."""
     id: str
     year: int
-    kind: str  # keynote | tutorial | contributed | panel | other
+    kind: str  # keynote | tutorial | event | contributed: which section of a meeting's talks it belongs to
     title: str | None
     speakers: list[Author] = field(default_factory=list)
+    format: str | None = None            # the format's name as CCN gave it that year ("Keynote & Fireside Chat", "Community Event")
     session: str | None = None
     page_url: str | None = None          # official CCN page describing the talk
     recording_url: str | None = None     # direct recording link published by CCN (or matched via the YouTube API)
-    recording_host: str | None = None    # youtube | panopto
+    recording_host: str | None = None    # youtube | panopto | ccn (the event's own CCN page, which shows the recording)
+    video_url: str | None = None         # the video a CCN page shows, where recording_url is that page (for its thumbnail)
     recording_source: str | None = None  # ccn_site | youtube_api
     playlist_url: str | None = None      # official recordings playlist for the meeting
     recording_scope: str | None = None   # talk | session (one recording of a whole contributed-talk session)

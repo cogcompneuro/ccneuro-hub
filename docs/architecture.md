@@ -25,7 +25,7 @@ Nothing runs on a server. The site is plain HTML, CSS, JavaScript and JSON, so a
 | `researcher-map.json` | `pipeline.researcher_map` | The researcher map: everyone with two or more CCN papers, placed with t-SNE, with their neighbours and collaborators |
 | `paper-map.json` | `pipeline.paper_map` | The paper map: every paper placed with t-SNE, with shared-author and similar-paper links |
 | `gacs.json` | `pipeline.gacs` | GACs from the official GAC site: teams, summaries, proposals, recordings, papers |
-| `talks.json` | `pipeline.talks` | Keynotes, tutorials and contributed talks, their recordings, and the paper each contributed talk presents |
+| `talks.json` | `pipeline.talks` | Keynotes, tutorials, events (by the format names CCN gave them) and contributed talks, their recordings, and the paper each contributed talk presents |
 | `bcom-resources.json` | Edited by hand | Courses, guides and labs' joining pages copied from BCOM's public list, for the Resources and Careers pages (parked in `src/app/_parked/`, not on the site) |
 
 How the main steps work:

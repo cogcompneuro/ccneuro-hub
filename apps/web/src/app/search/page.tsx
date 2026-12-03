@@ -12,7 +12,7 @@ export default function Search() {
       { href: "/papers", label: "Papers", count: papers.length, note: "Every CCN paper since 2017" },
       { href: "/researchers", label: "People", count: researchers.length, note: "Profiles from authorship" },
       { href: "/topics", label: "Topics", count: topics.length, note: `${themeTopics.length} themes and their finer topics` },
-      { href: "/talks", label: "Talks", count: talks.length, note: "Keynotes and tutorials" },
+      { href: "/talks", label: "Talks & Events", count: talks.length, note: "Keynotes, tutorials and events" },
     ].map((entry) => <li key={entry.href}><Link href={entry.href}>
       <strong>{entry.count.toLocaleString()}</strong><span>{entry.label}</span><small>{entry.note}</small>
     </Link></li>)}</ul>

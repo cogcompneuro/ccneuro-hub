@@ -14,7 +14,7 @@ Everything on the site comes from CCN's own published pages: the yearly paper ar
 | **Papers** | All 2,916 papers, by meeting, theme, format or text, with citations in APA, BibTeX and RIS. From 2025, CCN labels each paper as an 8-page proceedings paper or a 2-page extended abstract; proceedings papers are listed first and linked to their full text. |
 | **Topics** | 16 research themes and their finer topics, each with its papers, most active researchers and trend over time. |
 | **Field trends** | How CCN and its themes have grown and shifted since 2017. |
-| **Talks** | Each meeting's keynotes, tutorials and contributed talks, with the recordings CCN published. Contributed talks link to the paper they present. |
+| **Talks & Events** | Each meeting's keynotes, tutorials, events (K&Ts, community events, fireside chats, debates, by CCN's own names) and contributed talks, with the recordings CCN published. Contributed talks link to the paper they present. |
 | **GACs** | All 23 GACs from 2020 on, with an explanation of what a GAC is, full teams, proposals, recordings and position papers. |
 | **Saved** | A personal reading list of papers, talks and people, kept in the reader's browser. |
 
