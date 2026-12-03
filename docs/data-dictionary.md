@@ -94,10 +94,14 @@ YouTube pages are never scraped; the API key is never written to the HTTP cache.
 `paper_status` (`published`, `preprint` or `awaiting`), `commentary_url` and
 inferred theme `tags`.
 
-## Maps (`senior-map.json`, `paper-map.json`)
+## Maps (`researcher-map.json`, `paper-map.json`)
 
 Both maps list each dot's t-SNE position (`x`, `y`), `primary_theme`, nearest
-`neighbors` and links: collaborators for the researcher map, papers sharing
-authors (`shared`) for the paper map. The researcher map includes researchers
-who were last author on at least `criteria.min_senior_papers` multi-author
-papers with a complete author list.
+`neighbors` by text similarity and links: collaborators for the researcher map,
+papers sharing authors (`shared`) for the paper map. The site does not use the
+`neighbors` field: it lists each dot's eight nearest dots by distance on the
+map itself (`nearestOnMap` in `apps/web/src/lib/map-data.ts`). The researcher map includes everyone
+with at least `criteria.min_papers` CCN papers (two), in any author position.
+Each person also has `total_papers`, `senior_papers` (papers where they were
+last author on a full multi-author list; used only to weight their position)
+and `recent_papers`.

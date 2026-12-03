@@ -17,7 +17,7 @@ python3 -m pipeline.ingest \
   --researcher-output "$data/researchers.json" \
   "$@"
 
-python3 -m pipeline.senior_map --papers "$data/papers.json" --output "$data/senior-map.json"
+python3 -m pipeline.researcher_map --papers "$data/papers.json" --output "$data/researcher-map.json"
 python3 -m pipeline.paper_map --papers "$data/papers.json" --output "$data/paper-map.json"
 
 # GACs first: their recorded workshops are left out of talks.

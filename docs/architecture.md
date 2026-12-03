@@ -22,7 +22,7 @@ Nothing runs on a server. The site is plain HTML, CSS, JavaScript and JSON, so a
 |---|---|---|
 | `papers.json` | `pipeline.ingest` | Every paper: title, ordered authors and affiliations, abstract, DOI, poster number, format (proceedings or extended abstract), source record, and the inferred themes, topics and related papers |
 | `researchers.json` | `pipeline.ingest --researcher-output` | Researcher groups (name variants and the evidence for grouping them), affiliations, theme profiles, clusters and similar researchers |
-| `senior-map.json` | `pipeline.senior_map` | The researcher map: senior authors placed with t-SNE, their neighbours and collaborators |
+| `researcher-map.json` | `pipeline.researcher_map` | The researcher map: everyone with two or more CCN papers, placed with t-SNE, with their neighbours and collaborators |
 | `paper-map.json` | `pipeline.paper_map` | The paper map: every paper placed with t-SNE, with shared-author and similar-paper links |
 | `gacs.json` | `pipeline.gacs` | GACs from the official GAC site: teams, summaries, proposals, recordings, papers |
 | `talks.json` | `pipeline.talks` | Keynotes, tutorials and contributed talks, their recordings, and the paper each contributed talk presents |

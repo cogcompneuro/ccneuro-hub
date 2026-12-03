@@ -2,13 +2,14 @@
 
 import Link from "@/app/components/SiteLink";
 import { withBase } from "@/lib/site";
+import { spreadMarkers } from "@/lib/spread";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import GlassTrack from "@/app/components/GlassTrack";
 
 export type MapKind = "people" | "papers";
 /**
- * A dot on the map: a senior author or a paper. `links` are coauthors (people) or papers sharing
- * authors (papers); `neighbors` are the most similar. Both hold indices into the node list.
+ * A dot on the map: a researcher or a paper. `links` are coauthors (people) or papers sharing
+ * authors (papers); `neighbors` are the nearest dots on the map itself. Both hold indices into the node list.
  */
 export type MapNodeData = {
   /** `years`: every CCN meeting the researcher had a paper at, or the paper's one meeting; ascending. */
@@ -16,34 +17,35 @@ export type MapNodeData = {
   /** Alignment with each theme as [index into the theme list, score 0–1]; themes left out score 0. */
   align: [number, number][];
   neighbors: number[]; links: { node: number; count: number }[];
-  totalPapers?: number; papers?: { id: string; title: string; year: number }[];
+  papers?: { id: string; title: string; year: number }[];
   authors?: { name: string; id: string | null }[];
 };
 /** Short labels and dense score arrays are derived here rather than sent per dot; the paper map has thousands. */
-type MapNode = MapNodeData & { label: string; detail: string | null; scores: Float32Array };
+type MapNode = MapNodeData & { label: string; short: string; detail: string | null; scores: Float32Array };
 /** An author on the paper map with every paper of theirs; keyed by profile id, or by name when unlinked. */
 type MapAuthor = { key: string; name: string; id: string | null; nodes: MapNode[] };
 type MapOption = { author: MapAuthor; node?: undefined } | { node: MapNode; author?: undefined };
 type UrlState = { focus: string | null; theme: string | null; author: string | null; year: number | null };
 export type MapTheme = { theme: string; slug: string };
+type MapPanel = "themes" | "details";
 type Camera = { x: number; y: number; zoom: number };
 type Box = { left: number; top: number; right: number; bottom: number };
-type Islands = { image: HTMLCanvasElement; minX: number; minY: number; width: number; height: number };
 
 const COPY = {
-  people: { noun: "senior authors", find: "Find a person or institution", findLabel: "Find a senior author on the map", linked: "Coauthored", closed: "Themes & people",
+  people: { noun: "researchers", find: "Find a person or institution", findLabel: "Find a researcher on the map", linked: "Coauthor", fresh: "Not yet a coauthor", closed: "Themes & people",
     shading: "Each researcher is shaded by how much of their CCN work is on this theme." },
-  papers: { noun: "papers", find: "Find a paper or author", findLabel: "Find a paper or author on the map", linked: "Shared authors", closed: "Themes & papers",
+  papers: { noun: "papers", find: "Find a paper or author", findLabel: "Find a paper or author on the map", linked: "Shares authors", fresh: "No shared authors yet", closed: "Themes & papers",
     shading: "Each paper is shaded by how strongly it is about this theme." },
-} satisfies Record<MapKind, { noun: string; find: string; findLabel: string; linked: string; closed: string; shading: string }>;
-/** Island density is tuned for a few hundred dots; larger maps contribute less per dot so the shapes stay comparable. */
-const ISLAND_REFERENCE = 480;
+} satisfies Record<MapKind, { noun: string; find: string; findLabel: string; linked: string; fresh: string; closed: string; shading: string }>;
 
 const HOME: Camera = { x: 0, y: 0, zoom: 1 };
-const MIN_ZOOM = .8, MAX_ZOOM = 14;
-/** The floating panel covers the right of the stage on wide screens; the camera centres on what is left. */
-const PANEL_INSET = 364;
-const OVERLAY_QUERY = "(min-width: 1021px)";
+const MIN_ZOOM = .8, MAX_ZOOM = 80;
+/** Closest two nearby markers may sit, centre to centre, in px (each is 22px across). */
+const MARKER_GAP = 25;
+/** Label stages, by zoom relative to the view that fits the whole map: none below LABELS_GRID, one per screen
+ * patch (LABEL_CELL, in px) below LABELS_ALL, then every name that fits. */
+const LABELS_GRID = 1.6, LABELS_ALL = 3.2;
+const LABEL_CELL = { width: 220, height: 72 };
 const ENTRANCE_MS = 1100, LINK_MS = 480, PULSE_MS = 1900, HOVER_MS = 160;
 /** Shortened title for map labels; the full title shows on hover and in the panel. */
 const shortTitle = (title: string, limit = 38) => {
@@ -68,11 +70,11 @@ const shortSpan = (years: number[]) => years.length > 1 ? `’${String(years[0])
  * always means "how aligned", never "which field". The ramp matches --map-ramp in system.css.
  */
 const INK = {
-  light: { base: [255, 255, 255], tint: [69, 112, 122], dot: "#45707a", accent: "69, 112, 122", islandShadow: "rgba(40, 32, 24, .13)", similar: "rgba(92, 84, 76, .5)", dotShadow: "rgba(40, 32, 24, .2)", rim: "rgba(255, 255, 255, .95)",
-    ring: "40, 32, 24", selected: "#282828", halo: "rgba(255, 255, 255, .92)", label: "#282828", labelDim: "#6b625a",
-    ramp: [[226, 219, 208], [125, 174, 163], [42, 79, 87]] },
-  dark: { base: [50, 48, 46], tint: [125, 174, 163], dot: "#9fc7bd", accent: "159, 199, 189", islandShadow: "rgba(0, 0, 0, .35)", similar: "rgba(225, 212, 186, .45)", dotShadow: "rgba(0, 0, 0, .45)", rim: "rgba(29, 28, 27, .9)",
-    ring: "235, 224, 202", selected: "#ebe0ca", halo: "rgba(29, 28, 27, .9)", label: "#ebe0ca", labelDim: "#a89984",
+  light: { dot: "#2b5862", accent: "43, 88, 98", line: "rgba(43, 88, 98, .55)", rim: "#f4f2ee",
+    ring: "31, 29, 27", selected: "#1f1d1b", halo: "rgba(244, 242, 238, .94)", label: "#1f1d1b",
+    ramp: [[222, 215, 204], [125, 174, 163], [36, 72, 80]] },
+  dark: { dot: "#a9d4ca", accent: "169, 212, 202", line: "rgba(169, 212, 202, .5)", rim: "#1a1918",
+    ring: "235, 224, 202", selected: "#ebe0ca", halo: "rgba(26, 25, 24, .92)", label: "#ebe0ca",
     ramp: [[72, 67, 62], [95, 143, 133], [200, 230, 221]] },
 };
 /** A colour along the ramp for an alignment from 0 to 1. */
@@ -85,52 +87,6 @@ const alignWord = (t: number) => t >= .66 ? "Strongly aligned" : t >= .33 ? "Par
 type Ink = typeof INK.light;
 const dotRadius = (node: MapNode, zoom: number) => (2.8 + Math.sqrt(node.weight) * 1.2) * clamp(Math.sqrt(zoom), 1, 1.8);
 
-/**
- * Frosted "islands": a density field over every dot, thresholded into soft shapes in one quiet tint,
- * with a light top bevel. Built once in map coordinates and drawn under the camera each frame, so it
- * costs one image draw.
- */
-function buildIslands(people: MapNode[], base: number[], tint: number[]): Islands | null {
-  if (!people.length) return null;
-  const pad = .24, sigma = .05, threshold = .42, width = 720, share = Math.min(1, ISLAND_REFERENCE / people.length);
-  const xs = people.map((person) => person.x), ys = people.map((person) => person.y);
-  const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad, minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad;
-  const texel = (maxX - minX) / width, height = Math.ceil((maxY - minY) / texel);
-  const total = new Float32Array(width * height);
-  const reach = Math.ceil(3 * sigma / texel);
-  const kernel = new Float32Array((2 * reach + 1) ** 2);
-  for (let dy = -reach; dy <= reach; dy += 1) for (let dx = -reach; dx <= reach; dx += 1)
-    kernel[(dy + reach) * (2 * reach + 1) + dx + reach] = Math.exp(-((dx * texel) ** 2 + (dy * texel) ** 2) / (2 * sigma * sigma));
-  for (const person of people) {
-    const cx = Math.round((person.x - minX) / texel), cy = Math.round((person.y - minY) / texel);
-    const weight = (.85 + .08 * Math.sqrt(person.weight)) * share;
-    for (let dy = -reach; dy <= reach; dy += 1) {
-      const y = cy + dy; if (y < 0 || y >= height) continue;
-      for (let dx = -reach; dx <= reach; dx += 1) {
-        const x = cx + dx; if (x < 0 || x >= width) continue;
-        total[y * width + x] += weight * kernel[(dy + reach) * (2 * reach + 1) + dx + reach];
-      }
-    }
-  }
-  const pixels = new ImageData(width, height);
-  for (let index = 0; index < total.length; index += 1) {
-    const density = total[index];
-    if (density < threshold * .8) continue;
-    const edge = smooth(threshold * .86, threshold * 1.12, density);
-    const strength = .05 + .07 * smooth(threshold, threshold * 5, density);
-    // Top bevel: where density rises downward we are on an upper edge, which catches the light.
-    const above = index >= width ? total[index - width] : 0, below = index + width < total.length ? total[index + width] : 0;
-    const bevel = clamp((below - above) * 4, 0, 1) * (1 - smooth(threshold, threshold * 2.2, density));
-    const mix = strength * (1 - bevel * .8);
-    for (let channel = 0; channel < 3; channel += 1) pixels.data[index * 4 + channel] = base[channel] * (1 - mix) + tint[channel] * mix;
-    pixels.data[index * 4 + 3] = 255 * edge * (.58 + .22 * smooth(threshold, threshold * 4, density) + .2 * bevel);
-  }
-  const image = document.createElement("canvas");
-  image.width = width; image.height = height;
-  image.getContext("2d")?.putImageData(pixels, 0, 0);
-  return { image, minX, minY, width: maxX - minX, height: maxY - minY };
-}
-
 export default function ResearchMap({ kind, nodes, themes, initialFocus, initialTheme, initialAuthor = null, initialYear = null, intro }: {
   kind: MapKind; nodes: MapNodeData[]; themes: MapTheme[]; initialFocus: string | null; initialTheme: string | null;
   initialAuthor?: string | null; initialYear?: number | null; intro: string;
@@ -139,22 +95,20 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
   const people = useMemo(() => nodes.map((node): MapNode => {
     const scores = new Float32Array(themes.length);
     for (const [index, score] of node.align) scores[index] = score;
-    return { ...node, label: shortTitle(node.name), scores, detail: node.detail ?? (node.authors ? authorLine(node.authors.map((author) => author.name)) : null) };
+    return { ...node, label: shortTitle(node.name), short: shortTitle(node.name, 26), scores, detail: node.detail ?? (node.authors ? authorLine(node.authors.map((author) => author.name)) : null) };
   }), [nodes, themes.length]);
   // Shading is relative to the most aligned dot, so every theme uses the full ramp.
   const topScores = useMemo(() => themes.map((_, index) => Math.max(.01, ...people.map((person) => person.scores[index]))), [people, themes]);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<Camera>(HOME);
   const motionRef = useRef<number | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const gestureRef = useRef<{ moved: boolean; startX: number; startY: number; camera: Camera; pinch?: { distance: number; zoom: number }; samples: { t: number; x: number; y: number }[] } | null>(null);
   const reducedMotion = useRef(false);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
-  const [header, setHeader] = useState<Box>({ left: 0, top: 0, right: 0, bottom: 0 });
-  const [overlay, setOverlay] = useState(true);
-  const [panelOpen, setPanelOpen] = useState(true);
+  // One panel at a time from the icon rail; none on a fresh visit, so the whole map shows.
+  const [panel, setPanel] = useState<MapPanel | null>(initialFocus || initialAuthor ? "details" : initialTheme ? "themes" : null);
   const [camera, setCamera] = useState<Camera>(HOME);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(initialFocus);
@@ -196,8 +150,6 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
     return () => observer.disconnect();
   }, []);
   const ink: Ink = dark ? INK.dark : INK.light;
-  const [islands, setIslands] = useState<Islands | null>(null);
-  useEffect(() => { setIslands(buildIslands(people, ink.base, ink.tint)); }, [ink, people]);
 
   const selected = selectedId ? byId.get(selectedId) || null : null;
   const hovered = hoveredId ? byId.get(hoveredId) || null : null;
@@ -225,13 +177,11 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
     return [...matchedAuthors.map((entry) => ({ author: entry })), ...matchedNodes.map((node) => ({ node }))];
   }, [authors, query, ranked]);
 
-  /* ---------- Camera: centred on the part of the stage the panel does not cover ---------- */
+  /* ---------- Camera: centred on the map area (the toolbar sits above it and the panel beside it) ---------- */
   const stage = size || { width: 900, height: 640 };
-  const freeWidth = Math.max(240, stage.width - (overlay && panelOpen ? PANEL_INSET : 0));
-  // A header spanning most of the stage (phones) pushes the map below it; a corner header does not.
-  const freeTop = header.right - header.left > stage.width * .6 ? header.bottom + 6 : 0;
-  const freeHeight = stage.height - freeTop;
-  const centreY = freeTop + freeHeight / 2;
+  const freeWidth = Math.max(240, stage.width);
+  const freeHeight = stage.height;
+  const centreY = freeHeight / 2;
   const base = Math.min(freeWidth, freeHeight) / 2.3;
   const toScreen = useCallback((x: number, y: number, view: Camera = camera) => ({
     x: (x - view.x) * base * view.zoom + freeWidth / 2, y: (y - view.y) * base * view.zoom + centreY,
@@ -269,6 +219,18 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
     if (instant) setView(target); else fly(target);
   }, [base, fly, freeHeight, freeWidth, people.length, setView]);
   const showAll = useCallback((instant = false) => fitPeople(people, 5, instant), [fitPeople, people]);
+  /**
+   * Choosing a dot centres it and zooms in until its nearest dots on the map fill the view around it, so they are in
+   * full focus and their tags have room.
+   */
+  const focusZoom = useCallback((person: MapNode) => {
+    const nearby = person.neighbors.map((index) => people[index]).filter(Boolean);
+    const reachX = Math.max(.002, ...nearby.map((other) => Math.abs(other.x - person.x)));
+    const reachY = Math.max(.002, ...nearby.map((other) => Math.abs(other.y - person.y)));
+    return clamp(Math.min((freeWidth * .34) / (reachX * base), (freeHeight * .32) / (reachY * base)), 3, MAX_ZOOM);
+  }, [base, freeHeight, freeWidth, people]);
+  /** The zoom at which the whole map fits; labels appear in stages as the reader zooms in from it. */
+  const fitZoom = Math.max(MIN_ZOOM, Math.min((freeWidth * .86) / (Math.max(.08, bounds.maxX - bounds.minX) * base), (freeHeight * .76) / (Math.max(.08, bounds.maxY - bounds.minY) * base)));
 
   /* ---------- Selection and traversal ---------- */
   // The URL names one place (a dot, else an author) plus the shading theme and year, so any view can be shared.
@@ -285,21 +247,21 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
   const selectPerson = useCallback((id: string, addToTrail = true) => {
     const person = byId.get(id);
     if (!person) return;
-    setSelectedId(id); setHoveredId(null); setQuery(""); setPanelOpen(true);
+    setSelectedId(id); setHoveredId(null); setQuery(""); setPanel("details");
     if (addToTrail) setTrail((current) => [...current.filter((item) => item !== id), id].slice(-8));
     syncUrl({ focus: id });
-    fly({ x: person.x, y: person.y, zoom: Math.max(cameraRef.current.zoom, 3.2) });
-  }, [byId, fly, syncUrl]);
+    fly({ x: person.x, y: person.y, zoom: focusZoom(person) });
+  }, [byId, fly, focusZoom, syncUrl]);
   /** Shade the map by a theme (or clear it). The camera and any selection stay where they are. */
   const selectTheme = useCallback((slug: string | null) => {
     setTheme(slug); syncUrl({ theme: slug });
-    if (slug) setPanelOpen(true);
+    if (slug) setPanel("themes");
   }, [syncUrl]);
   const selectAuthor = useCallback((key: string | null) => {
     const entry = key ? authors.get(key) : null;
     setSelectedId(null); setTrail([]); setQuery(""); setAuthorKey(entry ? entry.key : null);
     syncUrl({ focus: null, author: entry ? entry.key : null });
-    if (entry) { setPanelOpen(true); fitPeople(entry.nodes, 4); } else showAll();
+    if (entry) { setPanel("details"); fitPeople(entry.nodes, 4); } else showAll();
   }, [authors, fitPeople, showAll, syncUrl]);
   const chooseYear = useCallback((value: number | null) => {
     setYear(value); syncUrl({ year: value });
@@ -327,35 +289,20 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
   useEffect(() => {
     const element = stageRef.current;
     if (!element) return;
-    const measureHeader = () => {
-      // Measure up to the search field, not the result list, so typing never moves the map.
-      const box = headerRef.current?.getBoundingClientRect(), field = headerRef.current?.querySelector(".map-find")?.getBoundingClientRect();
-      const outer = element.getBoundingClientRect();
-      if (box && field) setHeader({ left: box.left - outer.left, top: box.top - outer.top, right: box.right - outer.left, bottom: field.bottom - outer.top + 12 });
-    };
-    const observer = new ResizeObserver(() => {
-      setSize({ width: Math.round(element.clientWidth), height: Math.round(element.clientHeight) });
-      measureHeader();
-    });
+    const observer = new ResizeObserver(() => setSize({ width: Math.round(element.clientWidth), height: Math.round(element.clientHeight) }));
     observer.observe(element);
-    if (headerRef.current) observer.observe(headerRef.current);
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    reducedMotion.current = motion.matches;
-    const wide = window.matchMedia(OVERLAY_QUERY);
-    const syncOverlay = () => setOverlay(wide.matches);
-    syncOverlay();
-    wide.addEventListener("change", syncOverlay);
-    return () => { observer.disconnect(); wide.removeEventListener("change", syncOverlay); };
+    reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return () => observer.disconnect();
   }, []);
   const initialised = useRef(false);
   useEffect(() => {
-    if (initialised.current || !size || !header.bottom) return;
+    if (initialised.current || !size) return;
     initialised.current = true;
     const focus = initialFocus ? byId.get(initialFocus) : null;
-    if (focus) setView({ x: focus.x, y: focus.y, zoom: 3.2 });
+    if (focus) setView({ x: focus.x, y: focus.y, zoom: focusZoom(focus) });
     else if (author) fitPeople(author.nodes, 4, true);
     else showAll(true);
-  }, [author, byId, fitPeople, header.bottom, initialFocus, setView, showAll, size]);
+  }, [author, byId, fitPeople, focusZoom, initialFocus, setView, showAll, size]);
 
   /* ---------- Drawing: one loop that only runs while something is moving ---------- */
   const timing = useRef({ start: 0, selectedAt: 0, hoveredAt: 0 });
@@ -368,7 +315,7 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
   const isLit = useCallback((person: MapNode) => spotlight ? spotlight.has(person) : inYear(person), [inYear, spotlight]);
   // Shaded dots draw least aligned first, so the most aligned sit on top.
   const drawOrder = useMemo(() => activeTheme ? [...byAlignment].reverse() : people, [activeTheme, byAlignment, people]);
-  const scene = { labelRight: freeWidth, camera, stage, selected, hovered, toScreen, islands, ink, isLit, alignment, shaded: Boolean(activeTheme), drawOrder, labelOrder: byAlignment,
+  const scene = { labelRight: freeWidth, fitZoom, camera, stage, selected, hovered, toScreen, ink, isLit, alignment, shaded: Boolean(activeTheme), drawOrder, labelOrder: byAlignment,
     filtered: Boolean(activeTheme || spotlight || year !== null), spotlit: Boolean(spotlight) };
   const sceneRef = useRef(scene);
   sceneRef.current = scene;
@@ -377,7 +324,7 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
   const draw = useCallback((now: number) => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
-    const { camera: view, stage: area, selected: chosen, hovered: pointed, toScreen: project, islands: land, ink: colors, isLit, alignment: aligned, shaded, drawOrder, labelOrder, filtered, spotlit, labelRight } = sceneRef.current;
+    const { camera: view, stage: area, selected: chosen, hovered: pointed, toScreen: project, ink: colors, isLit, alignment: aligned, shaded, drawOrder, labelOrder, filtered, spotlit, labelRight, fitZoom } = sceneRef.current;
     if (!canvas || !context) return false;
     const ratio = window.devicePixelRatio || 1;
     if (canvas.width !== area.width * ratio || canvas.height !== area.height * ratio) {
@@ -390,43 +337,29 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
     if (!timing.current.start) timing.current.start = now;
     const elapsed = still ? ENTRANCE_MS : now - timing.current.start;
     const zoom = view.zoom;
+    const relativeZoom = zoom / fitZoom;
     const scale = Math.min(1, area.width / 700);
-    const focus = chosen ? new Set([chosen, ...chosen.links.map((item) => people[item.node]), ...chosen.neighbors.map((index) => people[index])]) : null;
+    const focus = chosen ? new Set([chosen, ...chosen.neighbors.map((index) => people[index])]) : null;
     const lit = (person: MapNode) => (focus ? focus.has(person) : isLit(person));
     const visible = (x: number, y: number, margin = 40) => x > -margin && x < area.width + margin && y > -margin && y < area.height + margin;
 
-    // Islands: frosted glass floating over the stage.
-    if (land) {
-      const topLeft = project(land.minX, land.minY), bottomRight = project(land.minX + land.width, land.minY + land.height);
-      context.save();
-      context.globalAlpha = smooth(0, 700, elapsed) * (shaded ? .6 : filtered || chosen ? .8 : 1);
-      context.shadowColor = colors.islandShadow; context.shadowBlur = 34; context.shadowOffsetY = 12;
-      context.imageSmoothingEnabled = true; context.imageSmoothingQuality = "high";
-      context.drawImage(land.image, topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
-      context.restore();
-    }
 
-    // Links from the selected person grow out from them: solid to coauthors, dashed to similar work.
+    // Thin lines grow out from the selection to its nearest dots on the map.
     const linkProgress = still ? 1 : easeOut(clamp((now - timing.current.selectedAt) / LINK_MS, 0, 1));
     if (chosen) {
       const origin = project(chosen.x, chosen.y);
-      const line = (other: MapNode) => { const end = project(other.x, other.y); return { x: origin.x + (end.x - origin.x) * linkProgress, y: origin.y + (end.y - origin.y) * linkProgress }; };
-      context.lineCap = "round";
-      context.setLineDash([3, 6]); context.strokeStyle = colors.similar; context.lineWidth = 1.4;
+      context.lineCap = "round"; context.strokeStyle = colors.line; context.lineWidth = 1.3;
       for (const index of chosen.neighbors) {
         const other = people[index]; if (!other) continue;
-        const end = line(other); context.beginPath(); context.moveTo(origin.x, origin.y); context.lineTo(end.x, end.y); context.stroke();
-      }
-      context.setLineDash([]);
-      for (const { node, count } of chosen.links) {
-        const other = people[node]; if (!other) continue;
-        const end = line(other);
-        context.strokeStyle = `rgba(${colors.accent}, .62)`; context.lineWidth = Math.min(4, 1.3 + count * .7);
-        context.beginPath(); context.moveTo(origin.x, origin.y); context.lineTo(end.x, end.y); context.stroke();
+        const end = project(other.x, other.y);
+        context.beginPath(); context.moveTo(origin.x, origin.y);
+        context.lineTo(origin.x + (end.x - origin.x) * linkProgress, origin.y + (end.y - origin.y) * linkProgress); context.stroke();
       }
     }
 
-    // People as glass beads: soft shadow, colour, a highlight, white rim. They pop in from the centre on load.
+
+    // Flat dots in one strong colour, each edged with a hairline of the page so neighbours stay apart. They pop in
+    // from the centre on load.
     const centreX = (bounds.minX + bounds.maxX) / 2, centreY = (bounds.minY + bounds.maxY) / 2;
     let entering = false;
     for (const person of drawOrder) {
@@ -441,17 +374,10 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
       const radius = dotRadius(person, zoom) * Math.max(.75, scale) * easeBack(grow) * (strong ? (spotlit && !chosen ? 1.7 : 1) : .8);
       // Shaded by a theme, unaligned dots recede and aligned ones darken along the ramp.
       const t = shaded ? aligned(person) : 1;
-      context.globalAlpha = (strong ? shaded ? .4 + .6 * Math.min(1, t * 1.6) : 1 : .16) * Math.min(1, grow * 2);
-      context.fillStyle = colors.dotShadow;
-      context.beginPath(); context.arc(point.x, point.y + 1.3, radius + .4, 0, Math.PI * 2); context.fill();
+      context.globalAlpha = (strong ? shaded ? .4 + .6 * Math.min(1, t * 1.6) : 1 : chosen ? .1 : .16) * Math.min(1, grow * 2);
       context.fillStyle = shaded ? rampColor(colors.ramp, Math.pow(t, .8)) : colors.dot;
       context.beginPath(); context.arc(point.x, point.y, radius, 0, Math.PI * 2); context.fill();
-      if (strong && radius > 3) {
-        const shine = context.createRadialGradient(point.x - radius * .35, point.y - radius * .45, 0, point.x - radius * .35, point.y - radius * .45, radius);
-        shine.addColorStop(0, "rgba(255, 255, 255, .6)"); shine.addColorStop(1, "rgba(255, 255, 255, 0)");
-        context.fillStyle = shine; context.fill();
-      }
-      context.lineWidth = 1.4; context.strokeStyle = colors.rim; context.stroke();
+      context.lineWidth = 1; context.strokeStyle = colors.rim; context.stroke();
     }
     context.globalAlpha = 1;
 
@@ -471,27 +397,25 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
       }
     }
 
-    // Names: as many as fit for the zoom level, never over another name; with a theme, the most aligned first.
+    // Names on the map itself, in three stages so none is picked by accident. Zoomed out to the whole map: none.
+    // Closer: one short name per patch of screen, the best connected in each, so names spread evenly. Closest: every
+    // name that fits. Names never overlap; with a theme, the most aligned lead. A selection's names are tags laid
+    // over the map instead (selectionTags), and a hovered dot shows its card, so neither is painted here.
     const placed: Box[] = [];
-    const budget = zoom < 1.4 ? (scale < .8 ? 4 : 10) : zoom < 2.2 ? 30 : zoom < 3.5 ? 80 : 400;
-    const order: MapNode[] = [];
-    const add = (person?: MapNode | null) => { if (person && !order.includes(person)) order.push(person); };
-    add(chosen); add(pointed);
-    chosen?.links.forEach(({ node }) => add(people[node]));
-    chosen?.neighbors.forEach((index) => add(people[index]));
-    labelOrder.forEach((person) => { if (lit(person) && (!shaded || aligned(person) > .2)) add(person); });
+    const stageOf = relativeZoom < LABELS_GRID ? "none" : relativeZoom < LABELS_ALL ? "grid" : "all";
+    const order = chosen || stageOf === "none" ? [] : labelOrder.filter((person) => lit(person) && (!shaded || aligned(person) > .2));
+    const cells = new Set<string>();
     context.textAlign = "left"; context.textBaseline = "middle"; context.lineJoin = "round";
     context.globalAlpha = smooth(400, 1000, elapsed);
-    let shown = 0;
     for (const person of order) {
-      if (shown >= budget && person !== chosen && person !== pointed) break;
       const point = project(person.x, person.y);
       if (!visible(point.x, point.y, 0)) continue;
-      const primary = person === chosen || person === pointed;
-      const fontSize = (primary ? 13 : 11.5) * Math.max(.9, scale);
-      context.font = `${primary ? 700 : 600} ${fontSize}px ${fontRef.current}`;
-      // Paper titles are long, so only the selected or hovered one is written out in full.
-      const text = primary ? person.name : person.label;
+      const gridded = stageOf === "grid";
+      const cell = `${Math.floor(point.x / LABEL_CELL.width)}:${Math.floor(point.y / LABEL_CELL.height)}`;
+      if (gridded && cells.has(cell)) continue;
+      const fontSize = (gridded ? 10.5 : 11.5) * Math.max(.9, scale);
+      context.font = `600 ${fontSize}px ${fontRef.current}`;
+      const text = gridded ? person.short : person.label;
       const width = context.measureText(text).width;
       const radius = dotRadius(person, zoom) + 6;
       const spot = [[radius, 0], [-radius - width, 0], [-width / 2, -radius - 6], [-width / 2, radius + 6]]
@@ -500,8 +424,8 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
       if (!spot) continue;
       placed.push({ left: spot.x - 3, top: spot.y - fontSize / 2 - 2, right: spot.x + width + 3, bottom: spot.y + fontSize / 2 + 2 });
       context.lineWidth = 4; context.strokeStyle = colors.halo; context.strokeText(text, spot.x, spot.y);
-      context.fillStyle = lit(person) ? colors.label : colors.labelDim; context.fillText(text, spot.x, spot.y);
-      shown += 1;
+      context.fillStyle = colors.label; context.fillText(text, spot.x, spot.y);
+      if (gridded) cells.add(cell);
     }
     context.globalAlpha = 1;
 
@@ -639,39 +563,41 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
   const chooseResult = (option: MapOption) => { if (option.author) selectAuthor(option.author.key); else selectPerson(option.node.id); (document.activeElement as HTMLElement | null)?.blur(); };
   const optionId = (option: MapOption) => option.author ? `map-result-author-${option.author.key}` : `map-result-${option.node.id}`;
   const yearQuery = year ? `year=${year}` : "";
-  const controlsRight = overlay && panelOpen ? PANEL_INSET : 12;
   const panelSubject = kind === "people" ? "researcher" : "paper";
+  const panelTitle = panel === "themes" ? (activeTheme ? "Shaded by theme" : "Shade by theme")
+    : selected ? (kind === "people" ? "Researcher" : "Paper") : author ? "Author" : "Details";
+  const togglePanel = (next: MapPanel) => setPanel((current) => current === next ? null : next);
 
-  return <div className={`senior-map${overlay && !panelOpen ? " panel-closed" : ""}`}>
-    <div className="senior-stage" ref={stageRef}>
-      <canvas ref={canvasRef} tabIndex={0} className={hovered ? "is-pointing" : undefined}
-        aria-label={`Map of ${people.length} ${copy.noun}. Drag or use arrow keys to move, scroll, pinch or press plus and minus to zoom, 0 to see everything. The panel lists every theme and ${kind === "people" ? "person" : "paper"}.`}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
-        onPointerLeave={() => setHoveredId(null)} onKeyDown={onKeyDown}
-        onDoubleClick={(event) => { const rect = event.currentTarget.getBoundingClientRect(); if (!nearest(event.clientX, event.clientY)) zoomAt(1.8, event.clientX - rect.left, event.clientY - rect.top, true); }}/>
+  /* ---------- Nearby markers: the selection's nearest dots on the map, numbered by closeness ----------
+     Long titles do not fit beside a dot, so each nearby dot gets a number that matches the list in the panel, where
+     the titles are in full. A filled marker already shares authors (papers) or has coauthored (people) with the
+     selection; a ring has not, which is where new connections are. Where dots crowd, markers are pushed apart and
+     a short line joins each to its dot. Recomputed as the camera moves. */
+  const markers = (() => {
+    if (!selected) return [];
+    const connected = new Set(selected.links.map(({ node }) => node));
+    const items = selected.neighbors.flatMap((index, rank) => people[index] ? [{ node: people[index], rank: rank + 1, linked: connected.has(index) }] : []);
+    const dots = items.map(({ node }) => toScreen(node.x, node.y));
+    const spots = spreadMarkers(dots, [toScreen(selected.x, selected.y)], MARKER_GAP, freeWidth, stage.height);
+    return items.flatMap((item, index) => {
+      const dot = dots[index];
+      return dot.x < 0 || dot.x > freeWidth || dot.y < 0 || dot.y > stage.height ? [] : [{ ...item, dot, at: spots[index] }];
+    });
+  })();
 
-      <div className="map-glass map-header" ref={headerRef}>
-        <div className="map-heading">
-          <h1>Research map</h1>
-          <p>{shownCount.toLocaleString()} {copy.noun}{year ? ` in ${year}` : ""}</p>
-          <Link className="map-about" href="/about#map" aria-label="How the map is made" title="How the map is made">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".4"/></svg>
-          </Link>
-        </div>
-        <div className="map-controls">
-          <GlassTrack as="nav" className="segmented segmented-small map-switch" label="Map type">
-            <Link href={`/map${yearQuery ? `?${yearQuery}` : ""}`} aria-current={kind === "papers" ? "page" : undefined}>Papers</Link>
-            <Link href={`/map?view=people${yearQuery ? `&${yearQuery}` : ""}`} aria-current={kind === "people" ? "page" : undefined}>Researchers</Link>
-          </GlassTrack>
-          <label className="map-year">
-            <span className="sr-only">Meeting year</span>
-            <select value={year ?? ""} onChange={(event) => chooseYear(event.target.value ? Number(event.target.value) : null)}>
-              <option value="">All years</option>
-              {years.map((value) => <option key={value} value={value}>CCN {value}</option>)}
-            </select>
-          </label>
-        </div>
-        <div className="map-find" role="search">
+  return <div className="research-map">
+    {/* The page head: title and a line, then the map's tools in one row, as on every list page. */}
+    <div className="page-head">
+      <header className="page-intro">
+        <h1>Research map</h1>
+        <p>{intro}</p>
+      </header>
+      <div className="map-toolbar">
+        <GlassTrack as="nav" className="segmented map-switch" label="Map type">
+          <Link href={`/map${yearQuery ? `?${yearQuery}` : ""}`} aria-current={kind === "papers" ? "page" : undefined}>Papers</Link>
+          <Link href={`/map?view=people${yearQuery ? `&${yearQuery}` : ""}`} aria-current={kind === "people" ? "page" : undefined}>Researchers</Link>
+        </GlassTrack>
+        <div className="map-find search-input" role="search">
           <label className="sr-only" htmlFor="map-find-input">{copy.findLabel}</label>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
           <input id="map-find-input" type="search" value={query} placeholder={copy.find} autoComplete="off"
@@ -683,8 +609,7 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
               else if (event.key === "Enter" && results[resultIndex]) { event.preventDefault(); chooseResult(results[resultIndex]); }
               else if (event.key === "Escape") setQuery("");
             }}/>
-        </div>
-        {results.length > 0 && <ul id="map-find-results" className="map-find-results" role="listbox" aria-label={`Matching ${copy.noun}`}>{results.map((option, index) =>
+          {results.length > 0 && <ul id="map-find-results" className="map-find-results" role="listbox" aria-label={`Matching ${copy.noun}`}>{results.map((option, index) =>
           <li key={optionId(option)} id={optionId(option)} role="option" aria-selected={index === resultIndex}>
             <button type="button" tabIndex={-1} onMouseEnter={() => setResultIndex(index)} onClick={() => chooseResult(option)}>
               {option.author
@@ -692,45 +617,54 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
                 : <><i className="is-node" aria-hidden="true"/><strong>{option.node.name}</strong><small>{option.node.detail || `CCN ${option.node.years[0]}`}</small></>}
             </button>
           </li>)}</ul>}
-      </div>
-
-      <div className="map-glass map-zoom" role="group" aria-label="Zoom" style={{ right: controlsRight }}>
-        <button type="button" aria-label="Zoom in" onClick={() => zoomAt(1.5, undefined, undefined, true)}>+</button>
-        <button type="button" aria-label="Zoom out" onClick={() => zoomAt(1 / 1.5, undefined, undefined, true)}>−</button>
-        <button type="button" aria-label="Show the whole map" title="Show everything" onClick={() => showAll()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </div>
+        <label className="select-field map-year">
+          <span className="sr-only">Meeting year</span>
+          <select value={year ?? ""} onChange={(event) => chooseYear(event.target.value ? Number(event.target.value) : null)}>
+            <option value="">All years</option>
+            {years.map((value) => <option key={value} value={value}>CCN {value}</option>)}
+          </select>
+        </label>
+        <button type="button" className="map-tool" onClick={() => togglePanel("themes")} aria-pressed={panel === "themes"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg><span>Themes</span>
         </button>
+        <Link className="map-tool is-icon" href="/about#map" title="How the map is made">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.9" r=".5" fill="currentColor"/></svg><span className="sr-only">How the map is made</span>
+        </Link>
       </div>
-
-      {/* The key explains only what is on screen: the shading ramp, or the two kinds of line around a selection. */}
-      {activeTheme ? <div className="map-glass map-legend-key map-shade-key">
-        <span className="map-shade-name">{activeTheme.theme}</span>
-        <span className="map-ramp" role="img" aria-label="Shading from less to more aligned"><small>Less</small><i/><small>More</small></span>
-        <button type="button" onClick={() => selectTheme(null)} aria-label="Stop shading by theme" title="Stop shading by theme">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
-        </button>
-      </div> : selected ? <div className="map-glass map-legend-key" aria-hidden="true">
-        <span><i className="key-solid"/>{copy.linked}</span>
-        <span><i className="key-dashed"/>Similar work</span>
-      </div> : null}
-
-      {card && <div className="map-glass map-hovercard" style={{ left: card.left, top: card.top }} aria-hidden="true">
-        <strong>{card.person.name}</strong>
-        {card.person.detail && <span>{card.person.detail}</span>}
-        {activeTheme && <span className="map-align-line">{alignWord(alignment(card.person))} with {activeTheme.theme}<b className="map-align" style={{ "--align": alignment(card.person) } as CSSProperties}/></span>}
-        <small>{kind === "people" ? `${card.person.weight} senior-author papers` : `CCN ${card.person.years[0]}`} · click to explore</small>
-      </div>}
-
-      {overlay && !panelOpen && <button type="button" className="map-glass map-panel-open" onClick={() => setPanelOpen(true)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>{selected ? selected.label : author ? author.name : activeTheme ? activeTheme.theme : copy.closed}
-      </button>}
     </div>
 
-    <aside className="senior-panel" aria-live="polite" hidden={overlay && !panelOpen}>
-      {overlay && <button type="button" className="map-panel-close" onClick={() => setPanelOpen(false)} aria-label="Hide panel" title="Hide panel">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </button>}
-      {selected ? <NodePanel kind={kind} node={selected} nodes={people} byId={byId} trail={trail} onBack={goBack} onRoot={exitToRoot} onJump={jumpTo} onSelect={selectPerson} onAuthor={selectAuthor}
+    {/* The map on the page itself, with the panel beside it when something is open. */}
+    <div className={`map-body${panel ? " has-panel" : ""}`}>
+      <div className="map-stage" ref={stageRef}>
+        <canvas ref={canvasRef} tabIndex={0} className={hovered ? "is-pointing" : undefined}
+          aria-label={`Map of ${people.length} ${copy.noun}. Drag or use arrow keys to move, scroll, pinch or press plus and minus to zoom, 0 to see everything. The panel lists every theme and ${kind === "people" ? "person" : "paper"}.`}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
+          onPointerLeave={() => setHoveredId(null)} onKeyDown={onKeyDown}
+          onDoubleClick={(event) => { const rect = event.currentTarget.getBoundingClientRect(); if (!nearest(event.clientX, event.clientY)) zoomAt(1.8, event.clientX - rect.left, event.clientY - rect.top, true); }}/>
+        {markers.length > 0 && <svg className="map-leaders" aria-hidden="true">{markers.map(({ node, dot, at }) =>
+          Math.hypot(at.x - dot.x, at.y - dot.y) > 6 && <line key={node.id} x1={dot.x} y1={dot.y} x2={at.x} y2={at.y}/>)}</svg>}
+        {markers.map(({ node, rank, linked, at }) => <button key={node.id} type="button"
+          className={`map-marker${linked ? " is-linked" : ""}${hoveredId === node.id ? " is-hot" : ""}`} style={{ left: at.x, top: at.y }}
+          aria-label={`${rank}. ${node.name}`} onMouseEnter={() => setHoveredId(node.id)} onMouseLeave={() => setHoveredId(null)} onFocus={() => setHoveredId(node.id)} onBlur={() => setHoveredId(null)}
+          onClick={() => selectPerson(node.id)}>{rank}</button>)}
+        {card && <div className="map-hovercard" style={{ left: card.left, top: card.top }} aria-hidden="true">
+          <strong>{card.person.name}</strong>
+          {card.person.detail && <span>{card.person.detail}</span>}
+          {activeTheme && <span className="map-align-line">{alignWord(alignment(card.person))} with {activeTheme.theme}<b className="map-align" style={{ "--align": alignment(card.person) } as CSSProperties}/></span>}
+          <small>{kind === "people" ? `${card.person.weight} CCN papers` : `CCN ${card.person.years[0]}`} · click to explore</small>
+        </div>}
+      </div>
+      <section className="map-panel" data-open={panel ? "" : undefined} inert={!panel} aria-label={panelTitle} aria-live="polite">
+        <header className="map-panel-head">
+          <h2>{panelTitle}</h2>
+          <button type="button" className="map-panel-close" onClick={() => setPanel(null)} aria-label="Close panel" title="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+          </button>
+        </header>
+        <div className="map-panel-body">
+          {panel === "details" && <>
+        {selected ? <NodePanel kind={kind} node={selected} nodes={people} byId={byId} trail={trail} onBack={goBack} onRoot={exitToRoot} onJump={jumpTo} onSelect={selectPerson} onAuthor={selectAuthor} hot={hoveredId} onHover={setHoveredId}
           rootLabel={rootLabel} themes={themes} topScores={topScores} shadedBy={themeIndex} onShade={selectTheme}/>
         : author ? <>
           <button type="button" className="map-back" onClick={() => selectAuthor(null)}>← Whole map</button>
@@ -745,7 +679,10 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
           <ul className="map-list compact">{author.nodes.map((node) => <li key={node.id}><button type="button" onClick={() => selectPerson(node.id)} onMouseEnter={() => setHoveredId(node.id)} onMouseLeave={() => setHoveredId(null)}>
             <span className="map-list-paper"><strong>{node.name}</strong><small>CCN {node.years[0]}</small></span>
           </button></li>)}</ul>
-        </> : activeTheme ? <>
+        </> : <p className="map-empty">Choose a dot on the map, or search, to see its details here.</p>}
+          </>}
+          {panel === "themes" && <>
+        {activeTheme ? <>
           <button type="button" className="map-back" onClick={() => selectTheme(null)}>← All themes</button>
           <h2 className="map-title">{activeTheme.theme}</h2>
           <p className="map-shade-note">{copy.shading} <Link href={`/topics/${activeTheme.slug}`}>Topic page</Link></p>
@@ -756,25 +693,47 @@ export default function ResearchMap({ kind, nodes, themes, initialFocus, initial
             <b className="map-align" style={{ "--align": alignment(person) } as CSSProperties} title={alignWord(alignment(person))}/>
           </button></li>)}</ul>
         </> : <>
-          <h2 className="panel-title">Shade by theme</h2>
           <p className="map-shade-note">Pick a theme to shade every {panelSubject} by how closely {kind === "people" ? "their" : "its"} work aligns with it.</p>
           <GlassTrack className="map-themes" label="Shade the map by theme">
             {themes.map((item) => <button key={item.slug} type="button" onClick={() => selectTheme(item.slug)}><span>{item.theme}</span></button>)}
           </GlassTrack>
-          <p className="panel-note map-intro-note">{intro}</p>
         </>}
-    </aside>
+          </>}
+        </div>
+      </section>
+    </div>
+
+    {/* Below the map: what the marks mean, or how to move around; zoom on the right. */}
+    <div className="map-foot">
+      {activeTheme ? <div className="map-key">
+        <span className="map-shade-name">{activeTheme.theme}</span>
+        <span className="map-ramp" role="img" aria-label="Shading from less to more aligned"><small>Less</small><i/><small>More</small></span>
+        <button type="button" className="text-button" onClick={() => selectTheme(null)}>Clear</button>
+      </div> : selected ? <div className="map-key" aria-hidden="true">
+        <span><i className="key-linked"/>{copy.linked}</span>
+        <span><i className="key-new"/>{copy.fresh}</span>
+        <button type="button" className="text-button" onClick={exitToRoot}>Show the whole map</button>
+      </div> : <p className="map-key">{shownCount.toLocaleString()} {copy.noun}{year ? ` at CCN ${year}` : ""} · drag to move, scroll to zoom, press 0 to see everything</p>}
+      <div className="map-zoom" role="group" aria-label="Zoom">
+        <button type="button" aria-label="Zoom out" onClick={() => zoomAt(1 / 1.5, undefined, undefined, true)}>−</button>
+        <button type="button" aria-label="Zoom in" onClick={() => zoomAt(1.5, undefined, undefined, true)}>+</button>
+        <button type="button" aria-label="Show the whole map" title="Show everything" onClick={() => showAll()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+    </div>
   </div>;
 }
 
-function NodePanel({ kind, node, nodes, byId, trail, rootLabel, themes, topScores, shadedBy, onBack, onRoot, onJump, onSelect, onAuthor, onShade }: {
+function NodePanel({ kind, node, nodes, byId, trail, rootLabel, themes, topScores, shadedBy, hot, onBack, onRoot, onJump, onSelect, onAuthor, onShade, onHover }: {
   kind: MapKind; node: MapNode; nodes: MapNode[]; byId: Map<string, MapNode>; trail: string[]; rootLabel: string;
-  themes: MapTheme[]; topScores: number[]; shadedBy: number;
+  themes: MapTheme[]; topScores: number[]; shadedBy: number; hot: string | null;
   onBack: () => void; onRoot: () => void; onJump: (id: string) => void; onSelect: (id: string, addToTrail?: boolean) => void; onAuthor: (key: string) => void;
-  onShade: (slug: string | null) => void;
+  onShade: (slug: string | null) => void; onHover: (id: string | null) => void;
 }) {
   const links = node.links.flatMap(({ node: index, count }) => nodes[index] ? [{ other: nodes[index], count }] : []);
   const neighbors = node.neighbors.flatMap((index) => nodes[index] || []);
+  const connected = new Set(links.map(({ other }) => other));
   // The themes this dot aligns with most, relative to the most aligned dot on the map; each one shades the map.
   const closest = [...node.scores].map((score, index) => ({ index, t: score / topScores[index] })).filter(({ t }) => t > .05).sort((a, b) => b.t - a.t).slice(0, 3);
   // People carry a short note on the right; paper titles are long, so their note goes underneath.
@@ -790,8 +749,8 @@ function NodePanel({ kind, node, nodes, byId, trail, rootLabel, themes, topScore
     {kind === "people" ? <>
       {node.detail && <p className="map-affiliation">{node.detail}</p>}
       <dl className="map-numbers">
-        <div title="Papers as last author"><dt>senior</dt><dd>{node.weight}</dd></div>
-        <div title="All their CCN papers"><dt>papers</dt><dd>{node.totalPapers}</dd></div>
+        <div title="All their CCN papers"><dt>{node.weight === 1 ? "paper" : "papers"}</dt><dd>{node.weight}</dd></div>
+        <div title={yearsTitle(node.years)}><dt>{node.years.length === 1 ? "meeting" : "meetings"}</dt><dd>{node.years.length}</dd></div>
         {node.years.length > 0 && <div title={yearsTitle(node.years)}><dt>active</dt><dd>{shortSpan(node.years)}</dd></div>}
       </dl>
     </> : <>
@@ -806,6 +765,14 @@ function NodePanel({ kind, node, nodes, byId, trail, rootLabel, themes, topScore
       </dl>
     </>}
     <Link className="button-primary" href={kind === "people" ? `/researchers/${node.id}` : `/papers/${node.id}`}>{kind === "people" ? "Open profile" : "Open paper"}</Link>
+    {/* Numbered as on the map; hovering one lights up its marker there. */}
+    {neighbors.length > 0 && <section><h3 className="panel-subtitle">Nearby on the map</h3><ol className="map-list compact map-nearby">{neighbors.map((other, index) =>
+      <li key={other.id}><button type="button" className={hot === other.id ? "is-hot" : undefined} onClick={() => onSelect(other.id)}
+        onMouseEnter={() => onHover(other.id)} onMouseLeave={() => onHover(null)} onFocus={() => onHover(other.id)} onBlur={() => onHover(null)}>
+        <b className={`map-rank${connected.has(other) ? " is-linked" : ""}`} aria-hidden="true">{index + 1}</b>
+        <span className="map-list-paper"><strong>{other.name}</strong>
+          <small>{[kind === "papers" ? `CCN ${other.years[0]}` : other.detail, connected.has(other) ? (kind === "people" ? "Coauthor" : "Shares authors") : ""].filter(Boolean).join(" · ")}</small></span>
+      </button></li>)}</ol></section>}
     {closest.length > 0 && <section><h3 className="panel-subtitle">Closest themes</h3><ul className="map-closest">{closest.map(({ index, t }) => <li key={index}>
       <button type="button" aria-pressed={shadedBy === index} onClick={() => onShade(shadedBy === index ? null : themes[index].slug)}
         title={shadedBy === index ? "Stop shading the map" : `Shade the map by ${themes[index].theme}`}>
@@ -814,9 +781,7 @@ function NodePanel({ kind, node, nodes, byId, trail, rootLabel, themes, topScore
     </li>)}</ul></section>}
     {links.length > 0 && <section><h3 className="panel-subtitle">{kind === "people" ? "Coauthors on the map" : "Shares authors with"}</h3><ul className="map-list compact">{links.map(({ other, count }) =>
       item(other, kind === "people" ? `${count} shared` : `CCN ${other.years[0]} · ${count} shared ${count === 1 ? "author" : "authors"}`))}</ul></section>}
-    {neighbors.length > 0 && <section><h3 className="panel-subtitle">{kind === "people" ? "Similar work nearby" : "Similar papers nearby"}</h3><ul className="map-list compact">{neighbors.map((other) =>
-      item(other, kind === "people" ? "" : `CCN ${other.years[0]}`))}</ul></section>}
-    {node.papers?.length ? <section><h3 className="panel-subtitle">Recent senior-author papers</h3><ul className="map-papers">{node.papers.map((paper) =>
+    {node.papers?.length ? <section><h3 className="panel-subtitle">Recent papers</h3><ul className="map-papers">{node.papers.map((paper) =>
       <li key={paper.id}><Link href={`/papers/${paper.id}`}>{paper.title}</Link><small>CCN {paper.year}</small></li>)}</ul></section> : null}
   </>;
 }

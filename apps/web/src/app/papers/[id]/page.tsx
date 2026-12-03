@@ -6,10 +6,12 @@ import SaveButton from "@/app/components/SaveButton";
 import CiteButton from "@/app/components/CiteButton";
 import BackLink from "@/app/components/BackLink";
 import PaperInfo from "@/app/components/PaperInfo";
+import NearbyMap from "@/app/components/NearbyMap";
 import TagChip from "@/app/components/TagChip";
-import {onPaperMap, papers, researcherForCredit, topicAreas, type Paper, type Tag} from "@/lib/data";
+import {papers, researcherForCredit, topicAreas, type Paper, type Tag} from "@/lib/data";
 import {findPaper, relatedPapers} from "@/lib/discovery";
 import {cite, citationKey} from "@/lib/cite";
+import {paperNeighbourhood} from "@/lib/map-data";
 
 function sourceLabel(name: string) {
   if (name === "ccn_archive") return "Official CCN archive";
@@ -56,7 +58,9 @@ export default async function PaperPage({params}:{params:Promise<{id:string}>}){
   if(!paper) notFound();
   const areas=topicAreas(paper);
   const keywords=(paper.keywords||[]).filter(keyword=>!areas.some(area=>area.toLocaleLowerCase()===keyword.toLocaleLowerCase()));
-  const related=relatedPapers(paper);
+  // Related papers are its nearest papers on the paper map; papers not on the map fall back to shared themes.
+  const hood=paperNeighbourhood(paper.id);
+  const related=hood?[]:relatedPapers(paper);
   const source=paper.pdf_url||paper.canonical_url;
   // Journal-style byline: names in order, each pointing to a numbered affiliation listed once.
   const affiliations=[...new Set(paper.authors.map(a=>a.affiliation).filter((x):x is string=>Boolean(x)))];
@@ -87,8 +91,13 @@ export default async function PaperPage({params}:{params:Promise<{id:string}>}){
       {paper.tags?.length ? <ResearchDescriptors tags={paper.tags} mix={paper.discipline_mix} area={areas[0]}/>
         : paper.inferred_topics?.length ? <section className="info-section" aria-labelledby="info-topics"><h3 className="panel-title" id="info-topics">Inferred themes</h3><div className="chip-row">{paper.inferred_topics.map(t=><TagChip key={t} label={t} size="sm" inferred/>)}</div></section> : null}
       {keywords.length > 0 && <section className="info-section" aria-labelledby="info-keywords"><h3 className="panel-title" id="info-keywords">Keywords</h3><div className="chip-row">{keywords.slice(0,10).map(t=><TagChip key={t} label={t} kind="keyword" size="sm"/>)}</div></section>}
+      {hood && <section className="info-section" aria-labelledby="info-related">
+        <h3 className="panel-title" id="info-related">Nearby on the paper map</h3>
+        <NearbyMap hood={hood} linkedLabel="Shares authors" freshLabel="No shared authors yet" mapHref={`/map?view=papers&focus=${paper.id}`} mapLabel="Open the paper map"
+          items={hood.nearby.map(({node})=>{const other=findPaper(node.id);return {href:`/papers/${node.id}`, title:node.name, meta:other?`${shortAuthors(other)} · CCN ${other.year}`:`CCN ${node.years[0]}`};})}/>
+      </section>}
       {related.length > 0 && <section className="info-section" aria-labelledby="info-related">
-        <div className="panel-head"><h3 className="panel-title" id="info-related">Related papers</h3>{onPaperMap(paper.id)&&<Link href={`/map?view=papers&focus=${paper.id}`}>On the paper map →</Link>}</div>
+        <h3 className="panel-title" id="info-related">Related papers</h3>
         <ul className="info-related">{related.map(item=><li key={item.id}><Link href={`/papers/${item.id}`}>{item.title}</Link><small>{shortAuthors(item)} · CCN {item.year}</small></li>)}</ul>
       </section>}
       {/* Where the record came from, its identifiers and licence, and how to fix it. */}

@@ -34,7 +34,7 @@ export default function Home() {
       {/* One compact centred column: the promise and the search, over ccneuro.org's dotted net. */}
       <HeroDots/>
       <h1 className="home-headline">Where minds, brains and machines meet.</h1>
-      <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from<br/><strong>Cognitive Computational Neuroscience (CCN)</strong>, {years[0]}–{years.at(-1)}.</p>
+      <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from<br/><strong>Cognitive Computational Neuroscience (CCN), {years[0]}–{years.at(-1)}.</strong></p>
       <HomeSearch hints={searchHints}/>
       <LibraryNote/>
     </section>

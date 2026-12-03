@@ -292,7 +292,7 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("a", [item["id"] for item in papers[0].related_papers])
 
     def test_senior_authors_need_full_multi_author_lists(self):
-        from pipeline.senior_map import senior_papers
+        from pipeline.researcher_map import senior_papers
         def paper(pid, names, scope="full"):
             return Paper(id=pid, title=pid, year=2025, authors=[Author(n, provisional_researcher_id=n) for n in names],
                          sources=[Source("ccn_archive", pid, "https://x", "now", "sum", "v1", field_annotations={"author_scope": scope})])
@@ -303,8 +303,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual([4], senior["Other"])
 
     @unittest.skipUnless(importlib.util.find_spec("sklearn"), "requires pipeline[discovery]")
-    def test_senior_map_places_and_links_senior_authors(self):
-        from pipeline.senior_map import build_senior_map
+    def test_researcher_map_places_everyone_with_two_papers(self):
+        from pipeline.researcher_map import build_researcher_map
         topics = ["Hippocampal replay during sleep", "Episodic memory consolidation", "Visual cortex object recognition", "Scene perception in the ventral stream"]
         papers = []
         for lead in ("Ann Lead", "Bob Lead", "Cy Lead", "Di Lead"):
@@ -312,9 +312,12 @@ class PipelineTests(unittest.TestCase):
                 papers.append(Paper(id=f"{lead}{i}", title=title, year=2024 + i, authors=[Author(f"Student {lead}{i}"), Author("Shared Coauthor"), Author(lead)]))
         papers.append(Paper(id="x", title="Joint memory work", year=2025, authors=[Author("Ann Lead"), Author("Bob Lead")]))
         assign_tags(papers)
-        result = build_senior_map(papers)
+        result = build_researcher_map(papers)
         people = {person["name"]: person for person in result["people"]}
-        self.assertEqual({"Ann Lead", "Bob Lead", "Cy Lead", "Di Lead"}, set(people))
+        # Everyone with two or more papers, in any position; the students have one each.
+        self.assertEqual({"Ann Lead", "Bob Lead", "Cy Lead", "Di Lead", "Shared Coauthor"}, set(people))
+        self.assertEqual(8, people["Shared Coauthor"]["total_papers"])
+        self.assertEqual(0, people["Shared Coauthor"]["senior_papers"])
         self.assertEqual("Memory", people["Ann Lead"]["primary_theme"])
         self.assertIn({"key": people["Bob Lead"]["key"], "papers": 1}, people["Ann Lead"]["collaborators"])
         self.assertTrue(all(-1 <= person["x"] <= 1 and -1 <= person["y"] <= 1 for person in people.values()))

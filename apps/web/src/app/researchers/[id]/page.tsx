@@ -2,7 +2,7 @@ import type {CSSProperties} from "react";
 import { correctionsUrl } from "@/lib/site";
 import Link from "@/app/components/SiteLink";
 import {notFound} from "next/navigation";
-import {gacsFor, isOnSeniorMap, meetingsWithoutPapers, onPaperMap, researcherForCredit, researchers, talksFor, years as meetingYearsAll, type Paper} from "@/lib/data";
+import {gacsFor, isOnResearcherMap, meetingsWithoutPapers, onPaperMap, researcherForCredit, researchers, talksFor, years as meetingYearsAll, type Paper} from "@/lib/data";
 import {topicColor, topicHref} from "@/lib/discovery";
 import DisciplineBar from "@/app/components/DisciplineBar";
 import GlassPanel from "@/app/components/GlassPanel";
@@ -10,6 +10,8 @@ import ResearcherAvatar from "@/app/components/ResearcherAvatar";
 import ResearcherChip from "@/app/components/ResearcherChip";
 import SaveButton from "@/app/components/SaveButton";
 import TagChip from "@/app/components/TagChip";
+import NearbyMap from "@/app/components/NearbyMap";
+import {personNeighbourhood} from "@/lib/map-data";
 import {kindLabel} from "@/app/components/TalkCardView";
 
 const MAX_AUTHORS = 6;
@@ -35,7 +37,10 @@ export default async function Researcher({params}:{params:Promise<{id:string}>})
   researcher.papers.forEach(p=>perYear.set(p.year,(perYear.get(p.year)||0)+1));
   const timeline=Array.from({length:meetingYearsAll[meetingYearsAll.length-1]-meetingYearsAll[0]+1},(_,i)=>meetingYearsAll[0]+i);
   const busiest=Math.max(1,...perYear.values());
-  const onResearchMap=isOnSeniorMap(researcher), onPapers=researcher.papers.some(paper=>onPaperMap(paper.id));
+  // Similar researchers are their nearest people on the researcher map; anyone not on it falls back to inferred similarity.
+  const hood=personNeighbourhood(researcher.id);
+  const similar=hood?[]:researcher.similar.slice(0,5);
+  const onResearchMap=isOnResearcherMap(researcher), onPapers=researcher.papers.some(paper=>onPaperMap(paper.id));
   // Author line with this person in bold, trimmed around them on long author lists.
   const authorLine=(paper:Paper)=>{
     const names=paper.authors.map(author=>({name:author.name, self:researcherForCredit(author)?.id===researcher.id}));
@@ -51,7 +56,7 @@ export default async function Researcher({params}:{params:Promise<{id:string}>})
         <h1>{researcher.name}</h1>
         {latestAffiliation && <p className="profile-affiliation">{latestAffiliation.affiliation}</p>}
         {(onResearchMap||onPapers) && <nav className="profile-map-links" aria-label="Elsewhere">
-          {onResearchMap && <Link href={`/map?view=people&focus=${researcher.id}`} title="Their place among senior authors"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="7" r="1.6"/><circle cx="17" cy="19" r="1.6"/><path d="m7 7 3 3m4-1 3.5-1.5M14 14l2 3.5"/></svg>Research map</Link>}
+          {onResearchMap && <Link href={`/map?view=people&focus=${researcher.id}`} title="Their place among researchers doing similar work"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="7" r="1.6"/><circle cx="17" cy="19" r="1.6"/><path d="m7 7 3 3m4-1 3.5-1.5M14 14l2 3.5"/></svg>Research map</Link>}
           {onPapers && <Link href={`/map?view=papers&author=${researcher.id}`} title="All their papers lit up on the paper map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="17" cy="10" r="1.6"/><circle cx="8" cy="14" r="1.6"/><circle cx="15" cy="17" r="1.6"/><circle cx="5" cy="19" r="1.6"/></svg>Paper map</Link>}        </nav>}
       </div>
       <div className="profile-hero-actions"><SaveButton kind="researcher" id={researcher.id} title={researcher.name}/></div>
@@ -91,7 +96,7 @@ export default async function Researcher({params}:{params:Promise<{id:string}>})
           </li>)}</ol>
         </section>
       </div>
-      {(talks.length > 0 || gacs.length > 0 || researcher.similar.length > 0) && <aside className="profile-aside">
+      {(talks.length > 0 || gacs.length > 0 || hood || similar.length > 0) && <aside className="profile-aside">
         {/* Talks and GACs are the standout moments, so they sit beside the papers rather than under them. */}
         {(talks.length > 0 || gacs.length > 0) && <GlassPanel title="Talks & GACs" level={2}>
           <ul className="profile-moments">
@@ -105,8 +110,12 @@ export default async function Researcher({params}:{params:Promise<{id:string}>})
             </li>)}
           </ul>
         </GlassPanel>}
-        {researcher.similar.length > 0 && <GlassPanel title="Similar researchers" level={2}>
-          <div className="person-list">{researcher.similar.slice(0,5).map(item=><ResearcherChip key={item.id} id={item.id} name={item.name}/>)}</div>
+        {hood && <GlassPanel title="Nearby on the map" level={2}>
+          <NearbyMap hood={hood} linkedLabel="Coauthor" freshLabel="Not yet a coauthor" mapHref={`/map?view=people&focus=${researcher.id}`} mapLabel="Open the researcher map"
+            items={hood.nearby.map(({node})=>({href:`/researchers/${node.id}`, title:node.name, meta:node.detail||undefined}))}/>
+        </GlassPanel>}
+        {similar.length > 0 && <GlassPanel title="Similar researchers" level={2}>
+          <div className="person-list">{similar.map(item=><ResearcherChip key={item.id} id={item.id} name={item.name}/>)}</div>
           <p className="panel-note">By research, excluding coauthors.</p>
         </GlassPanel>}
       </aside>}

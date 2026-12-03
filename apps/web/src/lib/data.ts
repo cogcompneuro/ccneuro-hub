@@ -50,14 +50,15 @@ type ResearcherProfile = {
 };
 type ProfileFile = { method: string; clusters: ResearcherCluster[]; researchers: ResearcherProfile[] };
 
-type SeniorPerson = {
+/** A researcher on the map; senior_papers counts papers they were last author on (it weights their position, never shown as a role). */
+type MapPerson = {
   key: string; name: string; affiliation: string | null; x: number; y: number; primary_theme: string | null;
   themes: { label: string; weight: number }[]; senior_papers: number; total_papers: number; years: number[];
-  neighbors: string[]; collaborators: { key: string; papers: number }[]; recent_senior_papers: string[];
+  neighbors: string[]; collaborators: { key: string; papers: number }[]; recent_papers: string[];
 };
-export type SeniorMapFile = {
-  criteria: { min_senior_papers: number; rule?: string }; method?: string;
-  regions: { theme: string; count: number; x: number; y: number }[]; people: SeniorPerson[];
+export type ResearcherMapFile = {
+  criteria: { min_papers: number; rule?: string }; method?: string;
+  regions: { theme: string; count: number; x: number; y: number }[]; people: MapPerson[];
 };
 
 /** Reads one of the JSON files the pipeline writes into src/data (see scripts/update-data.sh). */
@@ -67,8 +68,8 @@ function readData<T>(file: string): T {
 
 export const papers = readData<Paper[]>("papers.json");
 const profiles = readData<ProfileFile>("researchers.json");
-// Senior-author map (python -m pipeline.senior_map).
-export const seniorMap = readData<SeniorMapFile>("senior-map.json");
+// Researcher map: everyone with at least two CCN papers (python -m pipeline.researcher_map).
+export const researcherMap = readData<ResearcherMapFile>("researcher-map.json");
 export type PaperMapFile = {
   method?: string; regions: { theme: string; count: number; x: number; y: number }[];
   papers: { id: string; x: number; y: number; primary_theme: string | null; neighbors: string[]; shared: { id: string; authors: number }[] }[];
@@ -187,8 +188,8 @@ export const researchers: Researcher[] = [...groupedCredits.values()].map(({ key
 
 const researcherByKey = new Map(researchers.map((researcher) => [researcher.key, researcher]));
 export function researcherForKey(key: string) { return researcherByKey.get(key); }
-const seniorKeys = new Set(seniorMap?.people.map((person) => person.key) || []);
-export function isOnSeniorMap(researcher: Researcher) { return seniorKeys.has(researcher.key); }
+const mappedKeys = new Set(researcherMap?.people.map((person) => person.key) || []);
+export function isOnResearcherMap(researcher: Researcher) { return mappedKeys.has(researcher.key); }
 const researcherByName = new Map(researchers.flatMap((researcher) => researcher.nameVariants.map((name) => [normalizeName(name), researcher] as const)));
 
 export function researcherForCredit(credit: Author | string) {

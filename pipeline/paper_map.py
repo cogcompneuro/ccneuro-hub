@@ -1,7 +1,7 @@
 """Map of papers: every CCN paper placed by research similarity.
 
 Papers are embedded with the same interdisciplinary blocks as researcher
-profiles and the senior-author map (text, themes, subtopics, disciplines;
+profiles and the researcher map (text, themes, subtopics, disciplines;
 researchers.py) and laid out in 2D with the same t-SNE settings, so the two
 maps read alike. Each paper links to the papers it shares authors with and to
 its most similar papers.
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .models import Paper
 from .researchers import BLOCK_WEIGHTS, _normalize_rows, _paper_blocks, _require_sklearn
-from .senior_map import _key, _layout, theme_regions
+from .researcher_map import _key, _layout, theme_regions
 from .taxonomy import THEMES
 
 NEIGHBOR_COUNT, SHARED_COUNT = 6, 8

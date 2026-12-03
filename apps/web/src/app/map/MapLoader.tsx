@@ -19,7 +19,7 @@ const load = (kind: MapKind) => {
 
 function Placeholder({ message }: { message: string }) {
   return <div className="shell page-section map-page">
-    <header className="page-intro"><h1>Research map</h1><p>{message}</p></header>
+    <div className="page-head"><header className="page-intro"><h1>Research map</h1><p>{message}</p></header></div>
   </div>;
 }
 
@@ -39,7 +39,7 @@ function Live({ themes }: { themes: MapTheme[] }) {
   // The URL picks the starting view; the map keeps it up to date as people explore.
   const { nodes, intro } = state.data;
   const focus = params.get("focus"), theme = params.get("theme"), year = params.get("year"), author = params.get("author");
-  return <div className="map-page">
+  return <div className="shell page-section map-page">
     <ResearchMap key={kind} kind={kind} nodes={nodes} themes={themes} intro={intro}
       initialFocus={focus && nodes.some((node) => node.id === focus) ? focus : null}
       initialTheme={theme && themes.some((item) => item.slug === theme) ? theme : null}

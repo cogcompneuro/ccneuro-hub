@@ -1,14 +1,15 @@
-"""Map of senior authors: researchers who are last author on several CCN papers.
+"""Map of researchers: everyone with at least two CCN papers, in any author position.
 
-Selection uses authorship position only, so the output calls them "senior
-authors" and never PIs or supervisors (see README). Papers whose author list
-is presenter-only or single-author are ignored for seniority.
+The threshold keeps the map readable: most authors have a single CCN paper,
+and one paper says little about where someone's work sits.
 
-Each senior author is embedded with the same interdisciplinary blocks as
+Each researcher is embedded with the same interdisciplinary blocks as
 researcher profiles (text, themes, subtopics, disciplines; researchers.py),
-weighting papers they senior-authored above their other papers, then laid out
+weighting papers they were last author on above their other papers (last
+authorship is counted from multi-author papers with a full author list; it is
+a publishing pattern, never shown as a role such as PI). They are then laid out
 in 2D with t-SNE (cosine), which keeps similar researchers next to each other.
-Themes become map regions labelled at the median position of their members.
+Themes become map regions labelled at the densest point of their members.
 """
 
 from __future__ import annotations
@@ -23,8 +24,8 @@ from .models import Paper
 from .researchers import BLOCK_WEIGHTS, _normalize_rows, _paper_blocks, _require_sklearn, researcher_key
 from .taxonomy import THEMES
 
-MIN_SENIOR_PAPERS = 2
-SENIOR_WEIGHT, OTHER_WEIGHT = 1.0, 0.5
+MIN_PAPERS = 2
+SENIOR_WEIGHT, OTHER_WEIGHT = 1.0, 0.5  # papers they were last author on, and their other papers
 NEIGHBOR_COUNT, COLLABORATOR_COUNT, PAPER_COUNT = 6, 8, 5
 MIN_REGION_MEMBERS = 3
 REGION_RADIUS = 0.3        # members within this distance of the label anchor count as the theme's territory
@@ -80,19 +81,24 @@ def theme_regions(np, items: list[dict]) -> list[dict]:
     return regions
 
 
-def build_senior_map(papers: list[Paper], min_papers: int = MIN_SENIOR_PAPERS) -> dict[str, object]:
+def build_researcher_map(papers: list[Paper], min_papers: int = MIN_PAPERS) -> dict[str, object]:
     np, *_ = _require_sklearn()
-    senior = {key: rows for key, rows in senior_papers(papers).items() if len(rows) >= min_papers}
-    if not senior:
-        return {"criteria": {"min_senior_papers": min_papers}, "regions": [], "people": []}
-    keys = sorted(senior, key=lambda key: (-len(senior[key]), key))
+    authored: dict[str, set[int]] = defaultdict(set)
+    for index, paper in enumerate(papers):
+        for author in paper.authors:
+            authored[_key(author)].add(index)
+    chosen = {key: rows for key, rows in authored.items() if len(rows) >= min_papers}
+    if not chosen:
+        return {"criteria": {"min_papers": min_papers}, "regions": [], "people": []}
+    senior = senior_papers(papers)
+    keys = sorted(chosen, key=lambda key: (-len(chosen[key]), key))
     involvement: dict[str, dict[int, float]] = {key: {} for key in keys}
     names: dict[str, Counter[str]] = defaultdict(Counter)
     for index, paper in enumerate(papers):
         for author in paper.authors:
             key = _key(author)
             if key in involvement:
-                involvement[key][index] = SENIOR_WEIGHT if index in senior[key] else max(involvement[key].get(index, 0.0), OTHER_WEIGHT)
+                involvement[key][index] = SENIOR_WEIGHT if index in senior.get(key, ()) else max(involvement[key].get(index, 0.0), OTHER_WEIGHT)
                 names[key][author.name] += 1
 
     blocks = _paper_blocks(np, papers)
@@ -126,8 +132,8 @@ def build_senior_map(papers: list[Paper], min_papers: int = MIN_SENIOR_PAPERS) -
         total = float(themes.sum()) or 1.0
         similarity[row, row] = -1
         neighbours = [keys[int(i)] for i in np.argsort(-similarity[row])[:NEIGHBOR_COUNT]]
-        senior_rows = sorted(senior[key], key=lambda index: (-papers[index].year, papers[index].title))
-        affiliations = [author.affiliation for index in senior_rows for author in papers[index].authors if _key(author) == key and author.affiliation]
+        recent = sorted(involvement[key], key=lambda index: (-papers[index].year, papers[index].title))
+        affiliations = [author.affiliation for index in recent for author in papers[index].authors if _key(author) == key and author.affiliation]
         years = sorted({papers[index].year for index in involvement[key]})
         people.append({
             "key": key,
@@ -137,31 +143,31 @@ def build_senior_map(papers: list[Paper], min_papers: int = MIN_SENIOR_PAPERS) -
             "y": round(float(layout[row, 1]), 4),
             "primary_theme": theme_labels[order[0]] if order else None,
             "themes": [{"label": theme_labels[i], "weight": round(float(themes[i]) / total, 3)} for i in order[:3]],
-            "senior_papers": len(senior[key]),
+            "senior_papers": len(senior.get(key, ())),
             "total_papers": len(involvement[key]),
             "years": [years[0], years[-1]] if years else [],
             "neighbors": neighbours,
             "collaborators": [{"key": other, "papers": count} for other, count in coauthors[key].most_common(COLLABORATOR_COUNT)],
-            "recent_senior_papers": [papers[index].id for index in senior_rows[:PAPER_COUNT]],
+            "recent_papers": [papers[index].id for index in recent[:PAPER_COUNT]],
         })
 
     regions = theme_regions(np, people)
     return {
-        "criteria": {"min_senior_papers": min_papers, "rule": "last author on multi-author papers with a full author list"},
-        "method": f"weighted blocks {BLOCK_WEIGHTS}; senior-authored papers x{SENIOR_WEIGHT}, others x{OTHER_WEIGHT}; t-SNE (cosine, PCA init, random_state=42)",
+        "criteria": {"min_papers": min_papers, "rule": "researchers with at least this many CCN papers, in any author position"},
+        "method": f"weighted blocks {BLOCK_WEIGHTS}; papers as last author x{SENIOR_WEIGHT}, others x{OTHER_WEIGHT}; t-SNE (cosine, PCA init, random_state=42)",
         "regions": regions,
         "people": people,
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build the senior-author research map")
+    parser = argparse.ArgumentParser(description="Build the researcher map")
     parser.add_argument("--papers", type=Path, required=True, help="Tagged papers JSON (ingest --enrich-discovery)")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--min-papers", type=int, default=MIN_SENIOR_PAPERS)
+    parser.add_argument("--min-papers", type=int, default=MIN_PAPERS)
     args = parser.parse_args()
     papers = [Paper.from_dict(item) for item in json.loads(args.papers.read_text(encoding="utf-8"))]
-    result = build_senior_map(papers, args.min_papers)
+    result = build_researcher_map(papers, args.min_papers)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(json.dumps({"people": len(result["people"]), "regions": len(result["regions"]), "output": str(args.output)}))
