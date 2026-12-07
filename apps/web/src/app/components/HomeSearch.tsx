@@ -4,16 +4,17 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { queryHref } from "@/app/components/QueryForm";
 import { suggestions } from "@/lib/search";
+import { groupBy, interleave, shuffled } from "@/lib/shuffle";
 import { withBase } from "@/lib/site";
 import { useSearchIndex } from "@/lib/use-index";
 
 type Hint = { kind: string; text: string };
 type Suggestion = { href: string; label: string; detail: string; color?: string };
-type Suggestions = { topics: Suggestion[]; people: Suggestion[]; papers: Suggestion[] };
+type Suggestions = { topics: Suggestion[]; people: Suggestion[]; talks: Suggestion[]; papers: Suggestion[] };
 const GROUPS: { key: keyof Suggestions; label: string }[] = [
-  { key: "topics", label: "Topics" }, { key: "people", label: "People" }, { key: "papers", label: "Papers" },
+  { key: "topics", label: "Topics" }, { key: "people", label: "People" }, { key: "talks", label: "Talks" }, { key: "papers", label: "Papers" },
 ];
-const EMPTY: Suggestions = { topics: [], people: [], papers: [] };
+const EMPTY: Suggestions = { topics: [], people: [], talks: [], papers: [] };
 // Milliseconds: per character typed, per character erased, reading time, pause between hints.
 const TYPE = 45, ERASE = 20, HOLD = 2200, GAP = 350, STILL = 3200;
 
@@ -21,7 +22,10 @@ const TYPE = 45, ERASE = 20, HOLD = 2200, GAP = 350, STILL = 3200;
  * Types example searches into the empty field, one after another: a topic, a researcher, a paper.
  * With reduced motion each hint appears whole and is swapped after a few seconds.
  */
-function useTypedHint(hints: Hint[], idle: boolean) {
+function useTypedHint(pool: Hint[], idle: boolean) {
+  // The pool shuffled within each kind on every visit, still taking the kinds in turn.
+  const [hints, setHints] = useState(pool);
+  useEffect(() => setHints(interleave(groupBy(pool, (hint) => hint.kind).map(shuffled))), [pool]);
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(0);
   const [erasing, setErasing] = useState(false);
@@ -70,8 +74,8 @@ export default function HomeSearch({ hints = [], defaultQuery = "", scope, place
 
   // The index loads the first time the box is used; until the abstracts arrive, papers match on everything else.
   const [used, setUsed] = useState(false);
-  const { index: quick } = useSearchIndex(["people"], used);
-  const { index: full } = useSearchIndex(["people", "abstracts"], used);
+  const { index: quick } = useSearchIndex(["people", "talks"], used);
+  const { index: full } = useSearchIndex(["people", "talks", "abstracts"], used);
   const typed = query.trim();
   const results: Suggestions = useMemo(() => {
     const source = full || quick;
@@ -103,7 +107,7 @@ export default function HomeSearch({ hints = [], defaultQuery = "", scope, place
   return <form ref={box} className="home-search-box" role="search" action={withBase("/search")}
     onSubmit={(event) => { event.preventDefault(); router.push(searchAll.href); }}
     onBlur={(event) => { if (!box.current?.contains(event.relatedTarget as Node)) setOpen(false); }}>
-    <label className="sr-only" htmlFor={`${id}-input`}>Search papers, people and topics</label>
+    <label className="sr-only" htmlFor={`${id}-input`}>Search papers, people, topics and talks</label>
     <div className="home-search-field">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
       <span className="home-search-input">

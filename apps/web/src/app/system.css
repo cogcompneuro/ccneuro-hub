@@ -935,6 +935,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root[data-theme="dark"] .field-venn-count { fill: var(--ink); }
 :root .home-headline { margin: 0; color: var(--ink); font-size: var(--text-display); font-weight: 600; line-height: 1.1; letter-spacing: var(--tracking-tight); text-wrap: balance; }
 :root .home-lede strong { color: var(--ink); font-weight: 600; }
+:root .home-lede strong a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-dark); text-underline-offset: 3px; }
+:root .home-lede strong a:hover { color: var(--blue); text-decoration-color: currentColor; }
 :root .home-lede { margin: 12px 0 0; color: var(--ink-soft); font-size: var(--text-md); line-height: 1.5; }
 
 /* Search: the focal control. */
@@ -1356,15 +1358,17 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 
 /* Keynotes and tutorials: video cards on the same grid as Topics. */
 :root .talk-cards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-:root .talk-cards > li { display: flex; min-width: 0; grid-column: span var(--span, 4); }
+:root .talk-cards > li { display: flex; min-width: 0; grid-column: span var(--span, 4); scroll-margin-top: 96px; }
+/* The talk a search suggestion opened (/talks/<year>#talk-<id>). */
+:root .talk-cards > li:target .talk-card { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue), var(--shadow-card-hover); }
 :root .talk-card { display: flex; width: 100%; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--glass-card-border); border-radius: var(--radius-content); padding: 0; background: var(--glass-card); box-shadow: var(--glass-card-shadow); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 :root .talk-card:hover { border-color: var(--line-dark); box-shadow: var(--shadow-card-hover); }
 :root .talk-card .talk-thumb { border-radius: 0; }
 /* A widened card (filling the last row), and every card on phones, lays out side by side so its image stays small. */
-:root .talk-cards > li.is-wide .talk-card { flex-direction: row; align-items: center; }
-/* Text sits beside the thumbnail, centred on it, with its actions right under the speakers rather than pushed to the foot. */
-:root .talk-cards > li.is-wide .talk-card-body { justify-content: center; padding: 14px 20px; }
-:root .talk-cards > li.is-wide .talk-card-actions { margin-top: 6px; }
+:root .talk-cards > li.is-wide .talk-card { flex-direction: row; }
+/* Text beside the thumbnail, from the top, with the actions at the foot: cards side by side keep their titles and
+   their Watch buttons level, whatever the titles' length. */
+:root .talk-cards > li.is-wide .talk-card-body { padding: 14px 20px; }
 :root .talk-cards > li.is-wide .talk-thumb { width: min(44%, 340px); flex: none; align-self: center; aspect-ratio: 16 / 9; margin: 14px 0 14px 14px; border-radius: 12px; }
 :root .talk-card-body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 12px 14px; }
 :root .talk-card-meta { margin: 0; color: var(--muted); font-size: var(--text-2xs); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
@@ -1425,7 +1429,8 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .talk-watch svg { width: 11px; height: 11px; fill: currentColor; }
 :root :is(.talk-playlist, .talk-paper) { border: 1px solid var(--line-dark); color: var(--ink-soft); background: var(--surface); }
 :root :is(.talk-playlist, .talk-paper):hover { border-color: var(--blue); color: var(--blue); }
-:root .talk-none { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
+/* As tall as a Watch button, so "No recording" sits level with the buttons beside it. */
+:root .talk-none { display: inline-flex; min-height: var(--control); align-items: center; color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
 :root :is(.talk-row, .talk-card) .save-button { flex: none; width: 32px; min-height: 32px; justify-content: center; border-color: transparent; padding: 0; background: transparent; box-shadow: none; opacity: .55; transition: opacity .15s ease; }
 :root :is(.talk-row, .talk-card) .save-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :root :is(.talk-row, .talk-card):hover .save-button, :root :is(.talk-row, .talk-card) .save-button:focus-visible, :root :is(.talk-row, .talk-card) .save-button.saved { opacity: 1; }
@@ -1591,9 +1596,22 @@ html[data-sidebar="collapsed"] { --sidebar-current: var(--rail-w); }
 :root .paper-row-meta .proceedings-tag, :root .talk-row-meta .proceedings-tag { margin-right: 2px; }
 :root .talk-row-meta .proceedings-tag { margin-right: 8px; }
 :root .card-kicker .proceedings-tag { font-family: inherit; }
+/* Under a paper's actions: the contributed talk it was presented as. */
+:root .paper-talk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 16px 0 0; border: 1px solid var(--line); border-radius: var(--radius-content); padding: 10px 12px 10px 16px; color: var(--ink-soft); font-size: var(--text-sm); }
+:root .paper-talk a:not(.talk-watch) { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+:root .paper-talk a:not(.talk-watch):hover { color: var(--blue); }
+/* Spotlight (2026 on) in a light fill of the same blue; Talk, an outline that opens the paper's contributed talk. */
+:root .proceedings-tag.is-spotlight { color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, transparent); }
+:root .proceedings-tag.is-talk { border: 1px solid color-mix(in srgb, var(--blue) 45%, transparent); padding: 1px 8px; color: var(--blue); background: transparent; text-decoration: none; }
+:root .proceedings-tag.is-talk:hover { color: #fff; background: var(--blue); }
+/* A contributed talk opened from its paper (/talks/<year>#talk-<id>). */
+:root .talk-row { scroll-margin-top: 96px; }
+:root .talk-row:target { border-radius: 10px; background: color-mix(in srgb, var(--blue) 10%, transparent); box-shadow: 0 0 0 2px var(--blue); }
 :root .paper-row-meta .paper-row-fulltext { position: relative; z-index: 1; color: var(--blue); font-weight: 600; text-decoration: none; }
 :root .paper-row-meta .paper-row-fulltext:hover { text-decoration: underline; text-underline-offset: 2px; }
 :root[data-theme="dark"] .proceedings-tag { color: #1d2021; }
+:root[data-theme="dark"] .proceedings-tag:is(.is-spotlight, .is-talk) { color: var(--blue); }
+:root[data-theme="dark"] .proceedings-tag.is-talk:hover { color: #1d2021; }
 
 
 /* ---------- Page head: the centred top of every landing page ----------

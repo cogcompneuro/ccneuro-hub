@@ -1,5 +1,5 @@
 import Link from "@/app/components/SiteLink";
-import { correctionsUrl } from "@/lib/site";
+import { correctionsUrl, withBase } from "@/lib/site";
 import {notFound} from "next/navigation";
 import DisciplineBar from "@/app/components/DisciplineBar";
 import SaveButton from "@/app/components/SaveButton";
@@ -8,7 +8,8 @@ import BackLink from "@/app/components/BackLink";
 import PaperInfo from "@/app/components/PaperInfo";
 import NearbyMap from "@/app/components/NearbyMap";
 import TagChip from "@/app/components/TagChip";
-import {papers, researcherForCredit, topicAreas, type Paper, type Tag} from "@/lib/data";
+import {papers, researcherForCredit, talkForPaper, topicAreas, type Paper, type Tag} from "@/lib/data";
+import {talkAnchor} from "@/lib/search";
 import {findPaper, relatedPapers} from "@/lib/discovery";
 import {cite, citationKey} from "@/lib/cite";
 import {paperNeighbourhood} from "@/lib/map-data";
@@ -65,12 +66,14 @@ export default async function PaperPage({params}:{params:Promise<{id:string}>}){
   // Journal-style byline: names in order, each pointing to a numbered affiliation listed once.
   const affiliations=[...new Set(paper.authors.map(a=>a.affiliation).filter((x):x is string=>Boolean(x)))];
   const numbered=affiliations.length>1;
+  // The contributed talk the paper was presented as, if any: its session on the talks page, and the recording.
+  const talk=talkForPaper(paper.id);
   // The paper on one centred column; its topics, related papers and record wait behind the info button.
   return <div className="shell paper-page">
     <article className="paper-main">
       <BackLink href="/papers" label="Papers"/>
       <header className="paper-head">
-        <p className="card-kicker">{paper.paper_format === "proceedings" && <span className="proceedings-tag">Proceedings</span>}<span>CCN {paper.year}</span>{paper.poster_number && <span>Poster {paper.poster_number}</span>}</p>
+        <p className="card-kicker">{paper.paper_format === "proceedings" && <span className="proceedings-tag">Proceedings</span>}{paper.spotlight && <span className="proceedings-tag is-spotlight">Spotlight</span>}{talk && <a className="proceedings-tag is-talk" href={withBase(talkAnchor(talk))}>Talk<span className="sr-only">: see this paper’s contributed talk</span></a>}<span>CCN {paper.year}</span>{paper.poster_number && <span>Poster {paper.poster_number}</span>}</p>
         <h1>{paper.title}</h1>
         <p className="detail-byline">{paper.authors.map((a,i)=>{const r=researcherForCredit(a);const n=a.affiliation?affiliations.indexOf(a.affiliation)+1:0;return <span key={`${a.name}-${i}`}>{i>0&&", "}{r?<Link href={`/researchers/${r.id}`}>{a.name}</Link>:a.name}{numbered&&n>0&&<sup>{n}</sup>}</span>;})}</p>
         {affiliations.length>0 && <ol className={`detail-affiliations${numbered?"":" is-single"}`}>{affiliations.map((item,i)=><li key={item}>{numbered&&<sup>{i+1}</sup>}{item}</li>)}</ol>}
@@ -80,6 +83,10 @@ export default async function PaperPage({params}:{params:Promise<{id:string}>}){
           <SaveButton id={paper.id} title={paper.title}/>
           <CiteButton citations={{apa: cite(paper, "apa"), bibtex: cite(paper, "bibtex"), ris: cite(paper, "ris")}} fileName={citationKey(paper)}/>
         </div>
+        {talk && <p className="paper-talk">
+          <span>Presented as a contributed talk{talk.session ? <> in <a href={withBase(talkAnchor(talk))}>{talk.session}</a></> : <> at <a href={withBase(talkAnchor(talk))}>CCN {talk.year}</a></>}.</span>
+          {talk.recording_url && <a className="talk-watch" href={talk.recording_url} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>{talk.recording_scope === "session" ? "Watch session" : "Watch talk"}<span className="sr-only"> (new tab)</span></a>}
+        </p>}
       </header>
       <section className="paper-abstract" aria-labelledby="abstract-heading">
         <h2 className="panel-title" id="abstract-heading">Abstract</h2>

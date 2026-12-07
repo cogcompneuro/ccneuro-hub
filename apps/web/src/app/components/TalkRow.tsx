@@ -19,7 +19,7 @@ export default function TalkRow({ item, terms = [], showYear = false, showSessio
   const { talk, speakers, paper } = item;
   const title = talk.title || `${talkLabel(talk)} lecture`;
   const meta = [talk.kind === "contributed" ? null : talkLabel(talk), showSession ? talk.session : null, showYear ? `CCN ${talk.year}` : null].filter(Boolean);
-  return <li className="talk-row">
+  return <li className="talk-row" id={`talk-${talk.id}`}>
     <div className="talk-row-text">
       {(meta.length > 0 || paper?.proceedings) && <p className="talk-row-meta">
         {paper?.proceedings && <span className="proceedings-tag">Proceedings</span>}{meta.join(" · ")}</p>}

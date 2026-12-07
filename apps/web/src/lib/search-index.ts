@@ -2,19 +2,22 @@
  * Builds the search indexes from the full dataset. The build uses them to render each list's
  * default view, and publishes them as JSON (app/data/*) for the browser to search.
  */
-import { papers, researcherForCredit, researchers, talks, type Paper, type Talk } from "@/lib/data";
+import { papers, researcherForCredit, researchers, talkForPaper, talks, type Paper, type Talk } from "@/lib/data";
 import { findPaper, themesOf, topics } from "@/lib/discovery";
-import { paperItem, type PaperEntry, type PersonEntry, type SearchIndex, type TalkItem, type TopicEntry } from "@/lib/search";
+import { paperItem, talkAnchor, type PaperEntry, type PersonEntry, type SearchIndex, type TalkItem, type TopicEntry } from "@/lib/search";
 
 export function paperEntry(paper: Paper): PaperEntry {
   const tags = paper.tags || [];
   const official = tags.filter((tag) => tag.level === "theme" && tag.source === "ccn_topic_area").map((tag) => tag.label);
   const source = paper.pdf_url || paper.canonical_url;
+  const talk = talkForPaper(paper.id);
   return {
     id: paper.id, title: paper.title, year: paper.year, poster: paper.poster_number || null,
     ...(paper.paper_format === "proceedings" ? { proceedings: true } : {}),
     ...(paper.paper_format === "extended_abstract" ? { extendedAbstract: true } : {}),
     ...(paper.full_text_url ? { fullText: paper.full_text_url } : {}),
+    ...(paper.spotlight ? { spotlight: true } : {}),
+    ...(talk ? { talk: talkAnchor(talk) } : {}),
     ...(source ? { source } : {}),
     authors: paper.authors.map((author) => [author.name, researcherForCredit(author)?.id ?? null]),
     themes: themesOf(paper), ...(official.length ? { official } : {}),

@@ -71,3 +71,9 @@ test("suggestions group topics, people and papers", () => {
   assert.deepEqual(result.topics.map((item) => item.href), ["/topics/vision"]);
   assert.deepEqual(result.papers.map((item) => item.href), ["/papers/p2", "/papers/p3"]);
 });
+
+test("suggestions find talks by title while typing, but not contributed talks", () => {
+  const talk = (id: string, kind: TalkItem["talk"]["kind"], title: string): TalkItem => ({ talk: { id, year: 2026, kind, format: kind === "keynote" ? "Keynote" : null, title, speakers: [], source_url: "", retrieved_at: "" }, speakers: [], paper: null });
+  const result = suggestions({ ...index, talks: [talk("k1", "keynote", "Can a (stochastic) parrot understand you?"), talk("c1", "contributed", "Parrots and brains")] }, "parro");
+  assert.deepEqual(result.talks.map((item) => [item.href, item.detail]), [["/talks/2026#talk-k1", "Keynote · CCN 2026"]]);
+});

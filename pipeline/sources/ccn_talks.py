@@ -586,8 +586,7 @@ def _same_title(left: str, right: str) -> bool:
 
 def _schedule_events(client, year: int, home_url: str, listings: tuple[str, ...]) -> list[Talk]:
     """K&Ts and community events from the schedule, with their own pages and organizers from the K&T and community event
-    pages. Where that page holds the recording, the recording link is the page: CCN shows the video with the session's
-    details, so the hub sends people there rather than straight to YouTube or Panopto."""
+    pages. A recording the schedule does not link (2026) is taken from the event's own page."""
     schedule_url = urljoin(home_url, "schedule-of-events/")
     schedule = _get(client, schedule_url)
     events = parse_schedule(schedule.content, year, schedule_url, schedule.retrieved_at)
@@ -604,12 +603,11 @@ def _schedule_events(client, year: int, home_url: str, listings: tuple[str, ...]
         # The schedule links 2026's "K&T Keynotes" to the K&T listing itself; the listing links its own page.
         if page and (not event.page_url or event.page_url.rstrip("/") in listing_pages):
             event.page_url = page
-        if event.page_url and urlparse(event.page_url).netloc == host and event.page_url.rstrip("/") not in listing_pages:
-            video, _ = event_page_recording(_get(client, event.page_url).content)
+        # 2025's schedule rows link each recording (a K&T page shows both the keynote's and the tutorial's).
+        if not event.recording_url and event.page_url and urlparse(event.page_url).netloc == host and event.page_url.rstrip("/") not in listing_pages:
+            video, video_host = event_page_recording(_get(client, event.page_url).content)
             if video:
-                # 2025 K&T pages show the keynote's and the tutorial's recordings; the schedule row names this one's.
-                event.video_url = event.recording_url or video
-                event.recording_url, event.recording_host, event.recording_source, event.recording_scope = event.page_url, "ccn", "ccn_site", "talk"
+                event.recording_url, event.recording_host, event.recording_source, event.recording_scope = video, video_host, "ccn_site", "talk"
     return events
 
 

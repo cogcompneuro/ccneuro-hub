@@ -1,20 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "@/app/components/SiteLink";
+import { groupBy, interleave, shuffled } from "@/lib/shuffle";
 
 export type CarouselPaper = { id: string; title: string; authors: string; theme: { slug: string; label: string; color: string } };
 
 /** Seconds each paper takes to scroll its own height: slow enough to read a title in passing. */
 const SECONDS_PER_PAPER = 7;
 
+/** `shown` papers from the pool, a theme at a time; shuffled, a different selection and order each visit. */
+const pick = (pool: CarouselPaper[], shown: number, mix: <T>(items: T[]) => T[]) =>
+  interleave(mix(groupBy(pool, (paper) => paper.theme.slug).map(mix)), shown);
+
 /**
  * Papers drifting slowly upward in a loop. Pointing at the list (or tabbing into it) holds it still
  * so a title can be clicked, and the pause button stops it outright. With reduced motion it is a
  * plain scrolling list.
  */
-export default function PaperCarousel({ papers, kicker }: { papers: CarouselPaper[]; kicker: string }) {
+export default function PaperCarousel({ papers: pool, kicker, shown }: { papers: CarouselPaper[]; kicker: string; shown: number }) {
   const [paused, setPaused] = useState(false);
+  // The build's order first (so the page renders the same on server and client), then this visit's shuffle.
+  const [papers, setPapers] = useState(() => pick(pool, shown, (items) => items));
+  useEffect(() => setPapers(pick(pool, shown, shuffled)), [pool, shown]);
   const list = (copy: boolean) => <ol className="paper-carousel-list" aria-hidden={copy || undefined} inert={copy || undefined}>
     {papers.map((paper) => <li key={paper.id}>
       <p className="paper-carousel-theme">

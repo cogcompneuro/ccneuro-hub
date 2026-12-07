@@ -256,7 +256,10 @@ class PipelineTests(unittest.TestCase):
                          (proceeding["paper_format"], proceeding["full_text_url"], proceeding["doi"]))
         abstract = parse_meetingtrakr_detail(b"""<div class='fl-rich-text'><h2>A grammar</h2><p>Ada Lovelace<sup>1</sup>; <sup>1</sup>Univ A</p>
             <p>Extended Abstract: <a href='https://openreview.net/pdf?id=H49wK2pDQJ'>Full Text PDF</a></p></div>""", "https://2026.ccneuro.org/poster/?id=H49wK2pDQJ")
-        self.assertEqual(("extended_abstract", ""), (abstract["paper_format"], abstract["full_text_url"]))
+        self.assertEqual(("extended_abstract", "", False), (abstract["paper_format"], abstract["full_text_url"], abstract["spotlight"]))
+        spotlight = parse_meetingtrakr_detail(b"""<div class='fl-rich-text'><h2>A grammar</h2><p>Ada Lovelace<sup>1</sup>; <sup>1</sup>Univ A</p>
+            <p>Extended Abstract: <a href='https://openreview.net/pdf?id=H49wK2pDQJ'>Full Text PDF</a> <b><i>Spotlight Presentation</i></b></p></div>""", "https://2026.ccneuro.org/poster/?id=H49wK2pDQJ")
+        self.assertEqual(("extended_abstract", True), (spotlight["paper_format"], spotlight["spotlight"]))
 
     def test_contributed_talk_session_pages(self):
         from pipeline.sources.ccn_talks import parse_contributed_session, parse_keynote_page, parse_legacy_session

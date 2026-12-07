@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "@/app/components/SiteLink";
 import type { PaperItem } from "@/lib/search";
+import { withBase } from "@/lib/site";
 import { shortTheme } from "@/lib/taxonomy";
 import Highlight from "./Highlight";
 import SaveButton from "./SaveButton";
@@ -24,6 +25,9 @@ export default function PaperRow({ paper, terms = [], showYear = false }: { pape
       {terms.length > 0 && paper.snippet && <p className="paper-row-snippet"><Highlight text={paper.snippet} terms={terms}/></p>}
       <p className="paper-row-meta">
         {paper.proceedings && <span className="proceedings-tag">Proceedings</span>}
+        {paper.spotlight && <span className="proceedings-tag is-spotlight">Spotlight</span>}
+        {/* A plain link: a full load lets the talks page mark the talk (:target), which client navigation does not. */}
+        {paper.talk && <a className="proceedings-tag is-talk" href={withBase(paper.talk)}>Talk<span className="sr-only">: see this paper’s contributed talk</span></a>}
         {paper.themes.slice(0, 2).map((theme) => <span key={theme.label} style={{ "--chip-color": theme.color } as CSSProperties}>
           <i className="chip-dot" aria-hidden="true"/>{theme.href ? <Link href={theme.href}>{shortTheme(theme.label)}</Link> : shortTheme(theme.label)}
         </span>)}

@@ -4,9 +4,10 @@ import SubmissionDeadlines from "@/app/components/SubmissionDeadlines";
 import { gacs } from "@/lib/data";
 
 const STEPS = [
-  { title: "Propose", text: "Researchers who disagree on an open question form a team and propose a GAC." },
-  { title: "Debate", text: "Accepted teams hold a workshop at CCN, where the community joins the argument." },
-  { title: "Resolve", text: "The team writes a position paper on what evidence would settle the question." },
+  // Kept to about the same length, so the three columns wrap to the same number of lines.
+  { title: "Controversy", text: "A question the field disagrees on, taken up by researchers on opposing sides." },
+  { title: "Debate", text: "A workshop at CCN where the team argues it out and the community joins in." },
+  { title: "Toward resolution", text: "A shared position paper on what evidence would settle the question." },
 ];
 
 export default function Gacs() {
@@ -26,7 +27,7 @@ export default function Gacs() {
       <SubmissionDeadlines kind="gac"/>
     </div>
 
-    {/* What a GAC is, before the list: three steps every GAC goes through. */}
+    {/* What a GAC is, before the list: the controversy, the debate and the work toward resolving it. */}
     <section className="glass-panel gac-explainer" aria-labelledby="gac-what">
       <h2 id="gac-what">What is a GAC?</h2>
       <ol>{STEPS.map((step, index) => <li key={step.title}>

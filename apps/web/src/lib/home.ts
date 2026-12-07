@@ -1,5 +1,6 @@
 import { papers, researchers, talks, years, researcherForCredit, type Paper } from "@/lib/data";
 import { themeTopics, themesOf, topics, topicYearShares } from "@/lib/discovery";
+import { interleave } from "@/lib/shuffle";
 import { shortTheme } from "@/lib/taxonomy";
 export { shortTheme };
 
@@ -61,7 +62,9 @@ function themeFit(paper: Paper, label: string) {
 }
 const scramble = (id: string) => [...id].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
 
-const FEATURED_THEMES = 6, FEATURED_EACH = 2;
+// A pool of each theme's best-fitting papers; each visit shows a shuffled FEATURED_SHOWN of them (PaperCarousel).
+const FEATURED_THEMES = 6, FEATURED_EACH = 8;
+export const FEATURED_SHOWN = 12;
 
 /** Taken in turn from each theme, so neighbouring papers in the carousel differ in subject. */
 export const featuredPapers = (() => {
@@ -110,15 +113,21 @@ export const suggestedTopics = topics
 
 /* ---------- Search hints: what the home search bar types out while it waits ---------- */
 
-const HINTS_EACH = 6, HINT_TITLE_MAX = 56;
+// A pool of each kind, shuffled on every visit by the search box, so returning visitors see new examples.
+const HINTS_EACH = 24, HINT_PAPERS = 30, HINT_TITLE_MAX = 56;
 
 /** A topic, a person and a paper in turn, so the hints show every kind of thing the search finds. */
 export const searchHints = (() => {
   const topicHints = topics.filter((topic) => topic.kind === "subtopic")
     .map((topic) => ({ topic, count: topic.papers.filter((paper) => paper.year === latestYear).length }))
     .sort((a, b) => b.count - a.count).slice(0, HINTS_EACH).map(({ topic }) => ({ kind: "Topic", text: topic.label }));
-  const personHints = featuredPeople.slice(0, HINTS_EACH).map(({ researcher }) => ({ kind: "Researcher", text: researcher.name }));
+  // The most active researchers of the last three meetings.
+  const recent = new Set(years.slice(-3));
+  const personHints = researchers
+    .map((researcher) => ({ researcher, count: researcher.papers.filter((paper) => recent.has(paper.year)).length }))
+    .sort((a, b) => b.count - a.count || a.researcher.name.localeCompare(b.researcher.name))
+    .slice(0, HINTS_EACH).map(({ researcher }) => ({ kind: "Researcher", text: researcher.name }));
   const paperHints = papers.filter((paper) => paper.year === latestYear && paper.abstract && paper.title.length <= HINT_TITLE_MAX)
-    .sort((a, b) => scramble(a.id) - scramble(b.id)).slice(0, HINTS_EACH).map((paper) => ({ kind: "Paper", text: paper.title }));
-  return topicHints.flatMap((hint, index) => [hint, personHints[index], paperHints[index]].filter(Boolean));
+    .sort((a, b) => scramble(a.id) - scramble(b.id)).slice(0, HINT_PAPERS).map((paper) => ({ kind: "Paper", text: paper.title }));
+  return interleave([topicHints, personHints, paperHints]);
 })();

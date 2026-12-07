@@ -59,6 +59,7 @@ class Paper:
     poster_number: str | None = None
     paper_format: str | None = None   # proceedings | extended_abstract, where the official page says (2025 on)
     full_text_url: str | None = None  # a proceedings paper's full text (OpenReview), as the official page links it
+    spotlight: bool = False           # chosen for a spotlight presentation, where the official page says (2026 on)
     projection_x: float | None = None
     projection_y: float | None = None
 
@@ -88,8 +89,7 @@ class Talk:
     session: str | None = None
     page_url: str | None = None          # official CCN page describing the talk
     recording_url: str | None = None     # direct recording link published by CCN (or matched via the YouTube API)
-    recording_host: str | None = None    # youtube | panopto | ccn (the event's own CCN page, which shows the recording)
-    video_url: str | None = None         # the video a CCN page shows, where recording_url is that page (for its thumbnail)
+    recording_host: str | None = None    # youtube | panopto
     recording_source: str | None = None  # ccn_site | youtube_api
     playlist_url: str | None = None      # official recordings playlist for the meeting
     recording_scope: str | None = None   # talk | session (one recording of a whole contributed-talk session)

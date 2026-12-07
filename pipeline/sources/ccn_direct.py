@@ -332,8 +332,9 @@ def parse_meetingtrakr_detail(raw: bytes, base_url: str) -> dict[str, object]:
             abstract_candidates.append(text)
     pdf_link = rich.find("a", href=re.compile(r"\.pdf(?:$|\?)", re.I))
     # 2025 on: proceedings papers carry a "PROCEEDING" badge, a CCN DOI and "Proceeding: Full Text on
-    # OpenReview"; extended abstracts say "Extended Abstract: Full Text PDF".
-    paper_format, full_text = None, ""
+    # OpenReview"; extended abstracts say "Extended Abstract: Full Text PDF". From 2026 a paper chosen for a
+    # spotlight adds "Spotlight Presentation" to that line.
+    paper_format, full_text, spotlight = None, "", False
     for paragraph in rich.find_all("p"):
         label = clean(paragraph.get_text(" ", strip=True)).casefold()
         link = paragraph.find("a", href=True)
@@ -341,6 +342,8 @@ def parse_meetingtrakr_detail(raw: bytes, base_url: str) -> dict[str, object]:
             paper_format, full_text = "proceedings", link["href"]
         elif label.startswith("extended abstract:") and not paper_format:
             paper_format = "extended_abstract"
+        if label.startswith(("proceeding:", "extended abstract:")) and "spotlight presentation" in label:
+            spotlight = True
     doi_link = rich.find("a", href=re.compile(r"doi\.org/10\.", re.I))
     poster_match = re.search(r"Poster\s+([A-Z]+\d+)", clean(rich.get_text(" ", strip=True)), re.I)
     return {
@@ -357,6 +360,7 @@ def parse_meetingtrakr_detail(raw: bytes, base_url: str) -> dict[str, object]:
         "doi": doi_link["href"] if doi_link else None,
         "paper_format": paper_format,
         "full_text_url": full_text,
+        "spotlight": spotlight,
     }
 
 
@@ -442,6 +446,7 @@ def _to_paper(
         poster_number=clean(str(fields.get("poster_number") or record.poster_number)) or None,
         paper_format=str(fields.get("paper_format") or "") or None,
         full_text_url=clean(str(fields.get("full_text_url") or "")) or None,
+        spotlight=bool(fields.get("spotlight")),
     )
 
 

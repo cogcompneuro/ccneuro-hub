@@ -99,7 +99,7 @@ export default function About() {
 
         <section {...section("makers")}>
           {heading("makers")}
-          <p>CCN Hub is made by <a href={TANISH} target="_blank" rel="noreferrer">Tanish Mendki<span className="sr-only"> (personal website, new tab)</span></a> and Pinyuan Feng, from the Visual Inference Lab at Columbia University, advised by Nikolaus Kriegeskorte. Its archive collectors were informed by Kahini Mehta’s open-source CCNVisualizer from CCN2026.</p>
+          <p>CCN Hub is made by <a href={TANISH} target="_blank" rel="noreferrer">Tanish Mendki<span className="sr-only"> (personal website, new tab)</span></a> and Pinyuan Feng, from the Visual Inference Lab at Columbia University (PI: Nikolaus Kriegeskorte). Its archive collectors were informed by Kahini Mehta’s open-source CCNVisualizer from CCN2026.</p>
         </section>
       </div>
     </div>

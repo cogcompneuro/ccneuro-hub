@@ -10,8 +10,7 @@ export const kindLabel: Record<Talk["kind"], string> = {
 };
 /** What CCN called the talk's format that year ("Keynote & Fireside Chat", "Community Event"), else its kind. */
 export const talkLabel = (talk: Pick<Talk, "kind" | "format">) => talk.format || kindLabel[talk.kind];
-/** "ccn": the event's page on the meeting site, which shows the recording with the session's details. */
-const hostLabel: Record<string, string> = { youtube: "YouTube", panopto: "Panopto", ccn: "the CCN site" };
+const hostLabel: Record<string, string> = { youtube: "YouTube", panopto: "Panopto" };
 const YOUTUBE_ID = /(?:[?&]v=|youtu\.be\/|embed\/)([\w-]{11})/;
 
 function PlayIcon() {
@@ -44,8 +43,7 @@ export default function TalkCardView({ talk, speakers, terms = [], showYear = fa
   // An untitled talk (CCN published only the speaker) is headed by its speaker instead.
   const names = speakers.map((speaker) => speaker.name).join(", ");
   const title = talk.title || names || `${talkLabel(talk)} lecture`;
-  // The YouTube thumbnail, also for a recording linked through its CCN event page; the card still links that page.
-  const video = (talk.video_url || talk.recording_url)?.match(YOUTUBE_ID)?.[1];
+  const video = talk.recording_url?.match(YOUTUBE_ID)?.[1];
   // The meeting and format where the page doesn't already say them. The part of a session it was ("Perspective 1")
   // goes under the speakers, so titles in a row of cards start level.
   const meta = [showYear ? `CCN ${talk.year}` : null, showFormat ? talkLabel(talk) : null].filter(Boolean);

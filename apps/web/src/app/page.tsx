@@ -1,6 +1,6 @@
 import Link from "@/app/components/SiteLink";
 import { openDeadlines, papers, pastMeetings, pastMeetingsArchiveUrl, researchers, upcomingMeeting, years } from "@/lib/data";
-import { featuredPapers, featuredPeople, homeYear, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme } from "@/lib/home";
+import { FEATURED_SHOWN, featuredPapers, featuredPeople, homeYear, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme } from "@/lib/home";
 import CityIcon from "./components/CityIcon";
 import FieldVenn from "./components/FieldVenn";
 import HeroDots from "./components/HeroDots";
@@ -34,7 +34,7 @@ export default function Home() {
       {/* One compact centred column: the promise and the search, over ccneuro.org's dotted net. */}
       <HeroDots/>
       <h1 className="home-headline">Where minds, brains and machines meet.</h1>
-      <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from<br/><strong>Cognitive Computational Neuroscience (CCN), {years[0]}–{years.at(-1)}.</strong></p>
+      <p className="home-lede">Search {papers.length.toLocaleString()} papers and {researchers.length.toLocaleString()} researchers from<br/><strong><a href="https://ccneuro.org" target="_blank" rel="noreferrer">Cognitive Computational Neuroscience (CCN)<span className="sr-only"> (new tab)</span></a>, {years[0]}–{years.at(-1)}.</strong></p>
       <HomeSearch hints={searchHints}/>
       <LibraryNote/>
     </section>
@@ -46,7 +46,7 @@ export default function Home() {
       </header>
       <div className="home-research">
         <div className="home-research-papers">
-          <PaperCarousel kicker={`From CCN ${homeYear}`} papers={featuredPapers.map(({ paper, theme }) => ({
+          <PaperCarousel kicker={`From CCN ${homeYear}`} shown={FEATURED_SHOWN} papers={featuredPapers.map(({ paper, theme }) => ({
             id: paper.id, title: paper.title, authors: authorLine(paper.authors.map((author) => author.name)),
             theme: { slug: theme.slug, label: shortTheme(theme.label), color: theme.color },
           }))}/>
@@ -78,8 +78,9 @@ export default function Home() {
         <div>
           <h3 className="home-kicker">Recent keynotes</h3>
           <ul className="home-list">{recentTalks.map(({ talk, speakers }) => <li key={talk.id}>
-            <a href={talk.recording_url!} target="_blank" rel="noreferrer">{talk.title}<span className="sr-only"> (recording, new tab)</span></a>
-            <small>{speakers.map((speaker, index) => <span key={`${speaker.name}-${index}`}>{index > 0 && ", "}{speaker.id ? <Link href={`/researchers/${speaker.id}`}>{speaker.name}</Link> : speaker.name}</span>)} · CCN {talk.year}</small>
+            {/* As on the talks page: the title opens CCN's page for the talk, Watch opens the recording. */}
+            <a href={talk.page_url || talk.recording_url!} target="_blank" rel="noreferrer">{talk.title}<span className="sr-only"> (CCN page, new tab)</span></a>
+            <small>{speakers.map((speaker, index) => <span key={`${speaker.name}-${index}`}>{index > 0 && ", "}{speaker.id ? <Link href={`/researchers/${speaker.id}`}>{speaker.name}</Link> : speaker.name}</span>)} · CCN {talk.year} · <a href={talk.recording_url!} target="_blank" rel="noreferrer">Watch<span className="sr-only"> {talk.title} (new tab)</span></a></small>
           </li>)}</ul>
           <Link className="home-more" href="/talks">All talks<span aria-hidden="true"> →</span></Link>
         </div>

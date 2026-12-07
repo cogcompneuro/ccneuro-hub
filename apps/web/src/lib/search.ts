@@ -12,6 +12,8 @@ export type PaperEntry = {
   id: string; title: string; year: number; poster: string | null;
   /** CCN's own label, from 2025 on: an 8-page proceedings paper or a 2-page extended abstract. */
   proceedings?: boolean; extendedAbstract?: boolean; fullText?: string; source?: string;
+  /** A spotlight presentation (2026 on), and where its contributed talk sits on the talks page. */
+  spotlight?: boolean; talk?: string;
   /** [published name, researcher page id or null], in author order. */
   authors: [string, string | null][];
   /** Theme labels in tag order (primary first); `official` are those set by a CCN topic area. */
@@ -130,6 +132,7 @@ export function searchPapers(index: SearchIndex, query: string, filters: PaperFi
 /** What one paper row shows. */
 export type PaperItem = {
   id: string; title: string; year: number; poster: string | null; proceedings: boolean; fullText: string | null;
+  spotlight: boolean; talk: string | null;
   authors: TalkSpeaker[]; authorCount: number; themes: { label: string; color: string; href: string | null; inferred: boolean }[];
   snippet: string | null; source: string | null;
 };
@@ -139,6 +142,7 @@ export function paperItem(index: SearchIndex, entry: PaperEntry, terms: string[]
   const abstract = index.abstracts?.[entry.id];
   return {
     id: entry.id, title: entry.title, year: entry.year, poster: entry.poster, proceedings: Boolean(entry.proceedings), fullText: entry.fullText || null,
+    spotlight: Boolean(entry.spotlight), talk: entry.talk || null,
     authors: entry.authors.slice(0, AUTHOR_LIMIT).map(([name, id]) => ({ name, id })), authorCount: entry.authors.length,
     themes: entry.themes.filter((label) => label !== "Unclassified").slice(0, 3).map((label) => ({
       label, color: topicColorIn(index.topics, label), href: topicHrefIn(index.topics, label), inferred: !entry.official?.includes(label),
@@ -319,10 +323,13 @@ export function searchTalks(talks: TalkItem[], query: string): TalkItem[] {
     .map((result) => result.item);
 }
 
-/** Search-as-you-type: a few topics, people and papers, ranked like the full search page. */
+/** Where a talk sits on its meeting's talks page (TalksMeeting gives each card this id). */
+export const talkAnchor = (talk: Pick<Talk, "id" | "year">) => `/talks/${talk.year}#talk-${talk.id}`;
+
+/** Search-as-you-type: a few topics, people, talks and papers, ranked like the full search page. */
 export function suggestions(index: SearchIndex, query: string) {
   const terms = searchTerms(query);
-  if (!terms.length) return { topics: [], people: [], papers: [] };
+  if (!terms.length) return { topics: [], people: [], talks: [], papers: [] };
   const topics = index.topics
     .filter((topic) => terms.every((term) => fold(topic.label).includes(term)))
     .sort((a, b) => Number(b.kind === "theme") - Number(a.kind === "theme") || b.count - a.count)
@@ -334,7 +341,10 @@ export function suggestions(index: SearchIndex, query: string) {
     .sort((a, b) => b.papers.length - a.papers.length || a.name.localeCompare(b.name))
     .slice(0, 3)
     .map((person) => ({ href: `/researchers/${person.id}`, label: person.name, detail: person.affiliations[0] || `${person.papers.length} CCN papers` }));
+  // Keynotes, tutorials and events; a contributed talk is found through its paper.
+  const talks = searchTalks((index.talks || []).filter(({ talk }) => talk.kind !== "contributed" && talk.title), query).slice(0, 3)
+    .map(({ talk }) => ({ href: talkAnchor(talk), label: talk.title!, detail: [talk.format, `CCN ${talk.year}`].filter(Boolean).join(" · ") }));
   const papers = searchPapers(index, query).slice(0, 4)
     .map(({ entry }) => ({ href: `/papers/${entry.id}`, label: entry.title, detail: `CCN ${entry.year}` }));
-  return { topics, people, papers };
+  return { topics, people, talks, papers };
 }

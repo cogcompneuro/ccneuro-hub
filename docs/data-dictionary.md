@@ -13,6 +13,9 @@ Each paper has:
 - `paper_format`: `proceedings` (CCN's 8-page proceedings papers) or
   `extended_abstract`, where the official page says (2025 on), and
   `full_text_url`, a proceedings paper's full text on OpenReview
+- `spotlight`: true when the official page marks the paper "Spotlight
+  Presentation" (2026 on). The site also tags papers given as a contributed
+  talk, from `talks.json`.
 - `abstract_reuse_status`: the licence the archive states, if any
 - `authors`: ordered objects with `name`, published `affiliation`, optional
   verified `researcher_id`, and `provisional_researcher_id` (see below)
@@ -78,11 +81,9 @@ fields:
   left out
 - `recording_scope`: `talk`, or `session` when one video covers a whole
   contributed-talk session
-- `recording_url` / `recording_host` (youtube, panopto, ccn): a recording the
-  official site links for that talk (`recording_source: ccn_site`); for K&Ts and
-  community events whose own CCN page shows the recording (2025-2026), the link
-  is that page (`ccn`), so people see the video with the session's details, and
-  `video_url` keeps the video it shows (for its thumbnail only); or a video
+- `recording_url` / `recording_host` (youtube, panopto): a recording the
+  official site links for that talk (`recording_source: ccn_site`; for 2026
+  K&Ts and community events, the video on the event's own CCN page); or a video
   matched inside the official meeting playlist through the YouTube Data API
   (`recording_source: youtube_api`, only when `YOUTUBE_API_KEY` is set and the
   speaker's surname matches exactly one video)

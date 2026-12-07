@@ -74,7 +74,7 @@ export function TalksMeeting({ year }: { year: number }) {
   return <div className="shell page-section talks-page">
     <div className="page-head">
       <header className="page-intro"><h1>Talks &amp; Events</h1>
-        <p>Every session format at CCN {year}, as CCN named it.{" "}
+        <p>All talks and events from CCN {year}.{" "}
           <a href={playlist || CCN_CHANNEL} target="_blank" rel="noreferrer">{playlist ? "Recordings on YouTube" : "CCN on YouTube"}<span aria-hidden="true"> ↗</span><span className="sr-only"> (new tab)</span></a></p>
       </header>
       <GlassTrack as="nav" className="segmented page-tabs" label="Meeting">
@@ -89,7 +89,7 @@ export function TalksMeeting({ year }: { year: number }) {
       <div className="section-head"><h2 id={`format-${order}`}>{(group.length > 1 || group[0].title === PLURAL[name]) && PLURAL[name] || name}</h2><span>{group.length}</span></div>
       {/* Rows of 4 or 3 on a 12-column grid, whichever avoids a lone last card; the last row's cards widen to fill it, and
           a card wider than a third (one or two in a row) lies on its side so its thumbnail stays card-sized. */}
-      <ul className="talk-cards">{group.map((talk, index) => <li key={talk.id} className={group.length <= 2 || spanFor(index, group.length) > spanFor(0, group.length) ? "is-wide" : undefined} style={{ "--span": spanFor(index, group.length) } as React.CSSProperties}><TalkCard item={talkItem(talk)} showFormat={false}/></li>)}</ul>
+      <ul className="talk-cards">{group.map((talk, index) => <li key={talk.id} id={`talk-${talk.id}`} className={group.length <= 2 || spanFor(index, group.length) > spanFor(0, group.length) ? "is-wide" : undefined} style={{ "--span": spanFor(index, group.length) } as React.CSSProperties}><TalkCard item={talkItem(talk)} showFormat={false}/></li>)}</ul>
     </section>)}
 
     {sessions.length > 0 && <section className="talks-section" aria-labelledby="contributed-heading">

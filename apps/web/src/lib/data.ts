@@ -16,6 +16,8 @@ export type Paper = {
   related_papers?: { id: string; score: number }[]; poster_number?: string | null;
   /** "proceedings" for CCN's 8-page proceedings papers (2025 on); full_text_url is their OpenReview full text. */
   paper_format?: "proceedings" | "extended_abstract" | null; full_text_url?: string | null;
+  /** Chosen by CCN for a spotlight presentation (2026 on). */
+  spotlight?: boolean;
   projection_x?: number | null; projection_y?: number | null;
 };
 
@@ -25,8 +27,6 @@ export type Talk = {
   /** The format's name as CCN gave it that year: "Keynote & Fireside Chat", "K&T Tutorial", "Community Event". */
   format?: string | null; session?: string | null; page_url?: string | null;
   recording_url?: string | null; recording_host?: string | null; recording_source?: string | null; playlist_url?: string | null;
-  /** The video a CCN event page shows, where `recording_url` is that page ("ccn" host): used for its thumbnail only. */
-  video_url?: string | null;
   /** "session" when the recording covers a whole contributed-talk session rather than this talk alone. */
   recording_scope?: "talk" | "session" | null;
   /** The paper a contributed talk presents. */
@@ -92,6 +92,9 @@ export function onPaperMap(id: string) { return (paperMapIds ??= new Set(loadPap
 const TALK_ORDER: Talk["kind"][] = ["keynote", "tutorial", "event", "panel", "talk", "other", "contributed"];
 export const talks: Talk[] = readData<Talk[]>("talks.json")
   .sort((a, b) => b.year - a.year || TALK_ORDER.indexOf(a.kind) - TALK_ORDER.indexOf(b.kind));
+/** The contributed talk a paper was presented as, if any. */
+const talkByPaper = new Map(talks.flatMap((talk) => talk.kind === "contributed" && talk.paper_id ? [[talk.paper_id, talk] as const] : []));
+export const talkForPaper = (paperId: string) => talkByPaper.get(paperId);
 // GACs come from the official CCN GAC site (python -m pipeline.gacs).
 export const gacs: Gac[] = readData<Gac[]>("gacs.json")
   .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
