@@ -1,5 +1,5 @@
 import { papers, researchers, talks, years, researcherForCredit, type Paper } from "@/lib/data";
-import { themeTopics, themesOf, topics, topicYearShares } from "@/lib/discovery";
+import { themeTopics, themesOf, topicColor, topics, topicYearShares } from "@/lib/discovery";
 import { interleave } from "@/lib/shuffle";
 import { shortTheme } from "@/lib/taxonomy";
 export { shortTheme };
@@ -76,23 +76,29 @@ export const featuredPapers = (() => {
   return Array.from({ length: FEATURED_EACH }, (_, round) => ranked.flatMap(({ topic, papers: list }) => list[round] ? [{ paper: list[round], theme: topic }] : [])).flat();
 })();
 
-/* ---------- People: for each leading theme, whoever has the most papers in it over the last three meetings ---------- */
+/* ---------- People: one researcher from each of six tiers of paper count ----------
+   Most researchers have a single paper, so equal-sized groups would fill half the row with them. The tiers instead
+   follow the shape of the archive (PEOPLE_TIERS, fewest papers each tier admits), leaning the row toward the most
+   published. Each tier contributes a pool of up to PEOPLE_POOL people, built into the page; HomePeople shows one
+   from each pool, picked afresh on every visit. */
 
-export const featuredPeople = (() => {
-  const recent = new Set(years.slice(-3));
-  const used = new Set<string>();
-  return themeTopics.slice(0, 6).flatMap((topic) => {
-    const ids = new Set(topic.papers.filter((paper) => recent.has(paper.year)).map((paper) => paper.id));
-    const best = researchers
-      .filter((researcher) => !used.has(researcher.id))
-      .map((researcher) => ({ researcher, count: researcher.papers.filter((paper) => ids.has(paper.id)).length }))
-      .sort((a, b) => b.count - a.count || b.researcher.papers.length - a.researcher.papers.length || a.researcher.name.localeCompare(b.researcher.name))[0];
-    if (!best?.count) return [];
-    used.add(best.researcher.id);
-    return [{ researcher: best.researcher, theme: topic, count: best.count }];
+export type FeaturedPerson = { id: string; name: string; affiliation: string; theme: string; color: string; count: number };
+const PEOPLE_TIERS = [10, 6, 4, 3, 2, 1];
+const PEOPLE_POOL = 60;
+
+export const peoplePools: FeaturedPerson[][] = (() => {
+  const people = researchers.map((researcher) => {
+    const theme = researcher.topicCounts[0]?.topic ?? "";
+    return { id: researcher.id, name: researcher.name, affiliation: researcher.affiliations[0]?.affiliation ?? "",
+      theme: theme ? shortTheme(theme) : "", color: topicColor(theme), count: researcher.papers.length };
   });
+  return PEOPLE_TIERS.map((least, index) => people
+    .filter((person) => person.count >= least && (index === 0 || person.count < PEOPLE_TIERS[index - 1]))
+    // A stable scramble of ids picks each pool, so the sample does not lean on alphabetical order.
+    .sort((a, b) => scramble(a.id) - scramble(b.id))
+    .slice(0, PEOPLE_POOL))
+    .filter((pool) => pool.length);
 })();
-export const peopleSpan = `${years.at(-3)}–${String(latestYear).slice(2)}`;
 
 /* ---------- Talks: the most recent recorded keynotes ---------- */
 

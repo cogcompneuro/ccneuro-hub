@@ -1,13 +1,13 @@
 import Link from "@/app/components/SiteLink";
 import { openDeadlines, papers, pastMeetings, pastMeetingsArchiveUrl, researchers, upcomingMeeting, years } from "@/lib/data";
-import { FEATURED_SHOWN, featuredPapers, featuredPeople, homeYear, peopleSpan, recentTalks, risingSpan, risingTopics, searchHints, shortTheme } from "@/lib/home";
+import { FEATURED_SHOWN, featuredPapers, homeYear, peoplePools, recentTalks, risingSpan, risingTopics, searchHints, shortTheme } from "@/lib/home";
 import CityIcon from "./components/CityIcon";
 import FieldVenn from "./components/FieldVenn";
 import HeroDots from "./components/HeroDots";
+import HomePeople from "./components/HomePeople";
 import HomeSearch from "./components/HomeSearch";
 import LibraryNote from "./components/LibraryNote";
 import PaperCarousel from "./components/PaperCarousel";
-import ResearcherAvatar from "./components/ResearcherAvatar";
 import Sparkline from "./components/Sparkline";
 
 const monthDay = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
@@ -24,7 +24,6 @@ function authorLine(names: string[]) {
   return names.length > 3 ? `${names.slice(0, 3).join(", ")} et al.` : names.join(", ");
 }
 
-const chip = (color: string) => ({ "--chip-color": color }) as React.CSSProperties;
 
 export default function Home() {
   // Every open deadline of the next meeting, papers and GACs together, soonest first.
@@ -101,15 +100,7 @@ export default function Home() {
         <h2 id="people-heading">Discover researchers</h2>
         <Link href="/map?view=people">Open the research map<span aria-hidden="true"> →</span></Link>
       </header>
-      <p className="home-section-note">Most papers in each leading theme, CCN {peopleSpan}.</p>
-      <ul className="home-people">{featuredPeople.map(({ researcher, theme, count }) => <li key={researcher.id}>
-        <ResearcherAvatar name={researcher.name}/>
-        <div>
-          <Link href={`/researchers/${researcher.id}`}>{researcher.name}</Link>
-          {researcher.affiliations[0] && <small>{researcher.affiliations[0].affiliation}</small>}
-          <p><i className="chip-dot" style={chip(theme.color)} aria-hidden="true"/>{count} in {shortTheme(theme.label)}</p>
-        </div>
-      </li>)}</ul>
+      <HomePeople pools={peoplePools}/>
       <Link className="home-more" href="/researchers">All {researchers.length.toLocaleString()} researchers<span aria-hidden="true"> →</span></Link>
     </section>
 
