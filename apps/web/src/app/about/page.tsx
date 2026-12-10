@@ -22,8 +22,8 @@ const TANISH = "https://tmendki.github.io";
 
 /** What CCN Hub is, how it is built and who made it: a contents list beside the text, under the same centred head as every page. */
 export default function About() {
-  // Every meeting with any record here: papers, talks or GACs (2020 and 2021 had no paper track).
-  const meetings = new Set([...papers, ...talks, ...gacs].map((item) => item.year)).size;
+  // Every meeting held: a year with papers or talks. 2020 was postponed and only its GACs ran, so it is not counted.
+  const meetings = new Set([...papers, ...talks].map((item) => item.year)).size;
   const facts = [
     [papers.length, "papers"], [researchers.length, "researchers"], [talks.length, "talks"], [gacs.length, "GACs"], [meetings, "meetings"],
   ] as const;
@@ -47,7 +47,7 @@ export default function About() {
         <section {...section("coverage")}>
           {heading("coverage")}
           <dl className="about-facts">{facts.map(([count, label]) => <div key={label}><dt>{label}</dt><dd>{count.toLocaleString()}</dd></div>)}</dl>
-          <p className="about-note">*CCN 2020-2021 was hosted online due to the COVID-19 pandemic, so these years have talks and GACs but no papers.</p>
+          <p className="about-note">*CCN 2020 was postponed due to the COVID-19 pandemic, and only its GACs ran online. CCN 2021 was hosted online, with talks and GACs but no papers.</p>
         </section>
 
         <section {...section("sources")}>

@@ -255,7 +255,7 @@ export const pastMeetings: { year: number; city: string; detail: string; icon: M
   { year: 2023, city: "Oxford", detail: "Examination Schools", icon: "oxford", url: "https://2023.ccneuro.org/" },
   { year: 2022, city: "San Francisco", detail: "Hyatt Regency", icon: "san-francisco", url: "https://2022.ccneuro.org/" },
   { year: 2021, city: "Online", detail: "virtual meeting", icon: "online", url: "https://2021.ccneuro.org/" },
-  { year: 2020, city: "Online GACs", detail: "postponed; only the GAC series ran", icon: "online", url: "https://2020.ccneuro.org/" },
+  { year: 2020, city: "Postponed / GACs", detail: "only the online GAC series ran", icon: "online", url: "https://2020.ccneuro.org/" },
   { year: 2019, city: "Berlin", detail: "TU Berlin", icon: "berlin", url: "https://2019.ccneuro.org/" },
   { year: 2018, city: "Philadelphia", detail: "Center City", icon: "philadelphia", url: "https://2018.ccneuro.org/" },
   { year: 2017, city: "New York", detail: "Columbia University", icon: "new-york", url: "https://2017.ccneuro.org/" },
