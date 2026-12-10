@@ -57,7 +57,8 @@ export default function About() {
 
         <section {...section("topics")}>
           {heading("topics")}
-          <p>Each paper is assigned one primary theme, up to two secondary themes, and a few fine-grained topics, from 16 total themes. In 2025 and 2026, CCN published official topic areas, which is set as the primary theme for papers from these years. Other years borrow themes from the most similar papers that have an official topic area, combined with phrase rules over titles and abstract keywords.</p>
+          <p>Each paper is assigned one primary theme, up to two secondary themes, and up to four fine-grained topics, from 16 total themes. Every theme and topic has a list of key phrases (e.g. “replay” or “working memory”), which are matched against a paper’s title, keywords and abstract. Matches in the title and keywords count three times as much as matches in the abstract, and a single mention in the abstract is not enough on its own.</p>
+          <p>In 2025 and 2026, CCN published official topic areas, which set the primary theme for papers from these years, unless the text clearly favours another theme within the same area. Other years borrow themes from the 15 most similar papers that have an official topic area, combined with the phrase matches. Since deep networks are usually a tool rather than the subject of CCN work, “AI, LLM, & neural networks” only leads when it clearly dominates. Papers that match nothing are left as Unclassified.</p>
           <p>From 2025, CCN introduced an 8-page proceedings track, intended to represent the best work from each year’s conference. Proceedings papers are marked as such, listed first within their meeting and linked to the full text.</p>
         </section>
 
